@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "lane": "security",
+  "round": 1,
+  "revision": "sha256:ed5d0cac9086e3bf6334d4fa79629e9a82a0e3c10147239e71bf809d86c66f08",
+  "verdict": "PASS",
+  "reviewer": {
+    "kind": "self",
+    "id": "codex"
+  },
+  "reviewed_at": "2026-12-28T09:32:48.345303+00:00",
+  "checked": [
+    "Checked inherited read and execute permissions under embedded Python 3.14.8, rejected changed archive, invalid runtime ZIP, altered installed runtime, application interpreter, linked content and explicit profile elevation."
+  ],
+  "findings": [],
+  "limitations": []
+}

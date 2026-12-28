@@ -1,4 +1,4 @@
-# Automatic workflow in 1.6.0
+# Automatic workflow in 1.6.1
 
 Open the project in a fresh session and describe the task. For example,
 "fix this" starts diagnosis. The assistant should inspect the selection,
@@ -8,7 +8,7 @@ or infer a missing bug report by itself.
 
 ## Activation
 
-The full installer needs Python 3.11+ on PATH and uses its standard library.
+Windows managed setup provisions private CPython for both hosts. Standard setup needs Python 3.11+ on PATH.
 [Managed installation](MANAGED.md) registers Codex hooks at system scope.
 The standard installer writes the existing startup instructions and adds five command hooks to
 Codex hooks.json or Claude Code settings.json under the selected host's

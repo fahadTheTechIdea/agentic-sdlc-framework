@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "lane": "operations",
+  "round": 1,
+  "revision": "sha256:ed5d0cac9086e3bf6334d4fa79629e9a82a0e3c10147239e71bf809d86c66f08",
+  "verdict": "CHANGES",
+  "reviewer": {
+    "kind": "self",
+    "id": "codex"
+  },
+  "reviewed_at": "2026-12-28T09:52:09.814421+00:00",
+  "checked": [
+    "Ran Assert-SdlcRuntimeAccess against five existing Program Files subdirectories."
+  ],
+  "findings": [
+    {
+      "id": "OPERATIONS-1",
+      "severity": "major",
+      "summary": "All five rejected the inherited TrustedInstaller access control entry accepted by the Python policy check."
+    }
+  ],
+  "limitations": []
+}

@@ -6,17 +6,20 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import shutil
 import stat
 import subprocess
 import sys
 import tempfile
 import threading
+import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from configure_hooks import command, EVENTS
-from wizard_core import read_json, redirected, require
+from configure_hooks import command, EVENTS, guard_command, system_shell
+from sdlc_guard import RULES
+from wizard_core import read_json, redirected, require, safe_destination
 
 
 def policy_path(platform, common=None):
@@ -39,11 +42,36 @@ def system_directory():
 def unix_runtime(path):
     require(os.name == 'posix' and path.is_absolute(), 'Expected absolute Unix runtime')
     resolved = path.resolve(strict=True)
+    require(re.fullmatch(r'/(?:usr/(?:local/)?bin|Library/Frameworks/Python\.framework/Versions/3\.\d+/bin)/python3(?:\.\d+)?',
+                         resolved.as_posix()), 'Select a standalone system Python, not an application runtime')
     require(resolved.is_file() and os.access(resolved, os.X_OK), 'Machine Python is not executable')
     for item in (*resolved.parents, resolved):
         info = item.stat()
         require(info.st_uid == 0 and not info.st_mode & 0o022, f'Unsafe interpreter path: {item}')
     return resolved
+
+
+def runtime_digest(runtime):
+    # Only the private, flat Windows distribution belongs to this installer.
+    if os.name != 'nt' or not runtime.parent.name.startswith('AgenticSDLC-Python-'):
+        return None
+    require(not redirected(runtime.parent), 'Linked managed runtime')
+    files = {}
+    for item in runtime.parent.iterdir():
+        require(not redirected(item) and item.is_file() and item.stat().st_nlink == 1,
+                'Unexpected managed runtime entry')
+        files[item.name] = hashlib.sha256(item.read_bytes()).hexdigest()
+    return hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
+
+
+def require_windows_runtime(runtime):
+    programs = ctypes.create_unicode_buffer(260)
+    require(ctypes.windll.shell32.SHGetFolderPathW(None, 38, None, 0, programs) == 0,
+            'Cannot locate Program Files')
+    require(runtime.parent.parent == Path(programs.value) and runtime.name.lower() == 'python.exe'
+            and re.fullmatch(r'AgenticSDLC-Python-3\.\d+\.\d+-(amd64|arm64|win32)', runtime.parent.name)
+            and len(list(runtime.parent.glob('python3*._pth'))) == 1,
+            'Managed installation requires the dedicated framework runtime. Run install.ps1 -Managed.')
 
 
 def protect(directory, runtime):
@@ -78,7 +106,7 @@ foreach ($path in ($env:SDLC_PATHS | ConvertFrom-Json)) {
                 paths.append(str(p))
         shell = Path(os.environ['SystemRoot']) / 'System32/WindowsPowerShell/v1.0/powershell.exe'
         subprocess.run([str(shell), '-NoProfile', '-NonInteractive', '-Command', check],
-                       env=dict(os.environ, SDLC_PATHS=json.dumps(paths)), check=True)
+                       env=dict(os.environ, SDLC_PATHS=json.dumps(paths), PSModulePath=str(shell.parent / 'Modules')), check=True)
     else:
         require(os.geteuid() == 0, 'Run the machine operation as administrator')
         os.umask(0o022)
@@ -125,20 +153,44 @@ def verify_tree(kit):
         require(not redirected(path) and path.is_file() and path.stat().st_nlink == 1,
                 'Invalid managed release metadata')
     expected = set(release_files(kit)) | {'receipt.json'}
-    directories = {parent.as_posix() for name in expected for parent in Path(name).parents}
+    check_entries(kit, expected)
+
+
+def check_entries(kit, expected=None, source=None):
+    """Walk regular files only, checking directories before descending."""
+    directories = ({parent.as_posix() for name in expected for parent in Path(name).parents}
+                   if expected is not None else None)
+    found = set()
     pending = [kit]
     while pending:
         for item in pending.pop().iterdir():
             name = item.relative_to(kit).as_posix()
-            require(not redirected(item), 'Linked release entry')
+            require(not redirected(item), f'Linked release entry: {item}')
             if item.is_dir():
-                require(name in directories, 'Unexpected release entry')
+                require(directories is None or name in directories, f'Unexpected release entry: {item}')
                 pending.append(item)
             else:
-                require(name in expected and item.is_file() and item.stat().st_nlink == 1,
-                        'Unexpected release entry')
-                expected.remove(name)
-    require(not expected, 'Missing release entry')
+                require((expected is None or name in expected) and item.is_file() and item.stat().st_nlink == 1,
+                        f'Unexpected release entry: {item}')
+                if source is not None:
+                    original = source / name
+                    require(item.stat().st_size == original.stat().st_size and item.read_bytes() == original.read_bytes(),
+                            f'Modified release file: {item}')
+                found.add(name)
+    if expected is not None:
+        require(found == expected, f'Missing release entries: {sorted(expected - found)}')
+    return found
+
+
+def check_profile(source, installed):
+    """Validate the staged archive and any existing user copy before profile changes."""
+    installed = safe_destination(installed)
+    files = check_entries(source)
+    required = set(release_files(source))
+    require(required <= files, f'Incomplete framework archive: {sorted(required - files)}')
+    if installed.exists():
+        require(installed.is_dir(), f'Expected a framework directory: {installed}')
+        check_entries(installed, files, source)
 
 
 def release(directory, key, *, runnable=True):
@@ -151,6 +203,8 @@ def release(directory, key, *, runnable=True):
             and payload(kit) == receipt['digest'], 'Managed release changed')
     runtime = Path(receipt['runtime'])
     require(runtime.is_absolute() and (not runnable or runtime.is_file()), 'Missing managed interpreter')
+    if runnable:
+        require(receipt.get('runtime_digest') == runtime_digest(runtime), 'Managed runtime changed')
     entry = {'type': 'command', 'command': command('codex', kit, runtime), 'timeout': 15}
     return receipt, {'hooks': [entry]}
 
@@ -169,7 +223,7 @@ def active(directory, *, runnable=True):
             for handler in group['hooks']:
                 value = handler.get('command', '').replace('\\', '/')
                 marker = (directory / 'agentic-sdlc').as_posix() + '/'
-                if '/scripts/sdlc_guard.py' in value or marker in value:
+                if guard_command(value) or marker.casefold() in value.casefold():
                     match = re.search(re.escape(marker) + '([a-f0-9]{64})/', value)
                     require(match, 'Conflict with existing system guard')
                     found.append((event, match[1], group))
@@ -185,8 +239,13 @@ def active(directory, *, runnable=True):
 def stage(directory, source, runtime, prior, old, original):
     require(runtime and runtime.is_absolute() and runtime.is_file(), 'Missing managed interpreter')
     receipt = dict(runtime=str(runtime), digest=payload(source), previous=prior, original=original)
-    if prior:
-        if (old['runtime'], old['digest']) == (str(runtime), receipt['digest']):
+    fingerprint = runtime_digest(runtime)
+    if fingerprint is not None:
+        receipt['runtime_digest'] = fingerprint
+    if prior and old['runtime'] == str(runtime):
+        if 'runtime_digest' in old:
+            require(old['runtime_digest'] == fingerprint, 'Managed runtime changed')
+        if old['digest'] == receipt['digest'] and old.get('runtime_digest') == fingerprint:
             return prior
     key = hashlib.sha256(json.dumps(receipt, sort_keys=True).encode()).hexdigest()
     base = directory / 'agentic-sdlc'
@@ -194,8 +253,11 @@ def stage(directory, source, runtime, prior, old, original):
     command('codex', kit, runtime)
     base.mkdir(exist_ok=True)
     if not kit.exists():
-        with tempfile.TemporaryDirectory(dir=base) as tmp:
-            dest = Path(tmp) / key
+        # Windows Python 3.13+ creates TemporaryDirectory with a private ACL.
+        # Create the actual release as a sibling so it inherits the protected base ACL.
+        dest = base / ('stage-' + uuid.uuid4().hex)
+        dest.mkdir(mode=0o755)
+        try:
             for name in release_files(source):
                 file = dest / name
                 file.parent.mkdir(parents=True, exist_ok=True)
@@ -204,6 +266,9 @@ def stage(directory, source, runtime, prior, old, original):
             verify_tree(dest)
             require(payload(dest) == receipt['digest'], 'Release changed during copy')
             dest.rename(kit)
+        finally:
+            if dest.exists():
+                shutil.rmtree(dest)
     return key
 
 
@@ -333,17 +398,55 @@ def client_hooks():
                     raise ValueError('Codex inventory timed out or closed')
             data = reply['result']['data'][0]
             require(not data.get('errors'), 'Codex reported hook configuration errors')
-            return [h for h in data['hooks'] if 'sdlc_guard.py' in (h.get('command') or '')]
+            return [h for h in data['hooks'] if 'sdlc_guard.py' in (h.get('command') or '').casefold()]
         finally:
             process.stdin.close()
             process.wait()
             timer.cancel()
 
 
-def verify_client(directory):
+def verify_start(host, kit, runtime, settings=None):
+    """Run only a reconstructed command, never a command read from client settings."""
+    require(host in ('codex', 'claude') and (host == 'claude') == (settings is not None),
+            'Expected settings only for Claude')
+    if settings is not None:
+        config = read_json(settings)
+        require(not config.get('disableAllHooks'), 'Claude hooks disabled in user settings')
+        expected = command(host, kit, user_runtime=runtime)
+        group = {'hooks': [{'type': 'command', 'command': expected, 'timeout': 15}]}
+        found = [(event, item) for event, groups in config['hooks'].items() for item in groups
+                 for h in item['hooks'] if guard_command(h.get('command', ''))]
+        require(len(found) == len(EVENTS) and {event for event, _ in found} == set(EVENTS)
+                and all(item == group for _, item in found), 'Unexpected Claude framework hooks')
+    else:
+        expected = command(host, kit, runtime)
+    require(all((kit / name).is_file() for name in release_files(kit)), 'Incomplete hook installation')
+    with tempfile.TemporaryDirectory() as project:
+        event = dict(hook_event_name='SessionStart', session_id=uuid.uuid4().hex, cwd=project)
+        result = subprocess.run(expected if os.name == 'nt' else shlex.split(expected),
+                                executable=system_shell() if os.name == 'nt' else None,
+                                input=json.dumps(event).encode(), capture_output=True, cwd=project, timeout=15)
+    require(result.returncode == 0, f'{host} guard startup failed')
+    output = json.loads(result.stdout)['hookSpecificOutput']
+    message = output['additionalContext']
+    version = (kit / 'VERSION').read_text().strip()
+    require(output['hookEventName'] == 'SessionStart' and message.startswith(f'SDLC {version}.')
+            and kit.resolve().as_posix() in message and all(rule in message for rule in RULES),
+            f'Unexpected {host} guard context')
+
+
+def verify_client(directory, claude_settings=None):
     key = active(directory)
     require(key, 'No active machine installation')
-    expected = release(directory, key)[1]['hooks'][0]['command']
+    receipt, group = release(directory, key)
+    if os.name == 'nt':
+        require_windows_runtime(Path(receipt['runtime']))
+    expected = group['hooks'][0]['command']
+    runtime = Path(receipt['runtime'])
+    verify_start('codex', directory / 'agentic-sdlc' / key, runtime)
+    if claude_settings is not None:
+        verify_start('claude', ROOT, runtime, claude_settings)
+        print('Verified five Claude settings entries and guard startup.')
     hooks = client_hooks()
     require(len(hooks) == len(EVENTS)
             and {h['eventName'] for h in hooks} == {e[0].lower() + e[1:] for e in EVENTS}
@@ -355,29 +458,40 @@ def verify_client(directory):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['runtime', 'verify', 'status', 'install', 'rollback', 'remove'])
+    parser.add_argument('action', choices=['check-profile', 'runtime', 'verify', 'status', 'install', 'rollback', 'remove'])
     parser.add_argument('--python', type=Path)
+    parser.add_argument('--claude-settings', type=Path)
+    parser.add_argument('--installed', type=Path)
     args = parser.parse_args()
+    if args.action == 'check-profile':
+        require(args.installed, 'Specify the installed framework path')
+        check_profile(ROOT, args.installed)
+        return
     if args.action == 'runtime':
         require(args.python, 'Specify the proposed machine runtime')
         print(unix_runtime(args.python))
         return
     directory = system_directory()
     if args.action == 'verify':
-        verify_client(directory)
+        verify_client(directory, args.claude_settings)
         return
     if args.action == 'status':
         key = active(directory)
         require(key, 'No active machine policy')
     else:
         runtime = Path(sys.executable).resolve()
+        if os.name == 'nt' and args.action != 'remove':
+            require_windows_runtime(runtime)
         protect(directory, runtime)
         if args.action == 'rollback':
             current = active(directory, runnable=False)
             require(current, 'No active deployment')
             old = release(directory, current, runnable=False)[0]['previous']
             require(old, 'No previous release')
-            protect(directory, Path(release(directory, old)[0]['runtime']))
+            target = Path(release(directory, old)[0]['runtime'])
+            if os.name == 'nt':
+                require_windows_runtime(target)
+            protect(directory, target)
         key = deploy(directory, args.action, runtime=runtime)
     print(f'Verified {len(EVENTS) if key else 0} framework hooks in {directory / "hooks.json"}')
 

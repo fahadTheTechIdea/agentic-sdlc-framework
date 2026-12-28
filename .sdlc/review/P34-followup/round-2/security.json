@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "lane": "security",
+  "round": 2,
+  "revision": "sha256:fe2c333e602ae08080c0faa97bb0fa4b33affbda84a7ce64d5f7deeca17cc279",
+  "verdict": "PASS",
+  "reviewer": {
+    "kind": "self",
+    "id": "codex"
+  },
+  "reviewed_at": "2026-12-28T09:55:21.917240+00:00",
+  "checked": [
+    "Rechecked Windows TrustedInstaller access on five system directories, rejected a user-owned directory, and exercised changed runtime files, unexpected additions, repeat installation and removal."
+  ],
+  "findings": [],
+  "limitations": []
+}

@@ -4,12 +4,17 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 import unittest
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'scripts'))
+from profile_install import rollback_profile, write_profile_file
+from managed_hooks import check_profile
+
 WINDOWS = os.name == "nt"
 
 
@@ -48,11 +53,51 @@ class FullInstallTests(unittest.TestCase):
             command = ["pwsh", "-NoProfile", "-File", str(ROOT / "install.ps1"),
                        "-ProfileRoot", str(self.home), "-Archive", str(archive), "-Target", target]
         else:
-            command = ["sh", str(ROOT / "install.sh"), "--archive", str(archive), "--target", target]
+            command = ["sh", str(ROOT / "install.sh"), "--profile-root", str(self.home),
+                       "--archive", str(archive), "--target", target]
         result = subprocess.run(command, env=self.env, cwd=self.home, capture_output=True,
                                 text=True, timeout=120)
         self.assertEqual(result.returncode == 0, success, result.stdout + result.stderr)
         return result
+
+    def test_profile_release_integrity(self):
+        archive = self.archive("source")
+        shutil.unpack_archive(archive, self.base)
+        source = self.base / "source"
+        installed = self.home / "installed"
+        shutil.copytree(source, installed)
+        check_profile(source, installed)
+        version = installed / "VERSION"
+        version.write_bytes(b"x" * version.stat().st_size)
+        with self.assertRaisesRegex(ValueError, "Modified release file"):
+            check_profile(source, installed)
+        version.unlink()
+        with self.assertRaisesRegex(ValueError, "Missing release entries"):
+            check_profile(source, installed)
+        version.hardlink_to(source / "VERSION")
+        with self.assertRaisesRegex(ValueError, "Unexpected release entry"):
+            check_profile(source, installed)
+        version.unlink()
+        (source / "core/GLOBAL_INSTRUCTIONS.md").unlink()
+        with self.assertRaisesRegex(ValueError, "Incomplete framework archive"):
+            check_profile(source, installed)
+
+    def test_reuse_rejects_extra_files(self):
+        archive = self.archive("reuse")
+        self.launch(archive, "codex")
+        settings = self.home / ".codex/hooks.json"
+        before = settings.read_bytes()
+        kit, = (self.home / ".sdlc/framework").iterdir()
+        extra = kit / "scripts/unexpected.py"
+        extra.write_text("# local edit")
+        result = self.launch(archive, success=False)
+        self.assertIn("Unexpected release entry", result.stderr)
+        self.assertEqual(extra.read_text(), "# local edit")
+        self.assertEqual(settings.read_bytes(), before)
+        self.assertFalse((self.home / ".claude/settings.json").exists())
+        extra.unlink()
+        self.launch(archive)
+        self.assertTrue((self.home / ".claude/settings.json").is_file())
 
     def test_install_reinstall_upgrade_and_preserve_edits(self):
         first, second = self.archive("first"), self.archive("second")
@@ -101,6 +146,82 @@ class FullInstallTests(unittest.TestCase):
         self.assertEqual(modified.read_text(), "local changes")
         self.assertEqual((self.home / ".codex/skills/sdlc-orch/SKILL.md").read_bytes(), current)
         self.assertEqual(preferences.read_text(), "my preferences")
+
+    @unittest.skipUnless(WINDOWS, "PowerShell profile rollback")
+    def test_failed_second_host_is_retryable(self):
+        archive = self.archive("retry")
+        guide = self.home / ".codex/AGENTS.md"
+        guide.parent.mkdir()
+        guide.write_bytes(b"personal notes\r\n")
+        conflict = self.home / ".claude/skills"
+        conflict.parent.mkdir()
+        conflict.write_text("preserve")
+        self.launch(archive, success=False)
+        self.assertEqual(guide.read_bytes(), b"personal notes\r\n")
+        self.assertEqual(conflict.read_text(), "preserve")
+        self.assertFalse((self.home / ".codex/hooks.json").exists())
+        self.assertFalse((self.home / ".sdlc/full-codex.json").exists())
+        self.assertEqual(list((self.home / ".codex/skills").glob("sdlc-*")), [])
+        conflict.rename(conflict.with_name("original"))
+        self.launch(archive)
+        self.assertTrue((self.home / ".claude/skills/sdlc-orch/SKILL.md").is_file())
+
+    def test_profile_lock_and_legacy_empty_folder(self):
+        archive = self.archive("restart")
+        lock = self.home / ".sdlc/.install-lock"
+        lock.parent.mkdir()
+        lock.write_text("another installation")
+        self.launch(archive, success=False)
+        self.assertEqual(lock.read_text(), "another installation")
+        self.assertFalse((self.home / ".codex").exists())
+        lock.unlink()
+        skill = self.home / ".codex/skills/sdlc-orch"
+        skill.mkdir(parents=True)
+        custom = skill / ".notes"
+        custom.write_text("keep")
+        self.launch(archive, "codex", success=False)
+        self.assertEqual(custom.read_text(), "keep")
+        custom.rename(self.home / ".notes")
+        self.launch(archive, "codex")
+        self.assertTrue((skill / "SKILL.md").is_file())
+        self.assertFalse(lock.exists())
+
+    def test_shell_rollback_preserves_late_edits(self):
+        settings = self.home / "settings.json"
+        before = self.base / "original"
+        staged = self.base / "new"
+        before.write_text("original")
+        settings.write_text("original")
+        staged.write_text("installed")
+        old = (settings, before, staged, self.base / "settings-done")
+        skill = (self.home / "skills/sdlc-orch/SKILL.md", self.base / "missing", staged,
+                 self.base / "skill-done")
+        write_profile_file(*skill)
+        write_profile_file(*old)
+        settings.write_text("changed by user")
+        with self.assertRaisesRegex(ValueError, "Rollback incomplete"):
+            rollback_profile([skill, old])
+        self.assertEqual(settings.read_text(), "changed by user")
+        self.assertEqual(before.read_text(), "original")
+        self.assertFalse(skill[0].parent.exists())
+
+    @unittest.skipIf(WINDOWS, "POSIX shell profile recovery")
+    def test_shell_second_host_failure_and_retry(self):
+        archive = self.archive("recovery")
+        guide = self.home / ".codex/AGENTS.md"
+        guide.parent.mkdir()
+        guide.write_text("personal")
+        lock = self.home / ".claude/settings.json.lock"
+        lock.parent.mkdir()
+        lock.write_text("another writer")
+        self.launch(archive, success=False)
+        self.assertEqual(lock.read_text(), "another writer")
+        self.assertEqual(guide.read_text(), "personal")
+        self.assertFalse((self.home / ".sdlc/managed/codex/sdlc-orch").exists())
+        self.assertFalse((self.home / ".codex/skills/sdlc-orch").exists())
+        lock.unlink()
+        self.launch(archive)
+        self.assertTrue((self.home / ".claude/skills/sdlc-orch/SKILL.md").is_file())
 
     def test_codex_override_and_preserved_custom_routing(self):
         override = self.home / ".codex/AGENTS.override.md"

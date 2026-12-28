@@ -1,6 +1,6 @@
 # Agentic SDLC Framework
 
-**1.6.0** · **Codex and Claude Code** · Windows, Linux and macOS
+**1.6.1** · **Codex and Claude Code** · Windows, Linux and macOS
 
 Install once per computer. Open a project and say **“Fix this”** or **“Add
 CSV export.”** The assistant uses the project context to select from
@@ -23,14 +23,17 @@ registers all five Codex hooks for everyone on the computer and checks
 that Codex reports each one as enabled and managed. Claude Code keeps
 its per-user settings. Other accounts need their own skill installation.
 
-You need Python 3.11+ and the Codex CLI on PATH with support for `hooks/list`.
+You need the Codex CLI on PATH with support for `hooks/list`. Linux and
+macOS also require a protected standalone Python 3.11+ interpreter.
 Review the [Windows installer](install.ps1) or [Unix installer](install.sh)
 before running it. These commands download the current `master` branch.
 
 **Windows · PowerShell**
 
-Use an all-users `python.exe` under Program Files. If your default Python
-is per-user, set `SDLC_MACHINE_PYTHON` to the full all-users executable path.
+Managed setup downloads a private CPython 3.14.8 runtime from Python.org
+and verifies its SHA-256 before installation. Both assistants use that copy.
+No existing Python installation or third-party app is needed. The installer
+leaves PATH and other applications unchanged.
 
 ```powershell
 & ([scriptblock]::Create((Invoke-RestMethod -ErrorAction Stop https://raw.githubusercontent.com/fahadTheTechIdea/agentic-sdlc-framework/master/install.ps1))) -Managed
@@ -53,11 +56,13 @@ The command selects the protected Python framework's current version.
 curl -fsSL https://raw.githubusercontent.com/fahadTheTechIdea/agentic-sdlc-framework/master/install.sh | SDLC_MACHINE_PYTHON=/Library/Frameworks/Python.framework/Versions/Current/bin/python3 sh -s -- --managed
 ```
 
+Managed setup tests guard startup for each selected host and checks Claude's
+five saved hook entries when installing both. It does not open Claude.
 Restart Codex after installation. Look for **“Codex reports five enabled,
 policy-trusted framework hooks.”** If verification fails, check `/hooks`
 and the [managed guide](docs/MANAGED.md) for diagnostics, migration,
-rollback and removal. Native elevated installation still awaits validation
-on each platform.
+rollback and removal. The 1.6.1 repair was tested with disposable Windows profiles.
+End-to-end elevated verification is still pending.
 
 ### Standard installation for one user
 
@@ -304,11 +309,11 @@ with one enclosing directory and run the appropriate command in that folder.
 Replace the example filename with your archive's name.
 
 ```powershell
-./install.ps1 -Archive ./agentic-sdlc-1.6.0.zip
+./install.ps1 -Archive ./agentic-sdlc-1.6.1.zip
 ```
 
 ```sh
-sh install.sh --archive ./agentic-sdlc-1.6.0.tar.gz
+sh install.sh --archive ./agentic-sdlc-1.6.1.tar.gz
 ```
 
 ### Install for one assistant

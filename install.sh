@@ -17,8 +17,8 @@ while [ "$#" -gt 0 ]; do
     case "$1" in
         --managed) scope=managed; shift ;;
         --target) target=$2; shift 2 ;;
-        --profile-root) profile_root=$2; shift 2 ;;
-        --archive) archive=$2; shift 2 ;;
+        --profile-root) profile_root=$2; [ -n "$profile_root" ] || fail "Empty profile root refused"; shift 2 ;;
+        --archive) archive=$2; [ -n "$archive" ] || fail "Empty archive path refused"; shift 2 ;;
         *) fail "Usage: sh install.sh [--managed] [--target both|codex|claude] [--archive local.tar.gz] [--profile-root /absolute/path]" ;;
     esac
 done
@@ -54,46 +54,20 @@ work=$(mktemp -d "$store/.install.XXXXXXXX")
 lock="$store/.install-lock"
 locked=no
 committing=no
+profile_update() {
+    "${SDLC_PYTHON:-python3}" -I -S -B "$src/scripts/profile_install.py" "$1" "$work" "$target" "$codex" "$claude"
+}
 cleanup() {
     status=$?
     trap - 0 INT TERM HUP
     set +e
-    if [ "$committing" = yes ]; then
-        for host in $hosts; do
-            dest=$(host_path "$host")/skills
-            if [ -f "$work/done/$host/guide" ]; then
-                guide=$(host_path "$host")/$(cat "$work/done/$host/guide")
-                if [ -f "$work/old/$host/guide" ]; then
-                    cp "$work/old/$host/guide" "$guide"
-                else
-                    rm -f "$guide"
-                fi
-            fi
-            if [ -f "$work/done/$host/hooks" ]; then
-                config=$(host_path "$host")/$(cat "$work/done/$host/hooks")
-                if [ -f "$work/old/$host/config" ]; then
-                    cp "$work/old/$host/config" "$config"
-                else
-                    rm -f "$config"
-                fi
-            fi
-            for marker in "$work/done/$host"/sdlc-*; do
-                [ -f "$marker" ] || continue
-                name=${marker##*/}
-                file="$dest/$name/SKILL.md"
-                receipt="$store/managed/$host/$name"
-                if [ -f "$work/old/$host/$name" ]; then
-                    cp "$work/old/$host/$name" "$file"
-                    cp "$work/old/$host/$name" "$receipt"
-                else
-                    rm -f "$file" "$receipt"
-                    rmdir "$dest/$name" 2>/dev/null
-                fi
-            done
-        done
+    if [ "$committing" = yes ] && ! profile_update rollback; then
+        printf 'Backups retained in %s. Inspect the conflicting files before retrying.\n' "$work" >&2
+        status=1
+    else
+        case "$work" in "$store"/.install.????????) rm -rf "$work" || status=1 ;; esac
     fi
-    if [ "$locked" = yes ]; then rmdir "$lock"; fi
-    case "$work" in "$store"/.install.????????) rm -rf "$work" ;; esac
+    if [ "$locked" = yes ]; then rmdir "$lock" || status=1; fi
     exit "$status"
 }
 trap cleanup 0
@@ -120,13 +94,14 @@ mkdir "$src"
 tar -xzf "$archive" --strip-components=1 -C "$src"
 [ -z "$(find "$src" -type l -print)" ] || fail "Archive contains unexpected links"
 [ -f "$src/framework.json" ] && [ -f "$src/core/ENGINEERING_CONSTITUTION.md" ] &&
-    [ -f "$src/scripts/project_wizard.py" ] || fail "Incomplete framework archive"
+    [ -f "$src/scripts/project_wizard.py" ] && [ -f "$src/scripts/profile_install.py" ] || fail "Incomplete framework archive"
 for part in project_map.py parsers/CSharpMap.cs parsers/script_map.cjs parsers/vendor/babel-parser.cjs parsers/vendor/BABEL-LICENSE.txt; do
     [ -s "$src/scripts/$part" ] || fail "Incomplete map engine: $part"
 done
 if [ "$scope" = managed ]; then
-    machine_python=$("${SDLC_PYTHON:-python3}" -I -S -B "$src/scripts/managed_hooks.py" runtime --python "$machine_python")
+    machine_python=$("$machine_python" -I -S -B "$src/scripts/managed_hooks.py" runtime --python "$machine_python")
     "$machine_python" -I -S -B -c 'import sys; sys.exit(sys.version_info < (3, 11))' || fail "Machine Python 3.11+ required"
+    SDLC_PYTHON=$machine_python
     bootstrap=$(cat "$src/scripts/managed_bootstrap.py")
 fi
 # Read the manifest's one-entry-per-line skill list, then match the actual directories.
@@ -170,7 +145,6 @@ for host in $hosts; do
         [ -f "$file" ] || fail "Expected a JSON settings file"
         cp "$file" "$work/old/$host/config"
     fi
-    printf '%s\n' "$config" > "$work/$host-hook-name"
     "${SDLC_PYTHON:-python3}" -I -S -B "$src/scripts/configure_hooks.py" "$host" "$root" "$work/old/$host/config" "$work/$host-hooks" --scope "$scope"
     guide=CLAUDE.md
     if [ "$host" = codex ]; then
@@ -205,63 +179,32 @@ for host in $hosts; do
         file="$dir/SKILL.md"
         receipt="$store/managed/$host/$name"
         [ ! -L "$receipt" ] && [ ! -L "$file" ] || fail "Linked file refused: $file"
-        if [ -d "$dir" ]; then
-            [ -f "$file" ] && [ -f "$receipt" ] && cmp -s "$file" "$receipt" ||
-                fail "Existing custom or modified skill preserved: $dir"
+        if [ -e "$receipt" ]; then
+            [ -f "$receipt" ] && grep -qx "name: $name" "$receipt" || fail "Invalid skill receipt: $receipt"
+            cp "$receipt" "$work/old/$host/receipt-$name"
+        fi
+        if [ -e "$file" ]; then
+            [ -f "$file" ] && [ -f "$receipt" ] || fail "Incomplete skill or receipt: $dir"
             cp "$file" "$work/old/$host/$name"
+            cmp -s "$work/old/$host/$name" "$work/old/$host/receipt-$name" || fail "Existing custom or modified skill preserved: $dir"
         fi
     done
 done
-if [ -d "$root" ]; then
-    (cd "$src" && find . -type f -print) > "$work/list"
-    while IFS= read -r relative; do
-        cmp -s "$src/$relative" "$root/$relative" || fail "Modified framework preserved: $root/$relative"
-    done < "$work/list"
-else
+"${SDLC_PYTHON:-python3}" -I -S -B "$src/scripts/managed_hooks.py" check-profile --installed "$root"
+if [ ! -d "$root" ]; then
     mv "$src" "$root"
+    src=$root
 fi
 committing=yes
-for host in $hosts; do
-    dest=$(host_path "$host")/skills
-    mkdir -p "$dest" "$store/managed/$host"
-    config=$(host_path "$host")/$(cat "$work/$host-hook-name")
-    [ ! -L "$config" ] || fail "Linked hook settings refused"
-    if [ -f "$work/old/$host/config" ]; then
-        cmp -s "$config" "$work/old/$host/config" || fail "Concurrent settings edit"
-    else
-        (set -C; : > "$config") || fail "Concurrent settings creation"
-    fi
-    cp "$work/$host-hook-name" "$work/done/$host/hooks"
-    cp "$work/$host-hooks" "$config"
-    if [ -f "$work/$host-guide" ]; then
-        file=$(host_path "$host")/$(cat "$work/$host-guide")
-        [ ! -L "$file" ] || fail "Linked instructions refused"
-        if [ -f "$work/old/$host/guide" ]; then
-            cmp -s "$file" "$work/old/$host/guide" || fail "Concurrent edit: $file"
-        else
-            (set -C; : > "$file") || fail "Concurrent creation: $file"
-        fi
-        cp "$work/$host-guide" "$work/done/$host/guide"
-        cp "$work/$host-content" "$file"
-    fi
-    for name in $skills; do
-        file="$dest/$name/SKILL.md"
-        if [ -f "$work/old/$host/$name" ]; then
-            cmp -s "$file" "$work/old/$host/$name" || fail "Concurrent edit: $file"
-        else
-            mkdir "$dest/$name"
-        fi
-        : > "$work/done/$host/$name"
-        cp "$work/new/$name" "$file"
-        cp "$work/new/$name" "$store/managed/$host/$name"
-    done
-done
+profile_update commit
 if [ "$scope" = managed ]; then
     /usr/bin/sudo -- "$machine_python" -I -S -B -c "$bootstrap" "$archive" "$hash"
 fi
 committing=no
 if [ "$scope" = managed ]; then
-    "${SDLC_PYTHON:-python3}" -I -S -B "$root/scripts/managed_hooks.py" verify || fail "Installed, but Codex activation could not be verified. Inspect /hooks."
+    set -- verify
+    if [ "$target" = both ]; then set -- "$@" --claude-settings "$claude/settings.json"; fi
+    "${SDLC_PYTHON:-python3}" -I -S -B "$root/scripts/managed_hooks.py" "$@" || fail "Installed, but hook activation could not be verified. Inspect /hooks."
 fi
 printf 'Installed %s skills per selected host (%s). Framework: %s\n' "$count" "$target" "$root"
 echo 'Automatic maps included. C# uses the .NET SDK 8+, JS/TS uses Node.js 18+, Python uses the installed Python runtime.'

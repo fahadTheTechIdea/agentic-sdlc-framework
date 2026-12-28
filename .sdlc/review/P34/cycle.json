@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "change": "P34 Windows runtime and inherited permissions",
+  "criteria": "plans/enhancements/P34_WINDOWS.md",
+  "created_at": "2026-12-28T09:29:27.596090+00:00",
+  "lanes": [
+    "code",
+    "security",
+    "operations"
+  ],
+  "builder": {
+    "id": "codex"
+  },
+  "accountable": {
+    "id": "owner",
+    "name": "Framework owner"
+  },
+  "max_fix_rounds": 2,
+  "approver_required": true,
+  "independent_review_required": false,
+  "human_approval_required": false
+}

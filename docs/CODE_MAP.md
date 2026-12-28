@@ -2,16 +2,23 @@
 
 ## install.ps1
 
-- `install.ps1:46` | function | `Assert-SdlcDirectory` | Reject redirected installation directories.
-- `install.ps1:55` | function | `Get-SdlcHash` | Calculate the SHA-256 of an installed file.
-- `install.ps1:58` | function | `Add-SdlcWrite` | Stage a reversible file write.
+- `install.ps1:27` | function | `Get-SdlcBytesHash` | Compute a SHA-256 digest for staged files and archive bytes in memory.
+- `install.ps1:33` | function | `Get-SdlcRuntimePackage` | Select the pinned CPython download and destination for the native Windows architecture.
+- `install.ps1:53` | function | `Assert-SdlcRuntimeAccess` | Check ownership and reject untrusted runtime write permissions.
+- `install.ps1:68` | function | `Install-SdlcRuntime` | Verify and extract the private Python package or check an existing installation.
+- `install.ps1:115` | function | `Invoke-SdlcMachineInstall` | Verify the framework archive and launch the managed installer with its own interpreter.
+- `install.ps1:154` | function | `Assert-SdlcDirectory` | Reject redirected installation directories.
+- `install.ps1:163` | function | `Get-SdlcHash` | Calculate the SHA-256 of an installed file.
+- `install.ps1:166` | function | `Add-SdlcWrite` | Stage a reversible file write.
+- `install.ps1:176` | function | `Set-SdlcProfileFile` | Publish a complete profile file or undo a matching installer write without overwriting detected edits.
 
 ## install.sh
 
 - `install.sh:6` | function | `fail` | Report an installation error and exit.
 - `install.sh:7` | function | `directory` | Check that a destination is absolute and unlinked.
 - `install.sh:46` | function | `host_path` | Resolve the selected host directory.
-- `install.sh:57` | function | `cleanup` | Roll back incomplete changes and release the install lock.
+- `install.sh:57` | function | `profile_update` | Run a staged profile commit or rollback while holding the shell installation lock.
+- `install.sh:60` | function | `cleanup` | Roll back incomplete changes and release the install lock.
 
 ## scripts/adopt.py
 
@@ -71,9 +78,12 @@
 
 ## scripts/configure_hooks.py
 
-- `scripts/configure_hooks.py:15` | function | `command` | Construct the absolute, isolated Python hook command for the installed host.
-- `scripts/configure_hooks.py:36` | function | `merge` | Preserve existing settings and replace matching managed hook groups.
-- `scripts/configure_hooks.py:66` | function | `main` | Stage an updated host settings file without modifying the original.
+- `scripts/configure_hooks.py:15` | function | `system_shell` | Resolve the Windows system PowerShell executable independently of PATH.
+- `scripts/configure_hooks.py:24` | function | `guard_command` | Identify framework guard paths across slash styles and letter cases.
+- `scripts/configure_hooks.py:28` | function | `command` | Construct the absolute, isolated Python hook command for the installed host.
+- `scripts/configure_hooks.py:43` | function | `merge` | Preserve existing settings and replace matching managed hook groups.
+- `scripts/configure_hooks.py:90` | function | `refresh` | Keep verified managed hook paths when refreshing an account without elevation.
+- `scripts/configure_hooks.py:105` | function | `main` | Stage an updated host settings file without modifying the original.
 
 ## scripts/install_orch.py
 
@@ -92,22 +102,27 @@
 
 ## scripts/managed_hooks.py
 
-- `scripts/managed_hooks.py:22` | function | `policy_path` | Resolve the system Codex directory for a supported operating system.
-- `scripts/managed_hooks.py:29` | function | `system_directory` | Locate ProgramData through Windows or select the Unix system root.
-- `scripts/managed_hooks.py:39` | function | `unix_runtime` | Check ownership and write access along the resolved Unix interpreter path before elevation.
-- `scripts/managed_hooks.py:49` | function | `protect` | Validate administrative access and ownership of machine paths.
-- `scripts/managed_hooks.py:96` | function | `release_files` | Select manifest files and skill procedures for installation.
-- `scripts/managed_hooks.py:110` | function | `payload` | Digest the contents and relative paths of a framework release.
-- `scripts/managed_hooks.py:121` | function | `verify_tree` | Reject redirected, unexpected, hard-linked or missing entries in an installed release.
-- `scripts/managed_hooks.py:144` | function | `release` | Verify a machine receipt and reconstruct its exact command group.
-- `scripts/managed_hooks.py:158` | function | `active` | Validate the five registered groups and identify their installed release.
-- `scripts/managed_hooks.py:185` | function | `stage` | Copy and verify a versioned machine payload before activation.
-- `scripts/managed_hooks.py:210` | function | `publish` | Replace the policy atomically after checking for concurrent edits.
-- `scripts/managed_hooks.py:230` | function | `discard` | Remove verified files belonging to a retired deployment.
-- `scripts/managed_hooks.py:245` | function | `deploy` | Serialize machine installation, rollback and removal.
-- `scripts/managed_hooks.py:308` | function | `client_hooks` | Query the local Codex hook inventory without starting a conversation.
-- `scripts/managed_hooks.py:343` | function | `verify_client` | Verify managed trust, event coverage and command identity in the Codex client.
-- `scripts/managed_hooks.py:356` | function | `main` | Dispatch administrative changes or inspect the system configuration.
+- `scripts/managed_hooks.py:25` | function | `policy_path` | Resolve the system Codex directory for a supported operating system.
+- `scripts/managed_hooks.py:32` | function | `system_directory` | Locate ProgramData through Windows or select the Unix system root.
+- `scripts/managed_hooks.py:42` | function | `unix_runtime` | Check ownership and write access along the resolved Unix interpreter path before elevation.
+- `scripts/managed_hooks.py:54` | function | `runtime_digest` | Hash every file name and file in the dedicated Windows runtime and reject links.
+- `scripts/managed_hooks.py:67` | function | `require_windows_runtime` | Limit Windows activation and rollback to dedicated framework interpreters.
+- `scripts/managed_hooks.py:77` | function | `protect` | Validate administrative access and ownership of machine paths.
+- `scripts/managed_hooks.py:124` | function | `release_files` | Select manifest files and skill procedures for installation.
+- `scripts/managed_hooks.py:138` | function | `payload` | Digest the contents and relative paths of a framework release.
+- `scripts/managed_hooks.py:149` | function | `verify_tree` | Reject redirected, unexpected, hard-linked or missing entries in an installed release.
+- `scripts/managed_hooks.py:159` | function | `check_entries` | Check release paths before descent and compare installed regular files with the expected inventory.
+- `scripts/managed_hooks.py:185` | function | `check_profile` | Validate the staged manifest and compare any existing profile release before committing settings.
+- `scripts/managed_hooks.py:196` | function | `release` | Verify a machine receipt and reconstruct its exact command group.
+- `scripts/managed_hooks.py:212` | function | `active` | Validate the five registered groups and identify their installed release.
+- `scripts/managed_hooks.py:239` | function | `stage` | Copy and verify a versioned machine payload before activation.
+- `scripts/managed_hooks.py:275` | function | `publish` | Replace the policy atomically after checking for concurrent edits.
+- `scripts/managed_hooks.py:295` | function | `discard` | Remove verified files belonging to a retired deployment.
+- `scripts/managed_hooks.py:310` | function | `deploy` | Serialize machine installation, rollback and removal.
+- `scripts/managed_hooks.py:373` | function | `client_hooks` | Query the local Codex hook inventory without starting a conversation.
+- `scripts/managed_hooks.py:408` | function | `verify_start` | Validate selected settings and run the installed guard in a disposable session.
+- `scripts/managed_hooks.py:438` | function | `verify_client` | Verify managed trust, event coverage and command identity in the Codex client.
+- `scripts/managed_hooks.py:459` | function | `main` | Dispatch administrative changes or inspect the system configuration.
 
 ## scripts/parsers/CSharpMap.cs
 
@@ -121,6 +136,13 @@
 
 - `scripts/parsers/script_map.cjs:13` | function | `label` | Resolve JavaScript and TypeScript declaration names.
 - `scripts/parsers/script_map.cjs:20` | function | `visit` | Walk Babel declarations and their lexical scopes.
+
+## scripts/profile_install.py
+
+- `scripts/profile_install.py:12` | function | `profile_changes` | Pair each selected host file and receipt with its original bytes, staged content and completion marker.
+- `scripts/profile_install.py:31` | function | `write_profile_file` | Publish an individual staged profile file and record a successful change.
+- `scripts/profile_install.py:53` | function | `rollback_profile` | Reverse completed writes in order and preserve user edits and existing directories.
+- `scripts/profile_install.py:72` | function | `main` | Apply or reverse profile changes for the selected shell installer targets.
 
 ## scripts/project_map.py
 
@@ -334,13 +356,19 @@
 
 ## tests/test_full_install.py
 
-- `tests/test_full_install.py:16` | class | `FullInstallTests` | Exercise platform installers across the release lifecycle.
-- `tests/test_full_install.py:17` | method | `FullInstallTests.setUp` | Prepare a disposable user profile.
-- `tests/test_full_install.py:31` | method | `FullInstallTests.archive` | Build a platform-specific test archive.
-- `tests/test_full_install.py:46` | method | `FullInstallTests.launch` | Run the installer and check its exit status.
-- `tests/test_full_install.py:57` | method | `FullInstallTests.test_install_reinstall_upgrade_and_preserve_edits` | Check install reinstall upgrade and preserve edits.
-- `tests/test_full_install.py:105` | method | `FullInstallTests.test_codex_override_and_preserved_custom_routing` | Check active override routing and preserve user-edited instructions.
-- `tests/test_full_install.py:119` | method | `FullInstallTests.test_refuse_linked_destination` | Check refuse linked destination.
+- `tests/test_full_install.py:21` | class | `FullInstallTests` | Exercise platform installers across the release lifecycle.
+- `tests/test_full_install.py:22` | method | `FullInstallTests.setUp` | Prepare a disposable user profile.
+- `tests/test_full_install.py:36` | method | `FullInstallTests.archive` | Build a platform-specific test archive.
+- `tests/test_full_install.py:51` | method | `FullInstallTests.launch` | Run the installer and check its exit status.
+- `tests/test_full_install.py:63` | method | `FullInstallTests.test_profile_release_integrity` | Check equal-size edits, absent files, hard links and incomplete archive rejection.
+- `tests/test_full_install.py:85` | method | `FullInstallTests.test_reuse_rejects_extra_files` | Reject an unexpected installed file, preserve settings and retry after resolving the conflict.
+- `tests/test_full_install.py:102` | method | `FullInstallTests.test_install_reinstall_upgrade_and_preserve_edits` | Check install reinstall upgrade and preserve edits.
+- `tests/test_full_install.py:151` | method | `FullInstallTests.test_failed_second_host_is_retryable` | Check rollback of Codex settings and retry after a Claude destination conflict.
+- `tests/test_full_install.py:169` | method | `FullInstallTests.test_profile_lock_and_legacy_empty_folder` | Verify exclusive profile access, custom content protection and recovery of abandoned skill directories.
+- `tests/test_full_install.py:189` | method | `FullInstallTests.test_shell_rollback_preserves_late_edits` | Check that a conflict keeps user edits and backups while unrelated writes are undone.
+- `tests/test_full_install.py:209` | method | `FullInstallTests.test_shell_second_host_failure_and_retry` | Confirm failed Claude setup restores Codex files and a later shell retry succeeds.
+- `tests/test_full_install.py:226` | method | `FullInstallTests.test_codex_override_and_preserved_custom_routing` | Check active override routing and preserve user-edited instructions.
+- `tests/test_full_install.py:240` | method | `FullInstallTests.test_refuse_linked_destination` | Check refuse linked destination.
 
 ## tests/test_guard.py
 
@@ -372,12 +400,18 @@
 
 - `tests/test_managed_hooks.py:20` | class | `ManagedTests` | Exercise real policy operations in isolated roots.
 - `tests/test_managed_hooks.py:21` | method | `ManagedTests.setUp` | Prepare a disposable Codex directory.
-- `tests/test_managed_hooks.py:29` | method | `ManagedTests.test_elevation_snapshot` | Check release extraction and rejection of changed bytes.
-- `tests/test_managed_hooks.py:40` | method | `ManagedTests.test_paths_and_migration` | Check platform directories and user-scope migration.
-- `tests/test_managed_hooks.py:53` | method | `ManagedTests.test_policy_lifecycle` | Run the five deployed events and verify updates, rollback and removal.
-- `tests/test_managed_hooks.py:87` | method | `ManagedTests.test_missing_runtime_recovery` | Replace and remove a release after interpreter removal and reject unusable rollback.
-- `tests/test_managed_hooks.py:103` | method | `ManagedTests.test_reject_incomplete_release` | Reject an unavailable runtime and preserve altered releases for investigation.
-- `tests/test_managed_hooks.py:118` | method | `ManagedTests.test_preserve_conflicts` | Check that modified settings and payloads are rejected.
+- `tests/test_managed_hooks.py:29` | method | `ManagedTests.test_managed_startup` | Exercise both guard launches and reject missing skills or conflicting Claude settings.
+- `tests/test_managed_hooks.py:55` | method | `ManagedTests.test_elevation_snapshot` | Check release extraction and rejection of changed bytes.
+- `tests/test_managed_hooks.py:66` | method | `ManagedTests.test_paths_and_migration` | Check platform directories and user-scope migration.
+- `tests/test_managed_hooks.py:80` | method | `ManagedTests.test_windows_inherited_access` | Check inherited read and execute access on the deployed Windows release.
+- `tests/test_managed_hooks.py:99` | method | `ManagedTests.test_windows_command_upgrade` | Migrate both hosts away from an application interpreter without duplicate hooks.
+- `tests/test_managed_hooks.py:120` | method | `ManagedTests.test_runtime_integrity_and_profile_refresh` | Check Claude runtime retention, modified files, repeat setup and safe removal.
+- `tests/test_managed_hooks.py:149` | method | `ManagedTests.test_claude_ignores_unrelated_codex_configuration` | Ensure an unrelated Codex policy cannot break a Claude-only profile refresh.
+- `tests/test_managed_hooks.py:155` | method | `ManagedTests.test_windows_runtime_access` | Check Windows servicing permissions with the actual installer function on Program Files.
+- `tests/test_managed_hooks.py:169` | method | `ManagedTests.test_policy_lifecycle` | Run the five deployed events and verify updates, rollback and removal.
+- `tests/test_managed_hooks.py:203` | method | `ManagedTests.test_missing_runtime_recovery` | Replace and remove a release after interpreter removal and reject unusable rollback.
+- `tests/test_managed_hooks.py:219` | method | `ManagedTests.test_reject_incomplete_release` | Reject an unavailable runtime and preserve altered releases for investigation.
+- `tests/test_managed_hooks.py:234` | method | `ManagedTests.test_preserve_conflicts` | Check that modified settings and payloads are rejected.
 
 ## tests/test_portable.py
 

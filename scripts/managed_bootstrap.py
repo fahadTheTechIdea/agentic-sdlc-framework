@@ -37,7 +37,8 @@ def extract_release(archive, expected, destination):
 
 
 if __name__ == '__main__':
-    base = Path(sys.executable).parent if os.name == 'nt' else '/tmp'
+    # Leave the immutable runtime tree untouched, even during concurrent verification.
+    base = Path(sys.executable).parent.parent if os.name == 'nt' else '/tmp'
     with tempfile.TemporaryDirectory(dir=base) as scratch:
         script = extract_release(Path(sys.argv[1]), sys.argv[2], Path(scratch))
         sys.argv = [str(script), 'install']

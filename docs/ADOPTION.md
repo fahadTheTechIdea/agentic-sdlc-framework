@@ -6,7 +6,7 @@ user installer writes to host skill folders in your home directory.
 
 ## Full installation on Windows, Linux and macOS
 
-The full kit needs Python 3.11+ and installs [local hooks](ENFORCEMENT.md) for each selected host. Review the commands and trust settings after upgrades.
+[Windows managed setup](MANAGED.md) provisions its own Python. Standard setup needs Python 3.11+ and installs [local hooks](ENFORCEMENT.md) for each selected host. Review the commands and trust settings after upgrades.
 
 Use the [one-command installation](../README.md#one-command-installation-from-github)
 to install every skill for Codex and Claude Code. Use your normal account.

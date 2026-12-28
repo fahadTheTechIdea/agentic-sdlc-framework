@@ -12,9 +12,9 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from configure_hooks import EVENTS, merge
+from configure_hooks import EVENTS, merge, refresh
 from managed_bootstrap import extract_release
-from managed_hooks import active, deploy, policy_path, publish, release
+from managed_hooks import active, deploy, policy_path, publish, release, require_windows_runtime, verify_start
 
 
 class ManagedTests(unittest.TestCase):
@@ -25,6 +25,32 @@ class ManagedTests(unittest.TestCase):
         self.base.mkdir()
         self.path = self.base / 'hooks.json'
         self.runtime = Path(sys.executable).resolve()
+
+    def test_managed_startup(self):
+        key = deploy(self.base, 'install', ROOT, self.runtime)
+        kit = self.base / 'agentic-sdlc' / key
+        verify_start('codex', kit, self.runtime)
+        config = merge({}, 'claude', kit, True, self.runtime)
+        settings = self.base / 'settings.json'
+        settings.write_text(json.dumps(config))
+        verify_start('claude', kit, self.runtime, settings)
+        settings.write_text(json.dumps(dict(config, disableAllHooks=True)))
+        with self.assertRaisesRegex(ValueError, 'disabled'):
+            verify_start('claude', kit, self.runtime, settings)
+        extra = config['hooks'].pop('Stop')
+        settings.write_text(json.dumps(config))
+        with self.assertRaisesRegex(ValueError, 'Unexpected Claude'):
+            verify_start('claude', kit, self.runtime, settings)
+        config['hooks']['Stop'] = extra
+        extra.append({'hooks': [{'command': r'C:\old\SCRIPTS\SDLC_GUARD.PY'}]})
+        settings.write_text(json.dumps(config))
+        with self.assertRaisesRegex(ValueError, 'Unexpected Claude'):
+            verify_start('claude', kit, self.runtime, settings)
+        with self.assertRaises(ValueError):
+            merge({'hooks': {'Stop': extra[1:]}}, 'claude', kit)
+        (kit / 'skills/sdlc-beep-identity/SKILL.md').unlink()
+        with self.assertRaisesRegex(ValueError, 'Incomplete hook'):
+            verify_start('codex', kit, self.runtime)
 
     def test_elevation_snapshot(self):
         archive = self.base / 'kit.zip'
@@ -49,6 +75,96 @@ class ManagedTests(unittest.TestCase):
         self.assertEqual(sum(map(len, migrated['hooks'].values())), 1)
         self.assertEqual(migrated['hooks']['SessionStart'][0]['hooks'][0]['command'], 'another')
         self.assertEqual(len(merge({}, 'claude', kit, True)['hooks']), 5)
+
+    @unittest.skipUnless(os.name == 'nt', 'Windows release permissions')
+    def test_windows_inherited_access(self):
+        subprocess.run(['icacls.exe', str(self.base), '/grant', '*S-1-5-32-545:(OI)(CI)(RX)'],
+                       check=True, capture_output=True)
+        key = deploy(self.base, 'install', ROOT, self.runtime)
+        release_path = self.base / 'agentic-sdlc' / key
+        subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', """
+            $ErrorActionPreference = 'Stop'
+            foreach ($relative in '.', 'receipt.json', 'scripts/sdlc_guard.py') {
+                $acl = Get-Acl -LiteralPath (Join-Path $env:SDLC_RELEASE $relative)
+                $entries = $acl.GetAccessRules($false,$true,[Security.Principal.SecurityIdentifier])
+                $users = @($entries | Where-Object { $_.IdentityReference.Value -eq 'S-1-5-32-545' })
+                if (!$users.Count -or $users[0].AccessControlType -ne 'Allow' -or
+                    [int]$users[0].FileSystemRights -ne 0x1200a9) { throw "Unexpected ACL on $relative" }
+            }
+        """], env=dict(os.environ, SDLC_RELEASE=str(release_path),
+                       PSModulePath=str(Path(os.environ['SystemRoot']) / 'System32/WindowsPowerShell/v1.0/Modules')),
+                       check=True)
+
+    @unittest.skipUnless(os.name == 'nt', 'Windows runtime migration')
+    def test_windows_command_upgrade(self):
+        kit = self.base / 'framework/0123456789ABCDEF'
+        old = self.base / 'Vendor App/python.exe'
+        new = self.base / 'AgenticSDLC-Python-3.14.8-amd64/python.exe'
+        with self.assertRaisesRegex(ValueError, 'dedicated framework runtime'):
+            require_windows_runtime(old)
+        for host in ('claude', 'codex'):
+            settings = merge({}, host, kit, user_runtime=old)
+            for event in EVENTS:
+                handler = settings['hooks'][event][0]['hooks'][0]
+                self.assertTrue(Path(handler['command'].split(' ')[0]).is_absolute())
+                handler['command'] = 'powershell.exe ' + handler['command'].split(' ', 1)[1]
+            hooks = merge(settings, host, kit, managed=True, user_runtime=new)['hooks']
+            for event in EVENTS:
+                if host == 'codex':
+                    self.assertEqual(hooks[event], [])
+                else:
+                    self.assertEqual(len(hooks[event]), 1)
+                    self.assertIn(new.as_posix(), hooks[event][0]['hooks'][0]['command'])
+
+    @unittest.skipUnless(os.name == 'nt', 'Private Windows runtime')
+    def test_runtime_integrity_and_profile_refresh(self):
+        runtime = self.base / 'AgenticSDLC-Python-3.14.8-amd64/python.exe'
+        runtime.parent.mkdir()
+        shutil.copyfile(self.runtime, runtime)
+        paths = runtime.parent / 'python314._pth'
+        paths.write_text('python314.zip\n.')
+        key = deploy(self.base, 'install', ROOT, runtime)
+        kit = self.base / 'framework/0123456789ABCDEF'
+        settings = merge({}, 'claude', kit, True, runtime)
+        refreshed = refresh(settings, 'claude', kit, self.base)
+        for event in EVENTS:
+            commands = refreshed['hooks'][event]
+            self.assertEqual(len(commands), 1)
+            self.assertIn(runtime.as_posix(), commands[0]['hooks'][0]['command'])
+        policy = self.path.read_bytes()
+        paths.write_text('changed')
+        with self.assertRaisesRegex(ValueError, 'Managed runtime changed'):
+            active(self.base)
+        with self.assertRaisesRegex(ValueError, 'Managed runtime changed'):
+            deploy(self.base, 'install', ROOT, runtime)
+        self.assertEqual(self.path.read_bytes(), policy)
+        paths.write_text('python314.zip\n.')
+        self.assertEqual(active(self.base), key)
+        (runtime.parent / 'surplus.dll').touch()
+        with self.assertRaisesRegex(ValueError, 'Managed runtime changed'):
+            active(self.base)
+        deploy(self.base, 'remove')
+        self.assertFalse(self.path.exists())
+
+    def test_claude_ignores_unrelated_codex_configuration(self):
+        self.path.write_text('unrelated invalid Codex settings')
+        kit = self.base / 'framework/0123456789ABCDEF'
+        self.assertEqual(refresh({}, 'claude', kit, self.base), merge({}, 'claude', kit))
+
+    @unittest.skipUnless(os.name == 'nt', 'Windows system permissions')
+    def test_windows_runtime_access(self):
+        subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', """
+            $ErrorActionPreference = 'Stop'
+            $installer = [Management.Automation.Language.Parser]::ParseFile(
+                (Resolve-Path 'install.ps1').Path, [ref]$null, [ref]$null)
+            $definition = $installer.Find({param($node)
+                $node -is [Management.Automation.Language.FunctionDefinitionAst] -and
+                $node.Name -eq 'Assert-SdlcRuntimeAccess'
+            }, $true)
+            . ([scriptblock]::Create($definition.Extent.Text))
+            Assert-SdlcRuntimeAccess ([Environment]::GetFolderPath('ProgramFiles'))
+        """], cwd=ROOT, env=dict(os.environ, PSModulePath=str(
+            Path(os.environ['SystemRoot']) / 'System32/WindowsPowerShell/v1.0/Modules')), check=True)
 
     def test_policy_lifecycle(self):
         existing = {'hooks': {'SessionStart': [], 'Stop': [

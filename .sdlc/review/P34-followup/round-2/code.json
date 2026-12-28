@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "lane": "code",
+  "round": 2,
+  "revision": "sha256:fe2c333e602ae08080c0faa97bb0fa4b33affbda84a7ce64d5f7deeca17cc279",
+  "verdict": "PASS",
+  "reviewer": {
+    "kind": "self",
+    "id": "codex"
+  },
+  "reviewed_at": "2026-12-28T09:55:21.888666+00:00",
+  "checked": [
+    "Verified Claude refresh retains the dedicated runtime, skips unrelated Codex policy and preserves command counts. 34 focused tests passed and one Unix-only test was skipped. 482 symbols validated."
+  ],
+  "findings": [],
+  "limitations": []
+}

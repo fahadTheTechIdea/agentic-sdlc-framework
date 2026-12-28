@@ -1,6 +1,6 @@
 {
   "name": "agentic-sdlc-framework",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "skills": [
     "sdlc-orch",
     "sdlc-orchestrator",
@@ -14,7 +14,9 @@
     "sdlc-beep-identity"
   ],
   "required_files": [
+    "plans/enhancements/P34_WINDOWS.md",
     "scripts/managed_bootstrap.py",
+    "scripts/profile_install.py",
     "scripts/managed_hooks.py",
     "tests/test_managed_hooks.py",
     "plans/enhancements/P33_MANAGED.md",

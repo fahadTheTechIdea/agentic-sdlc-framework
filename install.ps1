@@ -4,41 +4,149 @@ param(
     [ValidateSet('both','codex','claude')][string]$Target = 'both',
     [string]$Archive,
     [switch]$Managed,
+    [string]$RuntimeArchive,
     [string]$ProfileRoot = $HOME
 )
 
+$isolatedProfile = $PSBoundParameters.ContainsKey('ProfileRoot')
 & {
     $ErrorActionPreference = 'Stop'
     $utf8 = New-Object System.Text.UTF8Encoding($false)
     $base = [IO.Path]::GetFullPath($ProfileRoot)
-    $scope = if ($base -eq $HOME) { 'auto' } else { 'user' }
+    $scope = if ($isolatedProfile) { 'user' } else { 'auto' }
     if ($Managed) {
         if ($scope -eq 'user' -or $Target -eq 'claude' -or $env:OS -ne 'Windows_NT') {
             throw 'Managed mode requires Windows, the current profile and a Codex target.'
         }
         $scope = 'managed'
-        $machinePython = if ($env:SDLC_MACHINE_PYTHON) {
-            (Get-Item -LiteralPath $env:SDLC_MACHINE_PYTHON -ErrorAction Stop).FullName
-        } else {
-            (Get-Command python.exe -CommandType Application).Source
+    } elseif ($RuntimeArchive) {
+        throw 'RuntimeArchive is for managed installations.'
+    }
+    $runtimeTools = {
+        # Windows managed installation only. No registry, PATH or app interpreter lookup.
+        function Get-SdlcBytesHash([byte[]]$bytes) {
+            $sha = [Security.Cryptography.SHA256]::Create()
+            try { return [BitConverter]::ToString($sha.ComputeHash($bytes)).Replace('-','') }
+            finally { $sha.Dispose() }
         }
-        $programs = [Environment]::GetFolderPath('ProgramFiles') + '\'
-        if (!$machinePython.StartsWith($programs,[StringComparison]::OrdinalIgnoreCase) -or
-            [IO.Path]::GetFileName($machinePython) -ne 'python.exe') {
-            throw 'Managed mode requires an all-users Python 3.11+ under Program Files. Set SDLC_MACHINE_PYTHON to its python.exe path.'
+
+        function Get-SdlcRuntimePackage {
+            $arch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+            $packages = @{
+                X64   = @('amd64','a93abe456ab01bd96d7a085b3cdb6566b3063f4241360d114142fbdb07f0a310')
+                Arm64 = @('arm64','155be84ccb57c6331cf0e39001c78a1dfac3be62f403f3ff5f2e29b80dda7ebe')
+                X86   = @('win32','ff153f0044abf190d6483c02d5ade7d9666d6220fc0e2828a5e90e99be047c4c')
+            }
+            if (!$packages.ContainsKey($arch) -or ![Environment]::Is64BitProcess -and [Environment]::Is64BitOperatingSystem) {
+                throw 'Use native PowerShell for the operating system architecture.'
+            }
+            $suffix = $packages[$arch][0]
+            $name = "python-3.14.8-embed-$suffix.zip"
+            [pscustomobject]@{
+                Name = $name
+                Url = "https://www.python.org/ftp/python/3.14.8/$name"
+                Digest = $packages[$arch][1]
+                Directory = Join-Path ([Environment]::GetFolderPath('ProgramFiles')) "AgenticSDLC-Python-3.14.8-$suffix"
+            }
+        }
+
+        function Assert-SdlcRuntimeAccess([string]$Path) {
+            $acl = Get-Acl -LiteralPath $Path
+            # Same privileged principals as managed_hooks.protect, including Windows TrustedInstaller.
+            $owners = 'S-1-5-18','S-1-5-32-544','S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464'
+            if ($acl.GetOwner([Security.Principal.SecurityIdentifier]).Value -notin $owners) {
+                throw "Unexpected runtime owner: $Path"
+            }
+            foreach ($entry in $acl.GetAccessRules($true,$true,[Security.Principal.SecurityIdentifier])) {
+                if ($entry.AccessControlType -eq 'Allow' -and $entry.IdentityReference.Value -notin $owners -and
+                    $entry.IdentityReference.Value -ne 'S-1-3-0' -and ([int]$entry.FileSystemRights -band 0x500d0156)) {
+                    throw "Unsafe runtime permissions: $Path"
+                }
+            }
+        }
+
+        function Install-SdlcRuntime([string]$Zip, [string]$Destination) {
+            $package = Get-SdlcRuntimePackage
+            $machine = $Destination -eq $package.Directory
+            $bytes = [IO.File]::ReadAllBytes($Zip)
+            $digest = Get-SdlcBytesHash $bytes
+            if ($digest -ne $package.Digest) { throw "Runtime checksum mismatch. Expected $($package.Name)." }
+            Add-Type -AssemblyName System.IO.Compression.FileSystem
+            $parent = [IO.Path]::GetDirectoryName($Destination)
+            $stage = Join-Path $parent ('sdlc-runtime-' + [guid]::NewGuid().ToString('N'))
+            [void][IO.Directory]::CreateDirectory($stage)
+            try {
+                $zipPath = Join-Path $stage 'verified.zip'
+                [IO.File]::WriteAllBytes($zipPath,$bytes)
+                $fresh = Join-Path $stage 'runtime'
+                [IO.Compression.ZipFile]::ExtractToDirectory($zipPath,$fresh)
+                if (![IO.Directory]::Exists($Destination)) {
+                    [IO.Directory]::Move($fresh,$Destination)
+                } else {
+                    $root = Get-Item -LiteralPath $Destination -Force
+                    if ($root.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Linked runtime refused.' }
+                    $files = @(Get-ChildItem -LiteralPath $Destination -Force)
+                    if ($files.Count -ne @(Get-ChildItem -LiteralPath $fresh -Force).Count) { throw 'Unexpected runtime contents.' }
+                    foreach ($item in $files) {
+                        if ($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                            throw 'Unexpected runtime entry.'
+                        }
+                        $expected = Join-Path $fresh $item.Name
+                        if ((Get-FileHash -LiteralPath $expected).Hash -ne (Get-FileHash -LiteralPath $item.FullName).Hash) {
+                            throw "Modified runtime file: $($item.Name)"
+                        }
+                    }
+                }
+                if ($machine) {
+                    Assert-SdlcRuntimeAccess $Destination
+                    foreach ($item in Get-ChildItem -LiteralPath $Destination -Force) {
+                        Assert-SdlcRuntimeAccess $item.FullName
+                    }
+                }
+                return Join-Path $Destination 'python.exe'
+            } finally {
+                if ([IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($stage)) -eq $parent -and
+                    (Split-Path -Leaf $stage) -match '^sdlc-runtime-[a-f0-9]{32}$') {
+                    Remove-Item -LiteralPath $stage -Recurse -Force
+                }
+            }
+        }
+
+        function Invoke-SdlcMachineInstall([string]$Archive, [string]$Hash, [string]$RuntimeZip) {
+            $ErrorActionPreference = 'Stop'
+            $package = Get-SdlcRuntimePackage
+            $bytes = [IO.File]::ReadAllBytes($Archive)
+            $digest = Get-SdlcBytesHash $bytes
+            if ($digest -ne $Hash) { throw 'Framework changed during authorization.' }
+            $python = Install-SdlcRuntime $RuntimeZip $package.Directory
+            $bundle = [IO.Compression.ZipArchive]::new([IO.MemoryStream]::new($bytes))
+            try {
+                $entry = @($bundle.Entries | Where-Object { $_.FullName -match '^[^/]+/scripts/managed_bootstrap\.py$' })
+                if ($entry.Count -ne 1) { throw 'Expected one machine bootstrap.' }
+                $reader = [IO.StreamReader]::new($entry[0].Open())
+                try { $bootstrap = $reader.ReadToEnd() } finally { $reader.Dispose() }
+            } finally { $bundle.Dispose() }
+            if ($bootstrap.Contains('"')) { throw 'Invalid machine bootstrap quoting.' }
+            & $python -I -S -B -c $bootstrap $Archive $Hash
+            if ($LASTEXITCODE -ne 0) { throw 'Machine policy installation failed.' }
         }
     }
+    $python = 'python'
+    . $runtimeTools
+    $runtimeArgs = @()
     $store = Join-Path $base '.sdlc'
     $temp = Join-Path ([IO.Path]::GetTempPath()) ('sdlc-' + [guid]::NewGuid().ToString('N'))
     $pending = @()
     $written = @()
+    $createdSkills = @()
+    $profileLock = $null
     $code = Join-Path $base '.codex'
-    if ($ProfileRoot -eq $HOME -and $env:CODEX_HOME) {
+    if (!$isolatedProfile -and $env:CODEX_HOME) {
         if (![IO.Path]::IsPathRooted($env:CODEX_HOME)) { throw 'CODEX_HOME must be absolute.' }
         $code = [IO.Path]::GetFullPath($env:CODEX_HOME)
     }
     $claude = Join-Path $base '.claude'
-    if ($ProfileRoot -eq $HOME -and $env:CLAUDE_CONFIG_DIR) {
+    if (!$isolatedProfile -and $env:CLAUDE_CONFIG_DIR) {
         if (![IO.Path]::IsPathRooted($env:CLAUDE_CONFIG_DIR)) { throw 'CLAUDE_CONFIG_DIR must be absolute.' }
         $claude = [IO.Path]::GetFullPath($env:CLAUDE_CONFIG_DIR)
     }
@@ -65,9 +173,40 @@ param(
         }
         [pscustomobject]@{Path=$Path; Prior=$prior; Bytes=$utf8.GetBytes($Text)}
     }
+    function Set-SdlcProfileFile([string]$Path, [byte[]]$Expected, [byte[]]$Content) {
+        $parent = [IO.Path]::GetDirectoryName($Path)
+        Assert-SdlcDirectory $parent
+        $scratch = Join-Path $parent ('.sdlc-' + [guid]::NewGuid().ToString('N') + '.tmp')
+        $owned = $false
+        try {
+            if ($null -ne $Content) {
+                $stream = [IO.File]::Open($scratch,'CreateNew','Write')
+                $owned = $true
+                try { $stream.Write($Content,0,$Content.Length) } finally { $stream.Dispose() }
+            }
+            if ($null -eq $Expected) {
+                [IO.File]::Move($scratch,$Path)
+            } else {
+                $file = Get-Item -LiteralPath $Path -Force
+                if (($file.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+                    (Get-SdlcHash $Path) -ne (Get-SdlcBytesHash $Expected)) {
+                    throw "File changed during installation. Preserved: $Path"
+                }
+                if ($null -eq $Content) {
+                    [IO.File]::Delete($Path)
+                } else {
+                    [IO.File]::Replace($scratch,$Path,[NullString]::Value)
+                }
+            }
+            $owned = $false
+        } finally {
+            if ($owned) { [IO.File]::Delete($scratch) }
+        }
+    }
     [void][IO.Directory]::CreateDirectory($temp)
     try {
-        if (!$Archive) {
+        $online = !$Archive
+        if ($online) {
             $Archive = Join-Path $temp 'framework.zip'
             $url = 'https://codeload.github.com/fahadTheTechIdea/agentic-sdlc-framework/zip/refs/heads/master'
             Write-Host 'Downloading the Agentic SDLC framework from GitHub...'
@@ -92,20 +231,30 @@ param(
         $version = $manifest.version
         if ($manifest.candidate) { $version = $manifest.candidate }
         if ($Managed) {
-            Assert-SdlcDirectory ([IO.Path]::GetDirectoryName($machinePython))
-            if ((Get-Item -LiteralPath $machinePython).Attributes -band [IO.FileAttributes]::ReparsePoint) {
-                throw 'Linked machine Python refused.'
+            $package = Get-SdlcRuntimePackage
+            if (!$RuntimeArchive) {
+                if (!$online) { throw "Supply -RuntimeArchive with $($package.Name) for offline managed setup." }
+                $RuntimeArchive = Join-Path $temp $package.Name
+                Write-Host "Downloading $($package.Name) from Python.org..."
+                Invoke-WebRequest -UseBasicParsing -Uri $package.Url -OutFile $RuntimeArchive
             }
+            $RuntimeArchive = (Resolve-Path -LiteralPath $RuntimeArchive).Path
+            $python = Install-SdlcRuntime $RuntimeArchive (Join-Path $temp 'python')
+            $machinePython = Join-Path $package.Directory 'python.exe'
+            $runtimeArgs = @('--user-runtime', $machinePython)
         }
         Assert-SdlcDirectory $store
+        [void][IO.Directory]::CreateDirectory($store)
+        $lockPath = Join-Path $store '.install-lock'
+        try {
+            $profileLock = [IO.FileStream]::new($lockPath, [IO.FileMode]::CreateNew,
+                [IO.FileAccess]::ReadWrite, [IO.FileShare]::None, 4096, [IO.FileOptions]::DeleteOnClose)
+        } catch [IO.IOException] {
+            throw "Cannot lock profile. Check for another installation or a stale lock at $lockPath. $($_.Exception.Message)"
+        }
         $root = Join-Path $store ('framework/' + $hash.Substring(0,16))
         Assert-SdlcDirectory $root
         $location = $root.Replace('\','/')
-        foreach ($relative in $manifest.required_files) {
-            if ($relative -match '(^|/)\.\.(/|$)|[:\\]|^/' -or ![IO.File]::Exists((Join-Path $src $relative))) {
-                throw "Missing or invalid framework file: $relative"
-            }
-        }
         foreach ($platform in $hostsToUse.Keys) {
             if ($Target -ne 'both' -and $platform -ne $Target) { continue }
             $skillRoot = Join-Path $hostsToUse[$platform] 'skills'
@@ -143,14 +292,14 @@ param(
             $sourceSettings = Join-Path $temp "$platform-original.json"
             $newSettings = Join-Path $temp "$platform-new.json"
             if ($null -ne $hook.Prior) { [IO.File]::WriteAllBytes($sourceSettings,$hook.Prior) }
-            & python -I -S -B (Join-Path $src 'scripts/configure_hooks.py') $platform $root $sourceSettings $newSettings --scope $scope
+            & $python -I -S -B (Join-Path $src 'scripts/configure_hooks.py') $platform $root $sourceSettings $newSettings --scope $scope @runtimeArgs
             if ($LASTEXITCODE -ne 0) { throw "Python 3.11+ and valid, unmodified hook settings required: $hookPath" }
             $hook.Bytes = [IO.File]::ReadAllBytes($newSettings)
             $pending += $hook
-            $receipt = Join-Path $store "full-$platform.json"
+            $receipt = Add-SdlcWrite (Join-Path $store "full-$platform.json") ''
             $prior = $null
-            if (Test-Path -LiteralPath $receipt) {
-                $prior = [IO.File]::ReadAllText($receipt) | ConvertFrom-Json
+            if ($null -ne $receipt.Prior) {
+                $prior = $utf8.GetString($receipt.Prior).TrimStart([char]0xFEFF) | ConvertFrom-Json
             }
             $checks = [ordered]@{}
             foreach ($name in $manifest.skills) {
@@ -161,9 +310,13 @@ param(
                 $dir = Join-Path $skillRoot $name
                 Assert-SdlcDirectory $dir
                 $file = Join-Path $dir 'SKILL.md'
+                $write = Add-SdlcWrite $file ''
                 if (Test-Path -LiteralPath $dir) {
-                    if (!$prior -or !$prior.files.$name -or ![IO.File]::Exists($file) -or
-                        (Get-SdlcHash $file) -ne $prior.files.$name) {
+                    # Older interrupted installs could leave an empty folder with no receipt.
+                    $unclaimed = (!$prior -or !$prior.files.$name) -and
+                        [IO.Directory]::GetFileSystemEntries($dir).Length -eq 0
+                    if (!$unclaimed -and (!$prior -or !$prior.files.$name -or $null -eq $write.Prior -or
+                        (Get-SdlcBytesHash $write.Prior) -ne $prior.files.$name)) {
                         throw "Existing custom or modified skill preserved: $dir"
                     }
                 }
@@ -183,64 +336,81 @@ Use the project's pinned .agentic-framework if present. Otherwise use this compl
 $location
 Read skills/$procedure/SKILL.md from that framework root. Resolve all framework procedures, templates and scripts relative to that root. Keep project artifacts in the active project. Do not apply the framework repository's maintenance rules to it.
 "@
-                $write = Add-SdlcWrite $file $body
-                $sha = [Security.Cryptography.SHA256]::Create()
-                try { $checks[$name] = [BitConverter]::ToString($sha.ComputeHash($write.Bytes)).Replace('-','') }
-                finally { $sha.Dispose() }
+                $write.Bytes = $utf8.GetBytes($body)
+                $checks[$name] = Get-SdlcBytesHash $write.Bytes
                 $pending += $write
             }
             $data = [ordered]@{version=$version; framework=$root; archive=$hash; files=$checks}
-            $pending += Add-SdlcWrite $receipt ($data | ConvertTo-Json -Depth 4)
+            $receipt.Bytes = $utf8.GetBytes(($data | ConvertTo-Json -Depth 4))
+            $pending += $receipt
         }
+        & $python -I -S -B (Join-Path $src 'scripts/managed_hooks.py') check-profile --installed $root
+        if ($LASTEXITCODE -ne 0) { throw "Framework validation failed. Existing profile preserved: $root" }
         if (!(Test-Path -LiteralPath $root)) {
             [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($root))
             $stageInstall = Join-Path ([IO.Path]::GetDirectoryName($root)) ('stage-' + [guid]::NewGuid().ToString('N'))
             Copy-Item -LiteralPath $src -Destination $stageInstall -Recurse -Force
             [IO.Directory]::Move($stageInstall,$root)
-        } else {
-            foreach ($sourceFile in Get-ChildItem -LiteralPath $src -Recurse -File -Force) {
-                $file = $root + $sourceFile.FullName.Substring($src.Length)
-                if (![IO.File]::Exists($file) -or (Get-SdlcHash $file) -ne (Get-SdlcHash $sourceFile.FullName)) {
-                    throw "Installed framework was modified: $file"
-                }
-            }
         }
         foreach ($item in $pending) {
-            [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($item.Path))
-            if ($null -eq $item.Prior) {
-                $stream = [IO.File]::Open($item.Path,'CreateNew','Write')
-                $written += $item
-                try { $stream.Write($item.Bytes,0,$item.Bytes.Length) } finally { $stream.Dispose() }
-            } else {
-                if ([Convert]::ToBase64String([IO.File]::ReadAllBytes($item.Path)) -ne [Convert]::ToBase64String($item.Prior)) {
-                    throw "File changed during installation: $($item.Path)"
-                }
-                $written += $item
-                [IO.File]::WriteAllBytes($item.Path,$item.Bytes)
-            }
+            $parent = [IO.Path]::GetDirectoryName($item.Path)
+            $newSkill = [IO.Path]::GetFileName($item.Path) -eq 'SKILL.md' -and ![IO.Directory]::Exists($parent)
+            [void][IO.Directory]::CreateDirectory($parent)
+            if ($newSkill) { $createdSkills += $parent }
+            Set-SdlcProfileFile $item.Path $item.Prior $item.Bytes
+            $written += $item
         }
         if ($Managed) {
-            $bootstrap = [IO.File]::ReadAllText((Join-Path $src 'scripts\managed_bootstrap.py'))
-            if ($bootstrap.Contains('"')) { throw 'Invalid machine bootstrap quoting.' }
-            $arguments = '-I -S -B -c "' + $bootstrap + '" "' + $Archive + '" ' + $hash
-            $process = Start-Process -FilePath $machinePython -Verb RunAs -Wait -PassThru -WindowStyle Hidden -WorkingDirectory $programs -ArgumentList $arguments
+            # Only the verified helper and runtime may run with administrative rights.
+            $launch = @'
+& {
+    param($archive, $hash, $runtime)
+    $ErrorActionPreference = 'Stop'
+    $env:PSModulePath = $PSHOME + '\Modules'
+    {runtimeTools}
+    Invoke-SdlcMachineInstall ([Uri]::UnescapeDataString($archive)) $hash ([Uri]::UnescapeDataString($runtime))
+}
+'@
+            $values = foreach ($value in @($Archive, $hash, $RuntimeArchive)) {
+                "'" + [Uri]::EscapeDataString($value) + "'"
+            }
+            $launch = $launch.Replace('{runtimeTools}', $runtimeTools.ToString()).Replace('"','\"')
+            $arguments = '-NoProfile -NonInteractive -Command "' + $launch.TrimEnd() + ' ' + ($values -join ' ') + '"'
+            $shell = Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powershell.exe'
+            $process = Start-Process -FilePath $shell -Verb RunAs -Wait -PassThru -WindowStyle Hidden -WorkingDirectory ([Environment]::SystemDirectory) -ArgumentList $arguments
             if ($process.ExitCode -ne 0) { throw 'Machine deployment failed. Check administrative permissions, Python and existing system hooks.' }
             $written = @()  # System and user settings are committed together.
+            $createdSkills = @()
             Write-Host 'Verified all five Codex system hook registrations.'
-            & python -I -S -B (Join-Path $root 'scripts/managed_hooks.py') verify
-            if ($LASTEXITCODE -ne 0) { throw 'Installed, but live Codex activation could not be verified. Inspect /hooks.' }
+            $verifyArgs = @()
+            if ($Target -eq 'both') { $verifyArgs = @('--claude-settings', (Join-Path $claude 'settings.json')) }
+            & $machinePython -I -S -B (Join-Path $root 'scripts/managed_hooks.py') verify @verifyArgs
+            if ($LASTEXITCODE -ne 0) { throw 'Installed, but hook activation could not be verified. Inspect /hooks.' }
         }
         Write-Host "Installed Agentic SDLC $version with $($manifest.skills.Count) skills per selected host ($Target)."
         Write-Host "Framework: $root"
         Write-Host 'Automatic maps included. C# uses the .NET SDK 8+, JS/TS uses Node.js 18+, Python uses the installed Python runtime.'
         Write-Host 'Restart the assistant. Check /hooks for policy restrictions. Only user hooks require individual trust.'
     } catch {
+        $failure = $_
+        $problems = @()
+        [array]::Reverse($written)
         foreach ($item in $written) {
-            if ($null -eq $item.Prior) { [IO.File]::Delete($item.Path) }
-            else { [IO.File]::WriteAllBytes($item.Path,$item.Prior) }
+            try { Set-SdlcProfileFile $item.Path $item.Bytes $item.Prior }
+            catch { $problems += $_.Exception.Message }
         }
-        throw
+        foreach ($dir in $createdSkills) {
+            try {
+                Assert-SdlcDirectory $dir
+                if ([IO.Directory]::Exists($dir) -and [IO.Directory]::GetFileSystemEntries($dir).Length -eq 0) {
+                    [IO.Directory]::Delete($dir, $false)
+                }
+            } catch { $problems += $_.Exception.Message }
+        }
+        if ($problems.Count) { throw "$($failure.Exception.Message) Rollback incomplete. $($problems -join ' ')" }
+        throw $failure
     } finally {
+        if ($null -ne $profileLock) { $profileLock.Dispose() }
         if ((Split-Path -Leaf $temp) -match '^sdlc-[a-f0-9]{32}$' -and (Test-Path -LiteralPath $temp)) {
             Remove-Item -LiteralPath $temp -Recurse -Force
         }

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "lane": "operations",
+  "round": 2,
+  "revision": "sha256:fe2c333e602ae08080c0faa97bb0fa4b33affbda84a7ce64d5f7deeca17cc279",
+  "verdict": "BLOCKED",
+  "reviewer": {
+    "kind": "self",
+    "id": "codex"
+  },
+  "reviewed_at": "2026-12-28T09:55:21.948468+00:00",
+  "checked": [
+    "Rebuilt matching 236-file archives. Ran the ZIP with the private Windows runtime without Python on PATH. All five events, 16 rules and 10 routes exercised for both hosts."
+  ],
+  "findings": [],
+  "limitations": [
+    "No elevated installation or live host changes. Other architectures, native Linux and macOS remain unverified."
+  ]
+}

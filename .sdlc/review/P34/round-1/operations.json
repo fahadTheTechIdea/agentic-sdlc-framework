@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "lane": "operations",
+  "round": 1,
+  "revision": "sha256:ed5d0cac9086e3bf6334d4fa79629e9a82a0e3c10147239e71bf809d86c66f08",
+  "verdict": "BLOCKED",
+  "reviewer": {
+    "kind": "self",
+    "id": "codex"
+  },
+  "reviewed_at": "2026-12-28T09:32:48.369036+00:00",
+  "checked": [
+    "Ran all five configured events for both hosts from the packaged 1.6.1 release with no Python on PATH, all 16 rules present and all ten routes selected. Windows PowerShell rejected changed installation bytes before elevation."
+  ],
+  "findings": [],
+  "limitations": [
+    "Local disposable tests only. No live machine upgrade, elevated deployment, native ARM64, x86, Linux or macOS verification."
+  ]
+}

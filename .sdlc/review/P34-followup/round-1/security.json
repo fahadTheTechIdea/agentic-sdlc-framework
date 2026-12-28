@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "lane": "security",
+  "round": 1,
+  "revision": "sha256:ed5d0cac9086e3bf6334d4fa79629e9a82a0e3c10147239e71bf809d86c66f08",
+  "verdict": "CHANGES",
+  "reviewer": {
+    "kind": "self",
+    "id": "codex"
+  },
+  "reviewed_at": "2026-12-28T09:52:09.791289+00:00",
+  "checked": [
+    "Inspected release, stage, rollback and verification checks."
+  ],
+  "findings": [
+    {
+      "id": "SECURITY-1",
+      "severity": "major",
+      "summary": "The receipt covers framework files but does not identify runtime file contents after setup."
+    }
+  ],
+  "limitations": []
+}

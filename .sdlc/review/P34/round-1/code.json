@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "lane": "code",
+  "round": 1,
+  "revision": "sha256:ed5d0cac9086e3bf6334d4fa79629e9a82a0e3c10147239e71bf809d86c66f08",
+  "verdict": "PASS",
+  "reviewer": {
+    "kind": "self",
+    "id": "codex"
+  },
+  "reviewed_at": "2026-12-28T09:32:48.344293+00:00",
+  "checked": [
+    "Installed and reused the pinned x64 CPython runtime in a disposable folder. 194 local tests, 187 passed and 7 skipped. Verified the 477-entry map, framework and adapters."
+  ],
+  "findings": [],
+  "limitations": []
+}
