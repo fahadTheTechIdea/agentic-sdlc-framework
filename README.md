@@ -11,13 +11,24 @@ by the owner; additional branches and PRs require an explicit owner request.
 
 ## One-command installation from GitHub
 
-In PowerShell on Windows, run the following after reviewing [the installer](install.ps1).
+**Windows** · [PowerShell installer](install.ps1)
 
 ```powershell
 irm https://raw.githubusercontent.com/fahadTheTechIdea/agentic-sdlc-framework/master/install.ps1 | iex
 ```
 
-The command downloads this repository's master archive, installs the full
+**Linux and macOS** · [Shell installer](install.sh)
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/fahadTheTechIdea/agentic-sdlc-framework/master/install.sh | sh
+```
+
+Use the command for your system. Both commands run the current installer
+from this repository. Review the linked script first. Linux and macOS use
+the system shell, curl, tar, common Unix utilities and either sha256sum or
+shasum. No Bash-specific features or package manager are required.
+
+Each command downloads this repository's master archive, installs the full
 framework under `~/.sdlc/framework/` and registers all nine skills in both
 Codex and Claude Code. No clone, Git, administrator rights or separate skill
 downloads are required. Restart the host, then enter `$sdlc-orch w` in Codex

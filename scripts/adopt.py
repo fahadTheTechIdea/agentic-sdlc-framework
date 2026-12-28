@@ -7,7 +7,7 @@ from validate_framework import validate
 
 
 BUNDLE_PATHS = ("core", "skills", "templates", "workflows", "adapters", "docs", "scripts", "evidence", "evals", "wizard")
-BUNDLE_FILES = ("VERSION", "framework.json", "README.md", "LICENSE.txt", "install.ps1")
+BUNDLE_FILES = ("VERSION", "framework.json", "README.md", "LICENSE.txt", "install.ps1", "install.sh")
 
 
 def integration_text():

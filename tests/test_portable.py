@@ -44,7 +44,7 @@ class PortableTests(unittest.TestCase):
 
     def test_codex_discovery_directory(self):
         path, = self.install()
-        self.assertEqual(path, self.home / ".codex/skills/sdlc-orch/SKILL.md")
+        self.assertEqual(path, self.home.resolve() / ".codex/skills/sdlc-orch/SKILL.md")
 
     def test_legacy_skill_prevents_ambiguous_registration(self):
         old = self.home / ".agents/skills/sdlc-orch/SKILL.md"

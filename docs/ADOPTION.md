@@ -4,6 +4,24 @@ The framework source is on `master`; the baseline branch has already been merged
 Choose either a user registration or a pinned project snapshot. Only the
 user installer writes to host skill folders in your home directory.
 
+## Full installation on Windows, Linux and macOS
+
+Use the [one-command installation](../README.md#one-command-installation-from-github)
+to install every skill for Codex and Claude Code. Use your normal account.
+Rerun the same command on each PC to upgrade. Keep the installed framework
+under `~/.sdlc/framework/`. A project pin takes precedence over that copy.
+Personal instructions are never included in the download.
+
+For a single host, save the linked installer and run
+`./install.ps1 -Target codex` in PowerShell or
+`sh install.sh --target codex` on Linux or macOS. Substitute `claude` as needed.
+The Unix installer accepts `--archive path/to/framework.tar.gz` for an offline
+GitHub source archive with one enclosing directory. Windows takes
+`-Archive path/to/framework.zip`. The Unix installer records managed files
+under `~/.sdlc/managed/`. Resolve any reported modified or unmanaged entries
+before retrying. Keep your full installation separate from the optional
+standalone registration below.
+
 ## User installation
 
 Use Python 3.11+ from the extracted candidate directory. The user installer
