@@ -100,6 +100,12 @@ details, credentials and project-specific decisions out of this shared file.
     original error, log and audit the failure, and propagate it explicitly.
     If blocked, report the cause and what remains unresolved. Verify the
     original failing input against the corrected path without a fallback.
+13. **Run tests locally only.** Never push to GitHub, run anything on GitHub
+    or perform any GitHub operation unless the user explicitly requests that
+    specific action. GitHub Actions require separate explicit authorization
+    for each run or rerun. Before an authorized push or pull request, check
+    local workflow triggers. Stop if the operation could trigger an unauthorized
+    workflow. Never carry permission over to another action or future work.
 
 ## Delivery
 

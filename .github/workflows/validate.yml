@@ -1,13 +1,6 @@
 name: Validate framework
 on:
-  push:
-  pull_request:
   workflow_dispatch:
-    inputs:
-      major_update:
-        description: Major update (run the full suite)
-        type: boolean
-        default: false
 permissions:
   contents: read
 jobs:
@@ -19,72 +12,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.11'
       - run: python scripts/validate_framework.py
       - run: python scripts/sync_adapters.py --check
-      - name: Run tests by change impact
-        shell: python
-        env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-          PR_TITLE: ${{ github.event.pull_request.title }}
-          MAJOR: ${{ inputs.major_update }}
-        run: |
-          import os, subprocess, sys
-          from pathlib import Path
-
-          event = os.environ["GITHUB_EVENT_NAME"]
-          run = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
-          if event == "workflow_dispatch":
-              major = os.environ["MAJOR"] == "true"
-          elif event == "pull_request":
-              major = "[major]" in os.environ["PR_TITLE"].lower()
-          else:
-              subject = subprocess.check_output(["git", "log", "-1", "--format=%s"], text=True)
-              major = "[major]" in subject.lower()
-          if major:
-              print("Major update: full suite", flush=True)
-              subprocess.run(run, check=True)
-              sys.exit(0)
-
-          base = os.environ["BASE"]
-          flags = ["--no-renames", "--name-only", "-z"]
-          if event == "workflow_dispatch" or base == "0" * 40:
-              changes = subprocess.check_output(["git", "show", "--format=", "--first-parent", *flags, "HEAD"])
-          elif base:
-              changes = subprocess.check_output(["git", "diff", *flags, base, "HEAD"])
-          else:
-              sys.exit("Missing comparison commit for focused checks")
-          modules = set()
-          focused = set()
-          for path in changes.decode("utf-8").split("\0"):
-              if path == "skills/sdlc-orch/SKILL.md":
-                  focused.add(("test_portable.py", "test_only_one_file_required"))
-              if path == "core/GLOBAL_INSTRUCTIONS.md":
-                  focused.add(("test_framework.py", "test_baseline_is_consistent"))
-              if path.startswith("tests/test_") and path.endswith(".py") and Path(path).is_file():
-                  modules.add(Path(path).name)
-              if path in ("scripts/project_wizard.py", "scripts/wizard_core.py") or path.startswith("wizard/"):
-                  modules.add("test_wizard.py")
-              if path.startswith(("scripts/review_cycle.py", "templates/review-cycle/", "adapters/codex/review-cycle/", "adapters/claude/review-cycle/")):
-                  modules.add("test_review_cycle.py")
-              if path.startswith(("scripts/agent_eval.py", "evals/cases.json")):
-                  modules.add("test_agent_eval.py")
-              if path in ("scripts/install_orch.py", "scripts/benchmark.py", "scripts/check_codex.py"):
-                  modules.add("test_portable.py")
-              if path in ("install.sh", "install.ps1"):
-                  modules.add("test_full_install.py")
-              if path in ("scripts/adopt.py", "scripts/sync_adapters.py", "scripts/validate_framework.py", "scripts/code_map.py", "framework.json"):
-                  modules.add("test_framework.py")
-          for module, case in sorted(focused):
-              if module not in modules:
-                  print("Focused test:", case, flush=True)
-                  subprocess.run(run + ["-p", module, "-k", case], check=True)
-          if not modules and not focused:
-              print("Focused checks: framework validation and adapter parity only.")
-          for module in sorted(modules):
-              print("Focused tests:", module, flush=True)
-              subprocess.run(run + ["-p", module], check=True)

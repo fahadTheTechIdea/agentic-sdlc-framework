@@ -8,7 +8,11 @@ instructions are relative to the repository root.
 This repository maintains the framework itself. Preserve established contracts,
 license text, user changes, and history. The owner requires work directly on
 `master` only. Check the current branch and working tree before edits; use
-normal commits and pushes to `master`. Do not create another branch or PR unless
+local commits on `master`. Run tests locally only. Never push or perform any
+GitHub operation without an explicit user request for that specific action.
+GitHub Actions require separate explicit authorization. Check local triggers
+before any authorized push or pull request and stop if it could start an
+unauthorized workflow. Do not create another branch or PR unless
 the owner explicitly requests one. Never force-push or rewrite shared history.
 Releases and deployment still require the appropriate authorization.
 Keep canonical rules in `core/` and skills in `skills/`. Adapter skill files are
@@ -19,7 +23,6 @@ Run `python scripts/validate_framework.py` and
 Fix the root cause. Never add or use fallback code to work around defects.
 For small changes select only directly affected tests by name or module.
 Run `python -m unittest discover -s tests -v` only for major updates.
-Use the [major] commit marker only for a major update requiring full CI.
 New tests contain only required inputs, real target calls and assertions.
 Reuse existing fixtures and do not create extra test scaffolding. Update
 `plans/enhancements/MASTER_TRACKER.md` with evidence and limitations.

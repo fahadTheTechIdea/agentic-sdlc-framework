@@ -321,10 +321,11 @@ Test the actual Domain or target function with minimal inputs and assertions.
 Reuse existing fixtures. Do not add unrelated code to support a test.
 
 Only major updates warrant `python -m unittest discover -s tests -v`.
-Mark a major push with `[major]` in its commit subject, a major pull request
-with the same marker in its title, or select **Major update** when manually
-running the workflow. Otherwise CI selects affected modules and runs structural
-checks on Windows, Linux and macOS. Checks establish structure,
+Run tests locally only. Every GitHub operation, including a push, requires
+an explicit user request. A push never grants permission to run GitHub
+Actions. The optional manual workflow requires separate authorization and
+checks only framework structure and adapter synchronization on Windows,
+Linux and macOS. Checks establish structure,
 consistency, and selected failure behavior; they do not establish the quality
 of every design or the behavior of a live assistant.
 
