@@ -178,7 +178,7 @@ def validate_value(node, value):
                 'Use language tags such as ar-KW or en')
         require(len({tag.lower() for tag in value}) == len(value), 'Duplicate locale')
         require(len({tag.split('-')[0].lower() for tag in value}) >= 2,
-                'Select at least two distinct languages, fallback first')
+                'Select at least two distinct languages, primary first')
     if node['binding'] in ('L06.log_mib', 'L06.audit_mib', 'L06.log_days', 'L06.audit_days'):
         require(re.fullmatch(r'[1-9][0-9]*', value), 'Enter a positive whole number')
     # Choices permit explicit custom text; it remains a user choice, not qualified support.

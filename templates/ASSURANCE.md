@@ -11,7 +11,7 @@ actual command/scenario, output locator, limitations and the next action/owner.
 | Gates and test integrity | <CI/build/tests; baseline failures> | <regression before/after; test diff review; real UI/provider check> | <pending> |
 | Agent evaluations | <changed skill/tool/model or N/A> | <selected cases; host/model/settings; actual transcript and diff; human rubric> | <pending> |
 | Authorization | <shared policy; actor/action/resource/tenant> | <allowed, denied, guessed ID, cross-tenant; no UI-only control> | <pending> |
-| Configuration / secrets | <schema/options/provider; safe diagnostics> | <missing/invalid values; startup/degraded mode; reload; redaction> | <pending> |
+| Configuration / secrets | <schema/options/provider; safe diagnostics> | <missing/invalid values; explicit startup failure; reload; redaction> | <pending> |
 | Reliability | <timeouts/cancellation/retry/idempotency/transaction> | <duplicate/concurrent requests; lost response; timeout/cancel; actual provider> | <pending> |
 | Recovery / migration | <backup; recovery objectives; migration compatibility> | <isolated restore, integrity, elapsed time; dry run; recovery path> | <pending> |
 | Runtime health | <signals/objectives/readiness; alert owner> | <failure detection; tail latency/load; safe notification and recovery> | <pending> |

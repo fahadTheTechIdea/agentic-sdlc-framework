@@ -17,7 +17,7 @@
     },
     {
       "binding": "L03.locales",
-      "question": "List the fallback language first, then at least one other language. Use language tags such as en, ar-KW. Include catalogs from the first release.",
+      "question": "List the primary language first, then at least one other language. Use language tags such as en, ar-KW. Include catalogs from the first release.",
       "depends": [
         "L01.targets"
       ],

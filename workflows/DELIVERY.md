@@ -56,8 +56,8 @@
    Verify each slice. Keep trackers and decisions consistent with actual changes.
    Update the current documents in place and replace/remove obsolete guidance;
    preserve unique valid content and repair references in the same change.
-6. **Verify/review:** run affected checks and the project's required regression
-   gates. Check failure paths, SOLID tradeoffs, security and operational risks.
+6. **Verify/review:** use only focused checks for small changes. Run the
+   full suite only for major updates. Check failure paths, SOLID tradeoffs, security and operational risks.
    Verify exception reporting, truthful audit outcomes, channel failure handling,
    redaction and UI notification isolation against the operational service matrix.
    Record self-review versus independent review accurately. When risk or governance

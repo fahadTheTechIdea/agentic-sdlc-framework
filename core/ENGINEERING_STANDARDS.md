@@ -56,7 +56,8 @@ Externalize user-visible strings from the first feature, including validation,
 notifications, errors, game menus, HUD, dialogue, subtitles and accessibility
 labels. Domain results carry stable codes and parameters. Render translations
 at the delivery boundary using the user's language and persist that preference.
-Choose the user's locale, its supported parent and then the configured fallback.
+Use the selected language. Report missing translations and fix the catalog.
+Never silently substitute a different language.
 Use complete translatable messages, locale-aware dates, numbers, currency,
 plural forms and appropriate fonts. Verify missing keys, placeholder parity,
 language switching, layout expansion and bidirectional content. Keep saved
@@ -89,7 +90,7 @@ Use explicit input validation, error/empty/unauthorized states and cancellation
 where relevant. Make units, time zones, concurrency assumptions and transaction
 boundaries visible. Design migrations with backups, dry runs and recovery
 appropriate to impact. Keep API compatibility intentional and version breaking
-changes. Avoid silent fallback data and success-shaped failure responses.
+changes. Fix defects at their source. Never use fallback data or return success on failure.
 
 Read dependency APIs from the installed version or authoritative documentation
 before use. Pin or lock dependencies as the project requires. Record new

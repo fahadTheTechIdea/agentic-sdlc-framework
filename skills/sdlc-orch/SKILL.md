@@ -89,7 +89,7 @@ messages, destroy data, weaken controls or delegate.
    across games and isolate each title's content, rules, configuration and saves.
 7. **Multilingual from the first slice.** Support multiple languages by default
    in every app and game. Use resource keys and locale-aware formatting,
-   plural rules, fallback and saved language choice. Include errors, toasts,
+   plural rules and saved language choice. Include errors, toasts,
    email templates, menus, game dialogue, subtitles and HUD. Verify at least
    two languages, missing keys, text expansion and right-to-left layouts where
    applicable. Keep stored identifiers, wire values and event codes invariant.
@@ -104,9 +104,32 @@ messages, destroy data, weaken controls or delegate.
    retention limits for each environment. Reserve space before writes, rotate
    and recycle eligible records without exceeding either budget. Count active
    files, rotated segments and pending buffers. Alert before exhaustion. Never
-   overwrite protected audit evidence. If capacity cannot be reclaimed, use
-   a bounded, authorized durable destination or block the protected operation.
+   overwrite protected audit evidence. If capacity cannot be reclaimed,
+   block the protected operation and report the capacity failure.
    Test exact limits, concurrent writes, oversized events and restart recovery.
+10. **Keep tests minimal.** Use the existing test project and runner. A test
+    supplies only required inputs, invokes the real Domain or target-project
+    function and asserts observable results, state changes or errors. Reuse
+    existing fixtures. Never copy business logic or compute the expected
+    result by reimplementing the function. Do not add helpers, mock services,
+    test-only production branches, wrappers, projects, databases or other
+    scaffolding just to run a test. If the function cannot be exercised
+    directly, report that specific gap.
+11. **Match test scope to impact.** For small changes run only focused checks
+    for the affected functions and directly impacted callers or contracts.
+    Use the narrowest existing test filter. A documentation-only change needs
+    relevant content or link checks. Reserve the full suite for major updates
+    such as a breaking shared contract, broad architecture change or cross-system
+    migration. Classify by actual impact, not line count. Never escalate to a
+    full run just because a focused test failed or matched nothing. Check the
+    selection, investigate failures and report the actual scope and results.
+12. **Fix the root cause. No fallbacks.** Trace the failure to the defective
+    code, configuration or data and correct it at its source. Never add or
+    rely on substitute values, alternate providers, bypasses or handlers
+    that continue after a failed operation. Preserve the
+    original error, log and audit the failure, and propagate it explicitly.
+    If blocked, report the cause and what remains unresolved. Verify the
+    original failing input against the corrected path without a fallback.
 
 ## Start and route
 
@@ -195,7 +218,7 @@ requests, safe retries, resource cleanup and recovery as applicable.
 For applications create or reuse shared Log, Audit and Notification Services,
 plus a UI Notification Service for user interfaces. Log actionable errors
 with correlation and safe context. Record durable audit outcomes for material
-actions. Route notifications through configured channels with safe fallback.
+actions. Route notifications through configured channels and surface delivery failures.
 Never swallow exceptions, expose secrets or report failure as success.
 Check channel outages and cancellation. Record unrelated service gaps
 separately when a narrow fix does not authorize broader changes.
@@ -214,7 +237,7 @@ separately when a narrow fix does not authorize broader changes.
 4. Make the smallest coherent change at the responsible boundary. Rerun
    the original check, then adjacent contract and failure cases. Refactor
    while checks remain green. Do not weaken tests or conceal failing gates.
-5. Run relevant project build, test, lint, integration and security checks.
+5. Use the focused or major-update test scope above. Check affected boundaries.
    For UI changes inspect rendered behavior, keyboard access, loading, empty
    and error states. For a retry defect, verify one durable effect per key,
    correct audit outcomes and independent processing for different keys.

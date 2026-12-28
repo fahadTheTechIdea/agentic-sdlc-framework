@@ -7,6 +7,12 @@ Date/time with zone: <ISO timestamp>; reviewer: <name/role>; review type: <self/
 | --- | --- | --- | --- | --- | --- |
 | REQ-001 | <path> | <exact command/scenario> | <actual value/not run> | <locator> | <scope/gaps> |
 
+## Test scope
+
+<Small or major, affected functions and direct consumers, selected tests and
+matched count. Justify a full run by major impact. Check that tests use the
+real target without duplicate logic or extra test infrastructure.>
+
 ## Regression evidence for behavior changes
 
 | Requirement / task | Symptom and predicted cause | Before check and expected failure | Same check after change | Adjacent contracts |
@@ -19,7 +25,7 @@ Date/time with zone: <ISO timestamp>; reviewer: <name/role>; review type: <self/
 - Show local work avoids test resets and production approvals. Confirm tests
   touch only isolated fixtures and a live endpoint mismatch blocks live writes.
 - Verify shared logic across clients or games, including a replacement adapter.
-- Check two languages, fallback, plural forms, layout and translated failures.
+- Check two languages, missing translation errors, plural forms, layout and translated failures.
 - Exercise independent log and audit quotas, rotation, holds and channel outages.
 - Which code was reused? Link the map and the symbol coverage check.
 - Which SOLID decisions and provider substitution tests protect the contract?

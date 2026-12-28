@@ -14,8 +14,13 @@ Releases and deployment still require the appropriate authorization.
 Keep canonical rules in `core/` and skills in `skills/`. Adapter skill files are
 generated routing wrappers; regenerate with `python scripts/sync_adapters.py`.
 
-Run `python scripts/validate_framework.py`,
-`python -m unittest discover -s tests -v`, and
-`python scripts/sync_adapters.py --check` for framework changes. Update
+Run `python scripts/validate_framework.py` and
+`python scripts/sync_adapters.py --check` for framework changes.
+Fix the root cause. Never add or use fallback code to work around defects.
+For small changes select only directly affected tests by name or module.
+Run `python -m unittest discover -s tests -v` only for major updates.
+Use the [major] commit marker only for a major update requiring full CI.
+New tests contain only required inputs, real target calls and assertions.
+Reuse existing fixtures and do not create extra test scaffolding. Update
 `plans/enhancements/MASTER_TRACKER.md` with evidence and limitations.
 Do not claim live Codex/Claude compatibility from static checks.

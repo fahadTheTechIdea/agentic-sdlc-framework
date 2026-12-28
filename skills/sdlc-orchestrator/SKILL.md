@@ -39,6 +39,9 @@ multilingual resources, notification routing and bounded log and audit stores. B
 and source. Before delivery, reconcile the map, review SOLID and verify
 replaceable components. Include gaps in the handoff.
 
+Choose focused tests for small changes and full regression only for major
+updates. Follow the shared minimal-test rule before adding any test code.
+
 ## Route by intent
 
 Use the smallest route that satisfies the request. A shortcut inherits the

@@ -310,11 +310,21 @@ Python 3.11 or later; no third-party dependencies:
 
 ```text
 python scripts/validate_framework.py
-python -m unittest discover -s tests -v
 python scripts/sync_adapters.py --check
 ```
 
-CI runs these checks on Windows and Linux. Checks establish structure,
+Fix the root cause. Never add or use fallback code to work around defects.
+For a small change run only the relevant checks. For example, when changing
+the wizard's storage constraints use
+`python -m unittest discover -s tests -p test_wizard.py -k multilingual_and_storage_limits -v`.
+Test the actual Domain or target function with minimal inputs and assertions.
+Reuse existing fixtures. Do not add unrelated code to support a test.
+
+Only major updates warrant `python -m unittest discover -s tests -v`.
+Mark a major push with `[major]` in its commit subject, a major pull request
+with the same marker in its title, or select **Major update** when manually
+running the workflow. Otherwise CI selects affected modules and runs structural
+checks on Windows, Linux and macOS. Checks establish structure,
 consistency, and selected failure behavior; they do not establish the quality
 of every design or the behavior of a live assistant.
 

@@ -7,6 +7,13 @@ description: Verify software acceptance criteria and evidence, review changes, a
 
 Apply the [mandatory development rules](../../core/GLOBAL_INSTRUCTIONS.md) to the active project even when invoked directly.
 
+Select the narrowest relevant checks by impact. Only major updates warrant
+the full suite. Check that new tests call the actual implementation with
+minimal inputs and assertions, without extra test infrastructure. A test
+filter matching no cases is an unverified check. Reject fallback fixes.
+Verify the original failing case succeeds on the intended code path and
+that unresolved failures stay observable.
+
 Read `core/EVIDENCE_POLICY.md`. Map each criterion to source changes and checks
 using `templates/VERIFICATION.md`. Run checks on the actual changed revision;
 record exact commands, environment, exit codes and sanitized output locators.

@@ -56,7 +56,7 @@ For headless applications, state N/A and explain why.>
 | A notification provider is unavailable | Visible delivery state; bounded retries/final failure; other channels follow policy | <pending> |
 | Delivery is retried or replayed | Deduplication/idempotency and audit integrity hold under the declared guarantee | <pending> |
 | An event contains sensitive fields | Redaction applies before stores/channels; UI/email reveal only authorized safe details | <pending> |
-| Logger/notification error reporting also fails | No recursive storm; emergency diagnostic/degraded health path is observable | <pending> |
+| Logger/notification error reporting also fails | No recursive storm; original error and reporting failure remain visible | <pending> |
 | Two users or tenants receive UI events | Each sees only authorized notifications on the correct UI context | <pending or headless N/A reason> |
 | Process restarts with pending durable work | Required audit/delivery intent survives and recovery behavior is verified | <pending or documented non-durable scope> |
 

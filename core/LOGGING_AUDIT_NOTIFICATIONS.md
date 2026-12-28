@@ -70,9 +70,9 @@ See the [source register](../docs/RESEARCH_SOURCES.md) for supporting guidance.
 - Choose the boundary responsible for the primary diagnostic record. Intermediate
   layers can enrich and rethrow; do not emit the same exception at every layer.
   Preserve the original cause and stack when propagating or wrapping exceptions.
-- Return an explicit failure, rethrow, compensate or use a documented recovery
-  strategy. A fallback must report degraded/recovered state and never fabricate
-  valid domain data. Retries need bounds, cancellation and eventual failure reporting.
+- Roll back incomplete work where needed and return an explicit failure or
+  rethrow. Never substitute a result or switch providers to hide an error.
+  Retries of transient failures need bounds, cancellation and failure reporting.
 - Treat expected cancellation, validation and absence as explicit outcomes at the
   appropriate severity; cancellation is not automatically an error alert. Observe
   asynchronous work through an owning task/worker; do not lose failures in
@@ -95,12 +95,10 @@ rolled-back failures separately so rollback does not erase evidence of the attem
 Specify the consistency guarantee and verify it on the actual storage provider.
 
 Document what happens when logging, audit storage or delivery fails. Mandatory
-audit failure must block the protected action or retain its evidence through a
-durable mechanism that meets the declared guarantee. Ordinary diagnostic failure
-may use a bounded fallback/degraded result, but must be visible. Do not recursively
-call a broken logger or generate notification-failure alerts through the same
-failing route without a circuit/attempt limit. Use a minimal independent emergency
-diagnostic path and operator-visible health status where needed.
+audit failure must block the protected action. Surface diagnostic and delivery
+failures explicitly and preserve the original cause. Expose unhealthy service
+status to operators. Never call a broken logger recursively or send failure
+alerts through the failing route.
 
 ## Capacity and recycling
 
@@ -120,9 +118,8 @@ repeated failures, offline destinations and recovery.
 
 Keep audit holds and required evidence intact. Archive with integrity and
 delivery confirmation before removing an eligible local copy. If no space
-can be reclaimed, fail the protected action before commit or use an authorized
-durable overflow store with its own enforced limit. Use a bounded independent
-emergency signal for logging outages. Alert on approaching capacity, failed
+can be reclaimed, fail the protected action before commit and report the
+capacity error. Alert on approaching capacity, failed
 recycling and dropped diagnostics. Do not send raw audit payloads to users.
 
 ## Notification pipeline and channels

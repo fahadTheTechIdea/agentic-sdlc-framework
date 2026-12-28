@@ -13,7 +13,15 @@ distinguish pre-existing failures from regressions. Use the existing CI configur
 as the authoritative gate inventory. Record applicable commands, environments,
 expected outcomes and evidence in [verification](../templates/VERIFICATION.md).
 
-For bug fixes, reproduce the defect and add a regression check that fails before
+Use the [test scope rules](GLOBAL_INSTRUCTIONS.md) before running commands.
+Identify which behavior changed and select the narrowest existing tests that
+exercise it. For example, a change to one calculation warrants its normal and
+boundary cases. A breaking change to the contract used by all clients warrants
+the full suite. Record why a major change needs full coverage. If an external
+gate demands more than the requested scope, disclose the conflict. Never
+claim the unrelated checks ran or disable an external gate to obtain a pass.
+
+For bug fixes, reproduce the defect and use a regression check that fails before
 and passes after the fix when practical. Test observable requirements, including
 negative cases. Never delete tests, weaken assertions, change expected behavior,
 exclude failing checks or mock away the affected boundary solely to obtain a pass.

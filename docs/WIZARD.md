@@ -16,7 +16,7 @@ When resuming an older session, new decisions remain unanswered until resolved.
 Recheck actual environment evidence on each operation. A saved wizard answer
 cannot authorize writes or transform a development session into production.
 
-List the fallback locale first and use at least two distinct languages.
+List the primary locale first and use at least two distinct languages.
 For example, `["en","ar-KW"]` is a valid selection. Use positive whole
 numbers as text for each store's total MiB and retention days. Record limits
 for the deliverable's selected environment, and document other targets

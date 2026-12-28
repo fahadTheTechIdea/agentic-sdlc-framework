@@ -23,7 +23,7 @@ unique valid decisions and repair references under the engineering standards.>
 <Identify Domain types, Logic use cases and ports, Data adapters and the
 composition root. Show how clients reuse a library or versioned API and how
 games reuse engine modules without sharing title-specific state. Document
-locales, fallback, translation keys, formatting, fonts and direction handling.>
+locales, missing translation errors, translation keys, formatting, fonts and direction handling.>
 
 ## Data and contracts
 <API schemas, persistence, units, time zones, authorization, compatibility and ownership.>

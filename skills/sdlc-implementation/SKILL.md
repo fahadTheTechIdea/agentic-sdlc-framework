@@ -36,8 +36,11 @@ appropriate check and any missing evidence. Never fabricate an earlier failure.
 
 Implement the smallest coherent slice, including failure behavior and meaningful
 checks at the boundary affected. Follow `core/ENGINEERING_STANDARDS.md`.
-Run focused checks, then the project's required regression gate at the appropriate
-phase. Update the tracker and `templates/VERIFICATION.md` from actual output.
+Keep tests to inputs, a real Domain or target function call and assertions.
+Reuse existing fixtures and never create supporting code solely for a test.
+For small changes run only the affected tests. Reserve full regression for
+major updates. The local scope rules take precedence over example commands
+in the optional TDD reference. Update the tracker and `templates/VERIFICATION.md` from actual output.
 If a gate fails, fix within scope or record the failure and missing decision.
 Use the owner's authorized Git workflow: direct commits on the designated branch
 when requested, or a feature branch/PR when appropriate and authorized. Do not
