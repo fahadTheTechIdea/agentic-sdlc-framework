@@ -5,7 +5,7 @@ description: Plan, design, build, debug, test, review or resume software project
 
 # Software development orchestrator
 
-Standalone edition 1.5.1. All workflows are in this file. Use the
+Standalone edition 1.6.0. All workflows are in this file. Use the
 relevant sections directly. Never require another skill, plugin, framework
 checkout, network download or extra agent to run this procedure. Use the
 target project's tools for its own build and tests when available.

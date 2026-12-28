@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "lane": "operations",
+  "round": 1,
+  "revision": "sha256:9a7e68e5f33b72f5d76ca55ad1dc50c77248174eabe65f54350d261d948b4923",
+  "verdict": "CHANGES",
+  "reviewer": {
+    "kind": "self",
+    "id": "codex"
+  },
+  "reviewed_at": "2026-12-28T08:44:34.418337+00:00",
+  "checked": [
+    "Removed a disposable runtime then called deploy remove."
+  ],
+  "findings": [
+    {
+      "id": "OPERATIONS-1",
+      "severity": "major",
+      "summary": "Missing historical interpreter blocks removal and repair."
+    }
+  ],
+  "limitations": []
+}

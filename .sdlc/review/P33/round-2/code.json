@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "lane": "code",
+  "round": 2,
+  "revision": "sha256:990ec21bafc4d683ce0339d105beb6a647ecfad60ab4f7004a96c90d3f1776fb",
+  "verdict": "PASS",
+  "reviewer": {
+    "kind": "self",
+    "id": "codex"
+  },
+  "reviewed_at": "2026-12-28T08:47:01.874830+00:00",
+  "checked": [
+    "All six managed tests passed. Unsupported Windows command path rejected before staging and no files left behind. Both archives preserved original empty configurations."
+  ],
+  "findings": [],
+  "limitations": []
+}

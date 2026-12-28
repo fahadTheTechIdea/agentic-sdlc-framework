@@ -12,19 +12,28 @@ from sdlc_guard import EVENTS
 from wizard_core import read_json, require
 
 
-def command(host, kit):
+def command(host, kit, runtime=None):
     """Build a command using only installed absolute paths, independent of project files."""
-    paths = [Path(sys.executable), kit / 'scripts/sdlc_guard.py', kit.parent.parent / 'guard-v1']
+    paths = [Path(runtime or sys.executable), kit / 'scripts/sdlc_guard.py', kit.parent.parent / 'guard-v1']
     require(all(p.is_absolute() for p in paths), 'Absolute paths required')
     args = [paths[0].as_posix(), '-I', '-S', '-B', paths[1].as_posix(), '--host', host, '--data', paths[2].as_posix()]
+    if runtime:
+        args = args[:-2]  # Resolve guard data under the invoking account.
     if os.name != 'nt':
         return shlex.join(args)
     require(not any(re.search(r"""["'$\x60%!\r\n]""", arg) for arg in args), 'Unsupported Windows hook path')
-    return 'powershell.exe -NoProfile -NonInteractive -Command "& ' + ' '.join(
+    shell = 'powershell.exe'
+    if runtime:
+        import ctypes
+        buf = ctypes.create_unicode_buffer(260)
+        require(0 < ctypes.windll.kernel32.GetSystemDirectoryW(buf, 260) < 260, 'Missing system directory')
+        shell = (Path(buf.value) / 'WindowsPowerShell/v1.0/powershell.exe').as_posix()
+        require(re.fullmatch(r'[A-Za-z]:/[\w./-]+', shell), 'Unsupported system path')
+    return shell + ' -NoProfile -NonInteractive -Command "& ' + ' '.join(
         "'" + arg + "'" for arg in args) + '"'
 
 
-def merge(config, host, kit):
+def merge(config, host, kit, managed=False):
     """Preserve unrelated settings and replace only our unmodified command groups."""
     require(isinstance(config, dict), 'Invalid host settings')
     hooks = config.setdefault('hooks', {})
@@ -37,18 +46,20 @@ def merge(config, host, kit):
         for group in groups:
             require(isinstance(group, dict) and isinstance(group.get('hooks'), list), 'Malformed hook group')
             handlers = group['hooks']
-            managed = [h for h in handlers if '/scripts/sdlc_guard.py' in h.get('command', '')]
-            if not managed:
+            matches = [h for h in handlers if '/scripts/sdlc_guard.py' in h.get('command', '')]
+            if not matches:
                 kept.append(group)
                 continue
             require(len(handlers) == 1 and set(group) == {'hooks'}, 'Preserve modified guard group')
-            entry = managed[0]
+            entry = matches[0]
             prior = entry['command']
             match = re.search(r'/framework/([A-Fa-f0-9]{16})/scripts/sdlc_guard.py', prior)
             require(match and command(host, kit.parent / match[1]) == prior and
                     entry == {'type': 'command', 'command': prior, 'timeout': 15},
                     'Preserve modified guard command')
-        hooks[event] = kept + [{'hooks': [{'type': 'command', 'command': current, 'timeout': 15}]}]
+        hooks[event] = kept
+        if not (managed and host == 'codex'):
+            hooks[event] += [{'hooks': [{'type': 'command', 'command': current, 'timeout': 15}]}]
     return config
 
 
@@ -58,11 +69,18 @@ def main():
     parser.add_argument('kit', type=Path)
     parser.add_argument('source', type=Path)
     parser.add_argument('output', type=Path)
+    parser.add_argument('--scope', choices=['auto', 'managed', 'user'], default='user')
     args = parser.parse_args()
     try:
         require(sys.version_info >= (3, 11), 'Python 3.11 or newer required')
         config = read_json(args.source) if args.source.exists() else {}
-        result = merge(config, args.host, args.kit)
+        managed = args.scope == 'managed'
+        if args.host == 'codex' and args.scope == 'auto':
+            from managed_hooks import system_directory, active
+            managed = bool(active(system_directory()))
+            if managed:
+                print('Existing machine hooks retained. Use managed mode to update them.')
+        result = merge(config, args.host, args.kit, managed)
         with args.output.open('x', encoding='utf-8', newline='\n') as stream:
             json.dump(result, stream, indent=2, allow_nan=False)
             stream.write('\n')

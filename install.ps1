@@ -3,6 +3,7 @@
 param(
     [ValidateSet('both','codex','claude')][string]$Target = 'both',
     [string]$Archive,
+    [switch]$Managed,
     [string]$ProfileRoot = $HOME
 )
 
@@ -10,6 +11,23 @@ param(
     $ErrorActionPreference = 'Stop'
     $utf8 = New-Object System.Text.UTF8Encoding($false)
     $base = [IO.Path]::GetFullPath($ProfileRoot)
+    $scope = if ($base -eq $HOME) { 'auto' } else { 'user' }
+    if ($Managed) {
+        if ($scope -eq 'user' -or $Target -eq 'claude' -or $env:OS -ne 'Windows_NT') {
+            throw 'Managed mode requires Windows, the current profile and a Codex target.'
+        }
+        $scope = 'managed'
+        $machinePython = if ($env:SDLC_MACHINE_PYTHON) {
+            (Get-Item -LiteralPath $env:SDLC_MACHINE_PYTHON -ErrorAction Stop).FullName
+        } else {
+            (Get-Command python.exe -CommandType Application).Source
+        }
+        $programs = [Environment]::GetFolderPath('ProgramFiles') + '\'
+        if (!$machinePython.StartsWith($programs,[StringComparison]::OrdinalIgnoreCase) -or
+            [IO.Path]::GetFileName($machinePython) -ne 'python.exe') {
+            throw 'Managed mode requires an all-users Python 3.11+ under Program Files. Set SDLC_MACHINE_PYTHON to its python.exe path.'
+        }
+    }
     $store = Join-Path $base '.sdlc'
     $temp = Join-Path ([IO.Path]::GetTempPath()) ('sdlc-' + [guid]::NewGuid().ToString('N'))
     $pending = @()
@@ -73,6 +91,12 @@ param(
         }
         $version = $manifest.version
         if ($manifest.candidate) { $version = $manifest.candidate }
+        if ($Managed) {
+            Assert-SdlcDirectory ([IO.Path]::GetDirectoryName($machinePython))
+            if ((Get-Item -LiteralPath $machinePython).Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                throw 'Linked machine Python refused.'
+            }
+        }
         Assert-SdlcDirectory $store
         $root = Join-Path $store ('framework/' + $hash.Substring(0,16))
         Assert-SdlcDirectory $root
@@ -119,7 +143,7 @@ param(
             $sourceSettings = Join-Path $temp "$platform-original.json"
             $newSettings = Join-Path $temp "$platform-new.json"
             if ($null -ne $hook.Prior) { [IO.File]::WriteAllBytes($sourceSettings,$hook.Prior) }
-            & python -I -S -B (Join-Path $src 'scripts/configure_hooks.py') $platform $root $sourceSettings $newSettings
+            & python -I -S -B (Join-Path $src 'scripts/configure_hooks.py') $platform $root $sourceSettings $newSettings --scope $scope
             if ($LASTEXITCODE -ne 0) { throw "Python 3.11+ and valid, unmodified hook settings required: $hookPath" }
             $hook.Bytes = [IO.File]::ReadAllBytes($newSettings)
             $pending += $hook
@@ -195,10 +219,21 @@ Read skills/$procedure/SKILL.md from that framework root. Resolve all framework 
                 [IO.File]::WriteAllBytes($item.Path,$item.Bytes)
             }
         }
+        if ($Managed) {
+            $bootstrap = [IO.File]::ReadAllText((Join-Path $src 'scripts\managed_bootstrap.py'))
+            if ($bootstrap.Contains('"')) { throw 'Invalid machine bootstrap quoting.' }
+            $arguments = '-I -S -B -c "' + $bootstrap + '" "' + $Archive + '" ' + $hash
+            $process = Start-Process -FilePath $machinePython -Verb RunAs -Wait -PassThru -WindowStyle Hidden -WorkingDirectory $programs -ArgumentList $arguments
+            if ($process.ExitCode -ne 0) { throw 'Machine deployment failed. Check administrative permissions, Python and existing system hooks.' }
+            $written = @()  # System and user settings are committed together.
+            Write-Host 'Verified all five Codex system hook registrations.'
+            & python -I -S -B (Join-Path $root 'scripts/managed_hooks.py') verify
+            if ($LASTEXITCODE -ne 0) { throw 'Installed, but live Codex activation could not be verified. Inspect /hooks.' }
+        }
         Write-Host "Installed Agentic SDLC $version with $($manifest.skills.Count) skills per selected host ($Target)."
         Write-Host "Framework: $root"
         Write-Host 'Automatic maps included. C# uses the .NET SDK 8+, JS/TS uses Node.js 18+, Python uses the installed Python runtime.'
-        Write-Host 'Restart the assistant. Review the user hooks with /hooks in Codex before relying on enforcement.'
+        Write-Host 'Restart the assistant. Check /hooks for policy restrictions. Only user hooks require individual trust.'
     } catch {
         foreach ($item in $written) {
             if ($null -eq $item.Prior) { [IO.File]::Delete($item.Path) }

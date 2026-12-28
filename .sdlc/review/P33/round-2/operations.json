@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "lane": "operations",
+  "round": 2,
+  "revision": "sha256:990ec21bafc4d683ce0339d105beb6a647ecfad60ab4f7004a96c90d3f1776fb",
+  "verdict": "BLOCKED",
+  "reviewer": {
+    "kind": "self",
+    "id": "codex"
+  },
+  "reviewed_at": "2026-12-28T08:47:01.889677+00:00",
+  "checked": [
+    "Verified replacement, unavailable rollback and removal after interpreter loss. Two full installer tests passed on Windows."
+  ],
+  "findings": [],
+  "limitations": [
+    "Native elevated policy activation on Windows, Linux and macOS remains untested. Unix linked destination test skipped on Windows."
+  ]
+}

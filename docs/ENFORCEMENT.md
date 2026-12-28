@@ -1,4 +1,4 @@
-# Automatic workflow in 1.5.1
+# Automatic workflow in 1.6.0
 
 Open the project in a fresh session and describe the task. For example,
 "fix this" starts diagnosis. The assistant should inspect the selection,
@@ -9,7 +9,8 @@ or infer a missing bug report by itself.
 ## Activation
 
 The full installer needs Python 3.11+ on PATH and uses its standard library.
-It writes the existing startup instructions and adds five command hooks to
+[Managed installation](MANAGED.md) registers Codex hooks at system scope.
+The standard installer writes the existing startup instructions and adds five command hooks to
 Codex hooks.json or Claude Code settings.json under the selected host's
 configuration directory. It preserves other JSON settings and unrelated
 hook groups. Invalid JSON and modified managed entries stop installation.

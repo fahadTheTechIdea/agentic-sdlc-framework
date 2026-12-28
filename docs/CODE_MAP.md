@@ -2,16 +2,16 @@
 
 ## install.ps1
 
-- `install.ps1:28` | function | `Assert-SdlcDirectory` | Reject redirected installation directories.
-- `install.ps1:37` | function | `Get-SdlcHash` | Calculate the SHA-256 of an installed file.
-- `install.ps1:40` | function | `Add-SdlcWrite` | Stage a reversible file write.
+- `install.ps1:46` | function | `Assert-SdlcDirectory` | Reject redirected installation directories.
+- `install.ps1:55` | function | `Get-SdlcHash` | Calculate the SHA-256 of an installed file.
+- `install.ps1:58` | function | `Add-SdlcWrite` | Stage a reversible file write.
 
 ## install.sh
 
 - `install.sh:6` | function | `fail` | Report an installation error and exit.
 - `install.sh:7` | function | `directory` | Check that a destination is absolute and unlinked.
-- `install.sh:35` | function | `host_path` | Resolve the selected host directory.
-- `install.sh:46` | function | `cleanup` | Roll back incomplete changes and release the install lock.
+- `install.sh:46` | function | `host_path` | Resolve the selected host directory.
+- `install.sh:57` | function | `cleanup` | Roll back incomplete changes and release the install lock.
 
 ## scripts/adopt.py
 
@@ -72,8 +72,8 @@
 ## scripts/configure_hooks.py
 
 - `scripts/configure_hooks.py:15` | function | `command` | Construct the absolute, isolated Python hook command for the installed host.
-- `scripts/configure_hooks.py:27` | function | `merge` | Preserve existing settings and replace matching managed hook groups.
-- `scripts/configure_hooks.py:55` | function | `main` | Stage an updated host settings file without modifying the original.
+- `scripts/configure_hooks.py:36` | function | `merge` | Preserve existing settings and replace matching managed hook groups.
+- `scripts/configure_hooks.py:66` | function | `main` | Stage an updated host settings file without modifying the original.
 
 ## scripts/install_orch.py
 
@@ -85,6 +85,29 @@
 - `scripts/install_orch.py:60` | function | `read` | Read a file if present.
 - `scripts/install_orch.py:64` | function | `register` | Plan or apply installation, rollback, removal or checks.
 - `scripts/install_orch.py:145` | function | `main` | Dispatch the per-user installer CLI.
+
+## scripts/managed_bootstrap.py
+
+- `scripts/managed_bootstrap.py:14` | function | `extract_release` | Verify the approved archive in memory and extract it into protected staging.
+
+## scripts/managed_hooks.py
+
+- `scripts/managed_hooks.py:22` | function | `policy_path` | Resolve the system Codex directory for a supported operating system.
+- `scripts/managed_hooks.py:29` | function | `system_directory` | Locate ProgramData through Windows or select the Unix system root.
+- `scripts/managed_hooks.py:39` | function | `unix_runtime` | Check ownership and write access along the resolved Unix interpreter path before elevation.
+- `scripts/managed_hooks.py:49` | function | `protect` | Validate administrative access and ownership of machine paths.
+- `scripts/managed_hooks.py:96` | function | `release_files` | Select manifest files and skill procedures for installation.
+- `scripts/managed_hooks.py:110` | function | `payload` | Digest the contents and relative paths of a framework release.
+- `scripts/managed_hooks.py:121` | function | `verify_tree` | Reject redirected, unexpected, hard-linked or missing entries in an installed release.
+- `scripts/managed_hooks.py:144` | function | `release` | Verify a machine receipt and reconstruct its exact command group.
+- `scripts/managed_hooks.py:158` | function | `active` | Validate the five registered groups and identify their installed release.
+- `scripts/managed_hooks.py:185` | function | `stage` | Copy and verify a versioned machine payload before activation.
+- `scripts/managed_hooks.py:210` | function | `publish` | Replace the policy atomically after checking for concurrent edits.
+- `scripts/managed_hooks.py:230` | function | `discard` | Remove verified files belonging to a retired deployment.
+- `scripts/managed_hooks.py:245` | function | `deploy` | Serialize machine installation, rollback and removal.
+- `scripts/managed_hooks.py:308` | function | `client_hooks` | Query the local Codex hook inventory without starting a conversation.
+- `scripts/managed_hooks.py:343` | function | `verify_client` | Verify managed trust, event coverage and command identity in the Codex client.
+- `scripts/managed_hooks.py:356` | function | `main` | Dispatch administrative changes or inspect the system configuration.
 
 ## scripts/parsers/CSharpMap.cs
 
@@ -344,6 +367,17 @@
 - `tests/test_guard.py:300` | method | `GuardTests.test_read_only_and_missing_turn` | Protect edits and provisioning when a turn is missing or explicitly read-only.
 - `tests/test_guard.py:313` | method | `GuardTests.test_command_freshness` | Check separate command timestamps after source changes.
 - `tests/test_guard.py:328` | method | `GuardTests.test_scoped_access_and_resume` | Confirm one-use read permissions and cross-session specialist retention.
+
+## tests/test_managed_hooks.py
+
+- `tests/test_managed_hooks.py:20` | class | `ManagedTests` | Exercise real policy operations in isolated roots.
+- `tests/test_managed_hooks.py:21` | method | `ManagedTests.setUp` | Prepare a disposable Codex directory.
+- `tests/test_managed_hooks.py:29` | method | `ManagedTests.test_elevation_snapshot` | Check release extraction and rejection of changed bytes.
+- `tests/test_managed_hooks.py:40` | method | `ManagedTests.test_paths_and_migration` | Check platform directories and user-scope migration.
+- `tests/test_managed_hooks.py:53` | method | `ManagedTests.test_policy_lifecycle` | Run the five deployed events and verify updates, rollback and removal.
+- `tests/test_managed_hooks.py:87` | method | `ManagedTests.test_missing_runtime_recovery` | Replace and remove a release after interpreter removal and reject unusable rollback.
+- `tests/test_managed_hooks.py:103` | method | `ManagedTests.test_reject_incomplete_release` | Reject an unavailable runtime and preserve altered releases for investigation.
+- `tests/test_managed_hooks.py:118` | method | `ManagedTests.test_preserve_conflicts` | Check that modified settings and payloads are rejected.
 
 ## tests/test_portable.py
 

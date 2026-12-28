@@ -1,6 +1,6 @@
 # Agentic SDLC Framework
 
-**1.5.1** · **Codex and Claude Code** · Windows, Linux and macOS
+**1.6.0** · **Codex and Claude Code** · Windows, Linux and macOS
 
 Install once per computer. Open a project and say **“Fix this”** or **“Add
 CSV export.”** The assistant uses the project context to select from
@@ -10,11 +10,60 @@ workflow for apps, websites, APIs, libraries and games.
 
 ## One-command installation from GitHub
 
-Run **one command** for your operating system under your normal user account.
-It installs the full framework for **both assistants**. Install Codex or
-Claude Code separately. You need **Python 3.11+** on PATH as `python` on
-Windows or `python3` on Linux and macOS. No repository clone, extra skills,
-Python packages or npm install are needed.
+Run one command from your normal user account to install all 10 skills
+and 16 shared rules for **Codex and Claude Code**. Install the assistants
+separately. Choose [managed installation](#managed-installation-for-automatic-codex-trust)
+if you administer the computer, or [standard installation](#standard-installation-for-one-user)
+for a single account.
+
+### Managed installation for automatic Codex trust
+
+Approve the administrator prompt once per installation. The installer
+registers all five Codex hooks for everyone on the computer and checks
+that Codex reports each one as enabled and managed. Claude Code keeps
+its per-user settings. Other accounts need their own skill installation.
+
+You need Python 3.11+ and the Codex CLI on PATH with support for `hooks/list`.
+Review the [Windows installer](install.ps1) or [Unix installer](install.sh)
+before running it. These commands download the current `master` branch.
+
+**Windows · PowerShell**
+
+Use an all-users `python.exe` under Program Files. If your default Python
+is per-user, set `SDLC_MACHINE_PYTHON` to the full all-users executable path.
+
+```powershell
+& ([scriptblock]::Create((Invoke-RestMethod -ErrorAction Stop https://raw.githubusercontent.com/fahadTheTechIdea/agentic-sdlc-framework/master/install.ps1))) -Managed
+```
+
+**Linux · Terminal**
+
+Use an administrator-owned `/usr/bin/python3` and an account with sudo access.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/fahadTheTechIdea/agentic-sdlc-framework/master/install.sh | sh -s -- --managed
+```
+
+**macOS · Terminal**
+
+Use the system-wide Python.org installer and an account with sudo access.
+The command selects the protected Python framework's current version.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/fahadTheTechIdea/agentic-sdlc-framework/master/install.sh | SDLC_MACHINE_PYTHON=/Library/Frameworks/Python.framework/Versions/Current/bin/python3 sh -s -- --managed
+```
+
+Restart Codex after installation. Look for **“Codex reports five enabled,
+policy-trusted framework hooks.”** If verification fails, check `/hooks`
+and the [managed guide](docs/MANAGED.md) for diagnostics, migration,
+rollback and removal. Native elevated installation still awaits validation
+on each platform.
+
+### Standard installation for one user
+
+Use Python 3.11+ on PATH as `python` on Windows or `python3` on Unix.
+This mode keeps existing machine hooks in place. On a computer without
+managed hooks, review and trust the five user commands in Codex.
 
 **Windows · PowerShell**
 
@@ -28,16 +77,14 @@ irm https://raw.githubusercontent.com/fahadTheTechIdea/agentic-sdlc-framework/ma
 curl -fsSL https://raw.githubusercontent.com/fahadTheTechIdea/agentic-sdlc-framework/master/install.sh | sh
 ```
 
-These commands download and run the current `master` installer. Review the
-[PowerShell script](install.ps1) or [shell script](install.sh) before running
-it. Linux and macOS also need curl, tar, and sha256sum or shasum.
+Linux and macOS also need curl, tar and either sha256sum or shasum.
 For offline use or a single assistant, see [installation options](#other-installation-options).
 
 ## Start here
 
 1. Restart the assistant and open a fresh session. Check `/hooks` and review
-   the five local commands. Codex requires trust for user hooks. Keep your
-   host's security policies enabled.
+   the five commands. Managed Codex hooks use machine policy. Only user
+   hooks require individual trust.
 2. Open your project's **root folder**. For a new application use an empty
    folder. For an existing project use its existing folder and resources.
 3. Try **“Review this project in read-only mode. Tell me which rules, plan,
@@ -105,7 +152,7 @@ has a file, line, kind, qualified name and short description. The assistant
 checks the map and real callers before adding code, then reviews generated
 descriptions against actual behavior.
 
-**New in 1.5.1** — The framework honors nested tracker-linked maps and
+The framework honors nested tracker-linked maps and
 flags competing locations and placeholder descriptions. If a parser finds
 invalid syntax, the assistant can correct the affected files while unrelated
 edits remain blocked. The last valid map stays intact until a successful scan.
@@ -230,8 +277,9 @@ automatic routing remove only the section between the agentic-sdlc markers.
 A full reinstall adds it again. See [hook setup and removal](docs/ENFORCEMENT.md) for the separate runtime checks. The single-file option requires manual
 invocation unless your host already routes software requests to it.
 
-**Update both assistants** by rerunning the [installation command](#one-command-installation-from-github)
-on each PC, then restarting the assistant. The framework lives under
+**Update both assistants** by rerunning the same [installation command](#one-command-installation-from-github)
+on each PC, then restarting the assistant. Use managed mode to update
+machine hooks. The per-user framework lives under
 `~/.sdlc/framework/`. You can use it across projects without reinstalling.
 
 | What you see | What to check |
@@ -256,11 +304,11 @@ with one enclosing directory and run the appropriate command in that folder.
 Replace the example filename with your archive's name.
 
 ```powershell
-./install.ps1 -Archive ./agentic-sdlc-1.5.1.zip
+./install.ps1 -Archive ./agentic-sdlc-1.6.0.zip
 ```
 
 ```sh
-sh install.sh --archive ./agentic-sdlc-1.5.1.tar.gz
+sh install.sh --archive ./agentic-sdlc-1.6.0.tar.gz
 ```
 
 ### Install for one assistant

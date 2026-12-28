@@ -9,17 +9,28 @@ directory() {
     [ ! -L "$1" ] || fail "Linked directory refused: $1"
     [ ! -e "$1" ] || [ -d "$1" ] || fail "Expected a directory: $1"
 }
+scope=auto
 target=both
 archive=
 profile_root=
 while [ "$#" -gt 0 ]; do
     case "$1" in
+        --managed) scope=managed; shift ;;
         --target) target=$2; shift 2 ;;
         --profile-root) profile_root=$2; shift 2 ;;
         --archive) archive=$2; shift 2 ;;
-        *) fail "Usage: sh install.sh [--target both|codex|claude] [--archive local.tar.gz] [--profile-root /absolute/path]" ;;
+        *) fail "Usage: sh install.sh [--managed] [--target both|codex|claude] [--archive local.tar.gz] [--profile-root /absolute/path]" ;;
     esac
 done
+if [ "$scope" = managed ]; then
+    [ "$target" != claude ] && [ -z "$profile_root" ] || fail "Managed mode requires Codex and the current profile"
+    case "$(uname -s)" in Linux|Darwin) ;; *) fail "Use install.ps1 on Windows" ;; esac
+    machine_python=${SDLC_MACHINE_PYTHON:-/usr/bin/python3}
+    case "$machine_python" in /usr/bin/python3|/usr/local/bin/python3|/Library/Frameworks/Python.framework/Versions/*/bin/python3) ;; *) fail "Select an admin-owned system Python" ;; esac
+    [ -x "$machine_python" ] || fail "Machine Python is missing"
+elif [ -n "$profile_root" ]; then
+    scope=user
+fi
 case "$target" in both) hosts="codex claude" ;; codex|claude) hosts=$target ;; *) fail "Unknown host: $target" ;; esac
 : "${HOME:?HOME must name your home directory}"
 if [ -n "$profile_root" ]; then
@@ -113,6 +124,11 @@ tar -xzf "$archive" --strip-components=1 -C "$src"
 for part in project_map.py parsers/CSharpMap.cs parsers/script_map.cjs parsers/vendor/babel-parser.cjs parsers/vendor/BABEL-LICENSE.txt; do
     [ -s "$src/scripts/$part" ] || fail "Incomplete map engine: $part"
 done
+if [ "$scope" = managed ]; then
+    machine_python=$("${SDLC_PYTHON:-python3}" -I -S -B "$src/scripts/managed_hooks.py" runtime --python "$machine_python")
+    "$machine_python" -I -S -B -c 'import sys; sys.exit(sys.version_info < (3, 11))' || fail "Machine Python 3.11+ required"
+    bootstrap=$(cat "$src/scripts/managed_bootstrap.py")
+fi
 # Read the manifest's one-entry-per-line skill list, then match the actual directories.
 skills=$(awk '/"skills"[[:space:]]*:[[:space:]]*\[/ {list=1;next}
     list && /\]/ {exit}
@@ -155,7 +171,7 @@ for host in $hosts; do
         cp "$file" "$work/old/$host/config"
     fi
     printf '%s\n' "$config" > "$work/$host-hook-name"
-    "${SDLC_PYTHON:-python3}" -I -S -B "$src/scripts/configure_hooks.py" "$host" "$root" "$work/old/$host/config" "$work/$host-hooks"
+    "${SDLC_PYTHON:-python3}" -I -S -B "$src/scripts/configure_hooks.py" "$host" "$root" "$work/old/$host/config" "$work/$host-hooks" --scope "$scope"
     guide=CLAUDE.md
     if [ "$host" = codex ]; then
         guide=AGENTS.md
@@ -240,8 +256,14 @@ for host in $hosts; do
         cp "$work/new/$name" "$store/managed/$host/$name"
     done
 done
+if [ "$scope" = managed ]; then
+    /usr/bin/sudo -- "$machine_python" -I -S -B -c "$bootstrap" "$archive" "$hash"
+fi
 committing=no
+if [ "$scope" = managed ]; then
+    "${SDLC_PYTHON:-python3}" -I -S -B "$root/scripts/managed_hooks.py" verify || fail "Installed, but Codex activation could not be verified. Inspect /hooks."
+fi
 printf 'Installed %s skills per selected host (%s). Framework: %s\n' "$count" "$target" "$root"
 echo 'Automatic maps included. C# uses the .NET SDK 8+, JS/TS uses Node.js 18+, Python uses the installed Python runtime.'
-echo 'Restart the assistant. Review the user hooks with /hooks in Codex before relying on enforcement.'
+echo 'Restart the assistant. Check /hooks for policy restrictions. Only user hooks require individual trust.'
 )

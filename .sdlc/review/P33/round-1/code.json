@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "lane": "code",
+  "round": 1,
+  "revision": "sha256:9a7e68e5f33b72f5d76ca55ad1dc50c77248174eabe65f54350d261d948b4923",
+  "verdict": "CHANGES",
+  "reviewer": {
+    "kind": "self",
+    "id": "codex"
+  },
+  "reviewed_at": "2026-12-28T08:44:34.395211+00:00",
+  "checked": [
+    "Inspected deploy and stage for failure handling."
+  ],
+  "findings": [
+    {
+      "id": "CODE-1",
+      "severity": "major",
+      "summary": "A rejected command path leaves an unregistered deployment after the final rename."
+    }
+  ],
+  "limitations": []
+}
