@@ -13,6 +13,13 @@ Date/time with zone: <ISO timestamp>; reviewer: <name/role>; review type: <self/
 | --- | --- | --- | --- | --- |
 | <IDs> | <observation and hypothesis> | <command and observed result or missing gate> | <result and locator> | <preservation evidence> |
 
+## Development rules
+
+- Which existing project and database were verified? Record any new purpose.
+- Which code was reused? Link the map and the symbol coverage check.
+- Which SOLID decisions and provider substitution tests protect the contract?
+- Record skipped checks, reasons and unresolved risks.
+
 ## Review findings and disposition
 <Actionable defects, severity, resolution or accepted risk and decision owner.>
 

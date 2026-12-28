@@ -31,6 +31,11 @@ its contents into project files, logs, prompts for other agents or handoffs.
 When asked to save a rule, distinguish personal preferences from shared
 framework changes. Never publish a personal preference as a shared default.
 
+Before creating resources, establish the existing project and development
+database identity. Before coding, search the project's class and function map
+and source. Before delivery, reconcile the map, review SOLID and verify
+replaceable components. Include gaps in the handoff.
+
 ## Route by intent
 
 Use the smallest route that satisfies the request. A shortcut inherits the

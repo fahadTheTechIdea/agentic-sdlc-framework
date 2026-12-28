@@ -5,6 +5,8 @@ description: Assess software boundaries and SOLID tradeoffs, and record conseque
 
 # Architecture and SOLID
 
+Apply the [mandatory development rules](../../core/GLOBAL_INSTRUCTIONS.md) to the active project even when invoked directly.
+
 Read `core/ENGINEERING_STANDARDS.md`; inspect existing shared abstractions and
 callers. Prefer reuse over parallel models. Identify the reason each boundary
 exists and how failures, concurrency, authorization and transactions cross it.

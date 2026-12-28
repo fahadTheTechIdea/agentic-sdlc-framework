@@ -5,6 +5,8 @@ description: Implement authorized software changes in coherent slices, preservin
 
 # Implement an authorized slice
 
+Apply the [mandatory development rules](../../core/GLOBAL_INSTRUCTIONS.md) to the active project even when invoked directly.
+
 Read the active specification/plan and affected code. Respect plan-only scope.
 Inspect the branch and working tree; preserve unrelated user work. Extend the
 existing implementation and public contracts unless an accepted decision changes

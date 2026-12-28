@@ -5,6 +5,8 @@ description: Verify software acceptance criteria and evidence, review changes, a
 
 # Verify and review
 
+Apply the [mandatory development rules](../../core/GLOBAL_INSTRUCTIONS.md) to the active project even when invoked directly.
+
 Read `core/EVIDENCE_POLICY.md`. Map each criterion to source changes and checks
 using `templates/VERIFICATION.md`. Run checks on the actual changed revision;
 record exact commands, environment, exit codes and sanitized output locators.

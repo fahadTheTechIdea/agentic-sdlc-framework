@@ -5,6 +5,8 @@ description: Prepare or consume an evidence-backed software delivery handoff whe
 
 # Resume and hand off
 
+Apply the [mandatory development rules](../../core/GLOBAL_INSTRUCTIONS.md) to the active project even when invoked directly.
+
 Use `templates/HANDOFF.md`. Record the target repository, branch, revision,
 working-tree changes, framework version, request/authorization, active tracker,
 decisions, observed checks, unresolved risks and exact next action. Reference

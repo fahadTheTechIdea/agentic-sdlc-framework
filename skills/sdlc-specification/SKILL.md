@@ -5,6 +5,8 @@ description: Create measurable software specifications and Software Design Descr
 
 # Specify outcomes and design
 
+Apply the [mandatory development rules](../../core/GLOBAL_INSTRUCTIONS.md) to the active project even when invoked directly.
+
 Inspect the existing product, contracts and plans before proposing requirements.
 Use `templates/SPECIFICATION.md` for intent and acceptance criteria, with stable
 requirement IDs. Separate observed requirements, assumptions and recommendations.

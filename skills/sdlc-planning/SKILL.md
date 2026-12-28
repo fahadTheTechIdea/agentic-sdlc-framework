@@ -5,6 +5,8 @@ description: Build phased software delivery plans, RACI ownership and traceabili
 
 # Plan delivery and ownership
 
+Apply the [mandatory development rules](../../core/GLOBAL_INSTRUCTIONS.md) to the active project even when invoked directly.
+
 For each significant acceptance criterion, assign a stable requirement ID,
 task owner, affected contract and verification method. Check for requirements
 without tests and tasks without requirements before implementation. Keep

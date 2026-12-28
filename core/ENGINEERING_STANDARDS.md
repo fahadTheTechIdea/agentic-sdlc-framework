@@ -4,7 +4,16 @@ For stack selection, version-sensitive changes and standards research, use
 [technology verification](TECHNOLOGY_FRESHNESS.md). Preserve approved pins;
 documented support and actual runtime compatibility require separate evidence.
 
-## SOLID in review
+## Development workflow
+
+Apply [global rules](GLOBAL_INSTRUCTIONS.md) throughout design, coding and
+verification. For each project, inventory its own source using an appropriate
+language parser or symbol index and inspect anything it cannot cover. Review
+descriptions against behavior. Keep generated or third-party code separate.
+When inspecting a project, never substitute the installed framework's map for
+the application's own map.
+
+## SOLID throughout delivery
 
 | Principle | Apply it by | Evidence to look for | Avoid |
 | --- | --- | --- | --- |

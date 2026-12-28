@@ -5,6 +5,8 @@ description: Run a bounded multi-lane review cycle with parallel reviewers, capp
 
 # Run a review cycle
 
+Apply the [mandatory development rules](../../core/GLOBAL_INSTRUCTIONS.md) to the active project even when invoked directly.
+
 Read `core/REVIEW_CYCLE.md` (rules, lanes, limits) and `docs/REVIEW_CYCLE.md`
 (commands). Use this for significant or high-risk changes only; a small edit
 uses ordinary verification. Paths are relative to the framework root; run

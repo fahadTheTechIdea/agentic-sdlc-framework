@@ -54,6 +54,24 @@ class FrameworkTests(unittest.TestCase):
     def test_baseline_is_consistent(self):
         self.assertEqual(validate(self.root), [])
 
+    def test_map_rejects_missing_duplicate_and_empty_descriptions(self):
+        from code_map import check_map
+        path = self.root / "docs/CODE_MAP.md"
+        text = path.read_text(encoding="utf-8")
+        row = next(line for line in text.splitlines() if line.startswith("- "))
+        path.write_text(text + row + "\n", encoding="utf-8")
+        self.assertTrue(any("duplicate" in e for e in check_map(self.root)))
+        path.write_text(text.replace(row, row.rsplit(" | ", 1)[0] + " | "), encoding="utf-8")
+        errors = check_map(self.root)
+        self.assertTrue(any("description" in e for e in errors))
+        self.assertTrue(any("Missing map entry" in e for e in errors))
+
+    def test_map_tracks_qualified_names(self):
+        from code_map import python_symbols
+        code = "class C:\n    async def get(self):\n        def parse(): pass\n"
+        self.assertEqual(list(python_symbols(code)), [
+            (1, "class", "C"), (2, "method", "C.get"), (3, "function", "C.get.parse")])
+
     def test_missing_required_file_fails(self):
         (self.root / "core/EVIDENCE_POLICY.md").unlink()
         self.assertTrue(any("EVIDENCE_POLICY" in x for x in validate(self.root)))

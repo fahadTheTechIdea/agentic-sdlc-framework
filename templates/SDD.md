@@ -7,7 +7,9 @@ Specification: <path>; owner: <person/role>; version/date: <value>
 <System context, constraints, measurable availability/performance/accessibility needs.>
 
 ## Existing implementation and reuse
-<Verified paths, active contracts and extension points; no invented components.>
+<Identify project and development database without secrets. Record reuse checks,
+the authoritative class/function map, existing contracts and extension points.
+Describe how to register a replacement without changing consumers.>
 
 <Existing documentation owner and affected sections. Update this design in place
 for changes within its scope; replace/remove obsolete duplicate guidance, preserve

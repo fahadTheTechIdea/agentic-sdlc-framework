@@ -9,6 +9,7 @@ from urllib.parse import unquote, urlsplit
 
 from sync_adapters import metadata, sync
 from agent_eval import load_cases
+from code_map import check_map
 from review_cycle import starter_files
 from wizard_core import load_catalog
 
@@ -170,6 +171,12 @@ def validate(root):
             if hashlib.sha256(content.encode()).hexdigest() != entry["sha256"]:
                 errors.append(f"Upstream reference drift: {name}")
         errors.extend(sync(root, check=True))
+        errors.extend(check_map(root))
+        rules = (root / "core/GLOBAL_INSTRUCTIONS.md").read_text(encoding="utf-8")
+        section = rules.partition("## Mandatory development rules")[2].partition("## Delivery")[0].strip()
+        standalone = (root / "skills/sdlc-orch/SKILL.md").read_text(encoding="utf-8")
+        if not section or section not in standalone:
+            errors.append("Mandatory development rules differ in standalone skill")
         for path in root.rglob("*.md"):
             if ".git" not in path.relative_to(root).parts:
                 errors.extend(validate_links(root, path))
@@ -178,7 +185,7 @@ def validate(root):
         load_cases(root / "evals/cases.json")
         load_catalog(root / "wizard/catalog.json")
         starter_files(root)
-    except (OSError, ValueError, KeyError, TypeError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, SyntaxError) as exc:
         errors.append(str(exc))
     return errors
 

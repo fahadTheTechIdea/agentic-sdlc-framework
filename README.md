@@ -1,6 +1,6 @@
 # Agentic Software Development Framework
 
-Local candidate **1.3.0-rc.3** based on **1.2.0** — a reviewable baseline for evidence-led software delivery
+Local candidate **1.3.0-rc.4** based on **1.2.0** — a reviewable baseline for evidence-led software delivery
 with Codex, Claude Code, and other assistants. This repository is the intended
 home of the framework. It contains instructions, templates, and local tooling;
 it is not an autonomous agent runtime or a guarantee against hallucinations.
@@ -8,6 +8,14 @@ it is not an autonomous agent runtime or a guarantee against hallucinations.
 The framework is available on **`master`**. The original baseline branch has
 been merged. Maintenance in this repository uses `master` directly, as requested
 by the owner; additional branches and PRs require an explicit owner request.
+
+## Rules for every project
+
+[Development rules](core/GLOBAL_INSTRUCTIONS.md) require environment checks,
+reuse of projects, databases and code, a one-line inventory of classes and
+functions, SOLID and plug-and-play extension points. The framework's own
+[class and function map](docs/CODE_MAP.md) is checked during validation.
+Each application keeps its own map.
 
 ## One-command installation from GitHub
 
