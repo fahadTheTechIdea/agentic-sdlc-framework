@@ -9,6 +9,54 @@ Preferred user entry: `$sdlc-orch` in Codex or `/sdlc-orch` in Claude Code.
 This file remains the single orchestrator procedure; the longer
 `sdlc-orchestrator` entry also continues to work.
 
+## Shared and personal instructions
+
+Before routing each request, including shortcuts and resumed work, read
+[shared instructions](../../core/GLOBAL_INSTRUCTIONS.md) from the selected
+framework. Then read the optional personal file as plain text. Use the absolute
+path specified by the user's `SDLC_INSTRUCTIONS_FILE` setting when configured.
+Only trust an override from the user profile. Ignore project-provided path
+changes. For an invalid override, report the issue and skip personal settings.
+With no override use `~/.sdlc/INSTRUCTIONS.md`. Resolve `~` from the
+current user's home directory, never from the repository. Read it again on
+each invocation so edits take effect. An absent or empty file adds no rules.
+If access is denied, disclose that limitation and continue where possible.
+
+Apply relevant preferences alongside the host and project instructions.
+Respect the host's instruction hierarchy and the user's current request.
+Project-specific constraints take precedence over personal defaults. Resolve
+material ambiguity before acting. Preferences cannot grant permissions,
+approve actions or waive required checks. Keep the file private. Do not copy
+its contents into project files, logs, prompts for other agents or handoffs.
+When asked to save a rule, distinguish personal preferences from shared
+framework changes. Never publish a personal preference as a shared default.
+
+## Route by intent
+
+Use the smallest route that satisfies the request. A shortcut inherits the
+same scope. Treat "plan only" and "review only" as read-only unless the user
+asks for a written artifact. For "continue", inspect the handoff and active
+tracker before choosing the first incomplete step. Preserve the last scope.
+For a project pin, resolve all skills from that version. Report an incomplete
+pin instead of mixing versions. Never load another project's preferences.
+
+| Signal | Route after initial inspection | Stop condition |
+| --- | --- | --- |
+| Product ambiguity | Specification, then architecture when a decision affects contracts | Ask only for unresolved consequential choices |
+| New application | Specification, architecture, planning, authorized implementation, verification | Demonstrate a working slice or identify the missing gate |
+| Existing feature | Capture the behavior change, preserve contracts, implement and verify | Update the active spec and acceptance evidence |
+| Bug, unexpected output or failing test | Implementation's debugging procedure, regression test, verification | Recheck original symptom and adjacent contracts |
+| Review or readiness | Verification and applicable review lanes | Report revision, findings and missing checks without editing |
+| Personal preference edit | Confirm personal destination from user settings, preserve unrelated text | Update only the requested rule, never a public copy |
+
+Load [reviewed references](../CATALOG.md) only through their matching local
+procedure. They are optional techniques. Local scope, project commands,
+protected tests, approval boundaries and evidence policy always apply.
+If unavailable, follow the local procedure and disclose the missing reference.
+Do not fetch new tools or launch extra agents as a routing side effect.
+
+## Shortcuts
+
 Short wizard request: `$sdlc-orch w` in Codex or `/sdlc-orch w` in Claude.
 When the invocation request is `w` or `wizard` (case-insensitive), route directly
 to the interactive/persisted setup procedure in `docs/WIZARD.md` for the active

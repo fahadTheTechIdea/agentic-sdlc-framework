@@ -6,6 +6,12 @@ Owner: <named person or role>; date: <ISO date>; authorization: <request/decisio
 ## Problem and outcomes
 <Problem, users, expected behavior, evidence for current behavior.>
 
+## Change to existing behavior (when applicable)
+
+| Contract | Observed behavior and evidence | Intended change | Behavior to preserve | Regression check |
+| --- | --- | --- | --- | --- |
+| <boundary> | <source or observed run> | <delta> | <invariant> | <scenario> |
+
 ## Scope and non-goals
 <Included work, excluded work, constraints, dependencies, privacy and budget.>
 

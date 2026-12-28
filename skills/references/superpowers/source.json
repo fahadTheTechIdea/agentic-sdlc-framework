@@ -1,0 +1,54 @@
+{
+  "repository": "https://github.com/obra/superpowers",
+  "commit": "522986dabe61efd8bee711a6ffe30df679cf6195",
+  "license": "MIT",
+  "files": {
+    "systematic-debugging.md": {
+      "path": "skills/systematic-debugging/SKILL.md",
+      "lines": [
+        [
+          48,
+          68
+        ],
+        [
+          120,
+          166
+        ]
+      ],
+      "sha256": "0d50622e1ecd7aa3b1eadc59bc1110264f647721e6ac1574a2b163fd43384e25"
+    },
+    "test-driven-development.md": {
+      "path": "skills/test-driven-development/SKILL.md",
+      "lines": [
+        [
+          71,
+          128
+        ],
+        [
+          130,
+          179
+        ],
+        [
+          195,
+          206
+        ]
+      ],
+      "sha256": "2e5dee183563465696bc7817e726a97984a5722a3848c4590bc0adc26b9768ac"
+    },
+    "verification-before-completion.md": {
+      "path": "skills/verification-before-completion/SKILL.md",
+      "lines": [
+        [
+          38,
+          48
+        ]
+      ],
+      "sha256": "4e9519819078d31277bd13e9aa4a6d75198def8b318c02de5ca4d19b827e9461"
+    },
+    "LICENSE": {
+      "path": "LICENSE",
+      "lines": [],
+      "sha256": "a37e0e9697144819e1d965176ac4ae5bc3fa02d11e7812036bbcadf6dafe2400"
+    }
+  }
+}

@@ -21,6 +21,10 @@ def wrappers(root, prefix=""):
         if name != skill:
             raise ValueError(f"{skill}: folder and skill name differ")
         for host in (".agents", ".claude"):
+            if skill == "sdlc-orch":
+                result[f"{host}/skills/{skill}/SKILL.md"] = (
+                    root / "skills/sdlc-orch/SKILL.md").read_text(encoding="utf-8")
+                continue
             result[f"{host}/skills/{skill}/SKILL.md"] = (
                 f"---\nname: {name}\ndescription: {description}\n---\n\n"
                 "Generated routing wrapper; edit the canonical skill instead.\n\n"

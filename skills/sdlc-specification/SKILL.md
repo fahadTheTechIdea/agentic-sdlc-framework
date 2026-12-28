@@ -11,6 +11,12 @@ requirement IDs. Separate observed requirements, assumptions and recommendations
 Ask for unresolved consequential product choices; infer reversible details within
 the authorized scope. Do not claim that a proposed requirement was approved.
 
+For an existing feature, record the current behavior, proposed difference,
+preserved behavior and acceptance examples side by side. Reconcile the active
+specification after delivery. For a new product, agree on domain terms and the
+first user journey. Obtain consequential decisions after inspecting existing
+answers. Keep open questions visible in the plan.
+
 For material design scope, fill `templates/SDD.md` with actual boundaries, data,
 contracts, failure modes, security, migration, operations and verification links.
 Use `core/ENGINEERING_STANDARDS.md` for SDD terminology. Reuse an equivalent

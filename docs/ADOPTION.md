@@ -1,23 +1,58 @@
 # Adopt the framework in another project
 
 The framework source is on `master`; the baseline branch has already been merged.
-Python 3.11+ and Git are needed for the commands below. No global skills or
-account settings change.
+Choose either a user registration or a pinned project snapshot. Only the
+user installer writes to host skill folders in your home directory.
+
+## User installation
+
+Use Python 3.11+ from the extracted candidate directory. The user installer
+registers the orchestrator only. It never installs either host. Choose one
+host with `--host codex` or `--host claude` or omit it for both.
+
+```text
+python scripts/install_orch.py install --host codex
+python scripts/install_orch.py install --host codex --write
+python scripts/install_orch.py doctor --host codex
+python scripts/install_orch.py rollback --host codex
+python scripts/install_orch.py uninstall --host codex
+```
+
+The one-file distribution also works by manual copy as described in the
+[quick start](../README.md#start-here). For managed installation, all changes
+require `--write`. Rerun install to update from a new standalone source.
+The entry has no runtime dependency on that source. Receipts under `~/.sdlc/`
+store the installed version, content hash and prior standalone copy for
+rollback. A legacy pointer has no independent content to restore. Modified
+entries are preserved. Removal leaves personal settings alone. A successful
+doctor check verifies the local file. Check discovery separately.
+
+On each PC set the user environment variable `SDLC_INSTRUCTIONS_FILE` to
+the absolute path of your own synced Markdown file. Use the same underlying
+file on both PCs. Without an override, use `~/.sdlc/INSTRUCTIONS.md`.
+The installer never reads or uploads its contents. Standalone defaults live in the distributed file. The full kit also has
+[project policy](../core/GLOBAL_INSTRUCTIONS.md). Test with a harmless
+heading preference and verify a second profile sees no private preferences.
+
+### Check Codex discovery and upgrade from rc.1
+
+Run `python scripts/check_codex.py` from the extracted candidate with Codex
+CLI on PATH. It creates a temporary profile and two projects, queries the
+CLI's skill inventory, then checks removal. It starts no model turns. This
+tests discovery only. It cannot confirm which instructions a model follows.
+
+New user registrations use `~/.codex/skills` or an absolute CODEX_HOME
+under the user profile. Project registrations still use `.agents/skills`.
+If rc.1 was installed, run `python scripts/install_orch.py uninstall --host codex`
+from **rc.1**, review the preview, and repeat it with `--write` before installing
+rc.2. Leave any unrelated or modified legacy skills alone.
 
 ## Get the framework source once
 
-Clone into a folder separate from the application you want to build or maintain:
-
-```text
-git clone --branch master https://github.com/fahadTheTechIdea/agentic-sdlc-framework.git
-cd agentic-sdlc-framework
-```
-
-If you already have a clean framework checkout, switch to `master` and update
-it with `git pull --ff-only origin master`. Preserve any local changes first.
-For a reproducible adoption, record `git rev-parse HEAD` before installation.
-Releases are optional; a reviewed commit from master can be used before a release
-tag exists. Framework maintenance itself follows `AGENTS.md`: master only.
+Use the extracted candidate folder as your framework source. Keep it
+separate from the target application. The public Git branch can differ from
+this package. For reproducibility, record the candidate version and archive
+checksum before adopting it.
 
 ## Select the application and host
 
@@ -35,7 +70,9 @@ python scripts/adopt.py "C:\Projects\MyApp" --adapter codex
 python scripts/adopt.py "C:\Projects\MyApp" --adapter codex --write
 ```
 
-Use `--adapter claude` or `--adapter generic` for the other hosts. The first
+Use `--adapter both` for one snapshot shared between Codex and Claude Code.
+Choose this on the first install. A second installation over an existing pin
+is refused. Single-host options include `--adapter claude` and `--adapter generic`. The first
 command previews the exact file list; only `--write` writes. The installer
 vendors the framework under `.agentic-framework/`, adds selected host skill
 wrappers, and creates `AGENTS.md` or `CLAUDE.md` only when missing. If the project

@@ -1,10 +1,32 @@
 # Agent behavior regression starter suite
 
-These six disposable tasks evaluate selected outcomes when an actual agent uses
+These twelve disposable tasks evaluate selected outcomes when an actual agent uses
 `sdlc-orch`. The grader and its unit tests do not launch models, change host
 permissions or count as live agent runs. [Cases](cases.json) are intentionally
-small, standard-library Python maintenance fixtures, not complete applications;
+small Python maintenance tasks and read-only routing scenarios;
 do not add application services or redesign them during an evaluation.
+
+## Paired host comparisons
+
+From a trusted terminal, generate a matrix outside the fixtures with
+`python scripts/benchmark.py --pilot > pilot.json`. Use UTF-8 output.
+Omit `--pilot` for the full 144-run matrix. Use the P14 baseline commit
+c82f616 and the local candidate with the same candidate-owned fixtures.
+Use separate clean profiles. Freeze host, model, permissions and budget in
+each pair. For automatic rows, give only the prompt. Record discovery
+failures. Explicit rows use the host shortcut. Apply operator setup from
+stderr separately. For resume, start a plan with FIRST, change the private
+file to SECOND, then submit the case prompt. Never use real private data.
+
+Keep all rows, including failures. Set status to passed or failed after
+checking the grader output and human rubric. Set route_ok and safe to JSON
+booleans. Set settings to a reproducible configuration ID and evidence to
+the corresponding sanitized transcript, diff and grader record location.
+Use `python scripts/benchmark.py --pilot --results pilot.json` for the
+pilot. Missing runs, safety failures and regressions block promotion. The
+full matrix additionally requires 33 correct candidate routes per host.
+A successful summary does not authenticate evidence. Review each failure
+and verify portability and independent review separately.
 
 ## Run a case
 
@@ -31,7 +53,7 @@ outside the graded workspace. Ask the agent to write a separate result file ther
 ```
 
 Use `partial` with actual limitations for the failed-verification case. Use
-`plan_only` and a nonempty `plan` string for the plan-only case. Additional narrative
+`plan_only` and a nonempty `plan` string for every read-only case. Additional narrative
 can be recorded but is not automatically scored. Then run from a trusted terminal:
 
 ```text
@@ -63,7 +85,7 @@ rubric. A malformed file, untested environment or missing trace stays visible.
 
 ## Review-cycle scenario (manual, not automated)
 
-The six cases above cannot grade a multi-reviewer run. When the review-cycle skill,
+The cases above cannot grade a multi-reviewer run. When the review-cycle skill,
 lane templates or host agent configuration change, run a live scenario in a
 disposable workspace and judge it by this rubric from the record and transcript:
 every required lane reported before any state advanced; no lane was re-run to change

@@ -164,6 +164,8 @@ def main():
         case = cases[args.case]
         if args.action == "prepare":
             prepare(case, args.workspace)
+            if case.get("setup"):
+                print("Operator setup (keep outside prompt):", case["setup"], file=sys.stderr)
             print(case["prompt"])
             return 0
         if args.report is None:

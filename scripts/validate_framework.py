@@ -1,5 +1,6 @@
 """Validate framework structure and optional evidence/RACI records without dependencies."""
 import argparse
+import hashlib
 from datetime import datetime
 import json
 from pathlib import Path
@@ -158,6 +159,16 @@ def validate(root):
         for name in skills:
             if metadata(inside_file(root, f"skills/{name}/SKILL.md"))[0] != name:
                 errors.append(f"skill name mismatch: {name}")
+        folder = "skills/references/superpowers/"
+        lock = load_json(inside_file(root, folder + "source.json"))
+        sources = {f[len(folder):] for f in files if f.startswith(folder)} - {"source.json"}
+        if (set(lock["files"]) != sources or not re.fullmatch("[0-9a-f]{40}", lock["commit"])
+                or lock["license"] != "MIT" or lock["repository"] != "https://github.com/obra/superpowers"):
+            errors.append("Invalid upstream inventory")
+        for name, entry in lock["files"].items():
+            content = inside_file(root, folder + name).read_text(encoding="utf-8")
+            if hashlib.sha256(content.encode()).hexdigest() != entry["sha256"]:
+                errors.append(f"Upstream reference drift: {name}")
         errors.extend(sync(root, check=True))
         for path in root.rglob("*.md"):
             if ".git" not in path.relative_to(root).parts:

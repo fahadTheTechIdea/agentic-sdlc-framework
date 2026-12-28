@@ -10,6 +10,12 @@ using `templates/VERIFICATION.md`. Run checks on the actual changed revision;
 record exact commands, environment, exit codes and sanitized output locators.
 Use `templates/EVIDENCE.json` for machine-checkable records when appropriate.
 
+Before reporting results, use the [claim checklist](../references/superpowers/verification-before-completion.md).
+Match every material claim to the affected revision and actual check.
+Review the diff for unnecessary generalization, confirm the original user
+journey and look for adjacent regressions. A previously failing suite needs
+a before/after comparison. Separate failures, skips and checks never run.
+
 Review failure paths, existing contract reuse, SOLID tradeoffs and risks relevant
 to the change. Label self-review. Run independent review when project governance
 requires it and the environment supports it; never imply another reviewer ran.

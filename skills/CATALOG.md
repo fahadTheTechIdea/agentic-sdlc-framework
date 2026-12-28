@@ -1,12 +1,31 @@
 # Skill catalog
 
+The [standalone orchestrator](sdlc-orch/SKILL.md) contains its own procedures.
+The remaining entries and references are optional full-kit resources.
+
+## Reviewed upstream techniques
+
+The following extracts from [Superpowers](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills)
+are bundled under its [MIT license](references/superpowers/LICENSE). The
+[source record](references/superpowers/source.json) pins paths, inclusive line
+ranges and normalized content hashes. No upstream executable or plugin is
+installed. Use the local procedures if an extract is unavailable.
+
+| Local owner | Reference | Use | Exclude |
+| --- | --- | --- | --- |
+| Implementation | [Debugging](references/superpowers/systematic-debugging.md) | Unexpected behavior | Routine feature planning |
+| Implementation | [TDD](references/superpowers/test-driven-development.md) | Testable behavior changes | Cosmetic edits, protected fixture changes |
+| Verification | [Claim checks](references/superpowers/verification-before-completion.md) | Completion claims | Invented evidence or implicit approvals |
+
+## Host entries
+
 Canonical skills live here; host wrappers are generated. Start with the
 orchestrator, then read specialist procedures only when relevant.
 
-Use **sdlc-orch** as the preferred entry name in both hosts. It routes to the
-existing orchestrator procedure; the longer name remains supported.
+Use **sdlc-orch** as the preferred entry name in both hosts. Its procedures are inline.
+The longer name remains available for full-kit compatibility.
 
-- [sdlc-orch](sdlc-orch/SKILL.md): Preferred short entry point for the existing orchestrator.
+- [sdlc-orch](sdlc-orch/SKILL.md): Self-contained software delivery workflow.
 - [sdlc-orchestrator](sdlc-orchestrator/SKILL.md): Route software delivery requests through the Agentic SDLC framework, selecting a proportional workflow and relevant specialist skills.
 - [sdlc-specification](sdlc-specification/SKILL.md): Create measurable software specifications and Software Design Descriptions for features or new projects with material design scope.
 - [sdlc-architecture](sdlc-architecture/SKILL.md): Assess software boundaries and SOLID tradeoffs, and record consequential architecture choices in ADRs.

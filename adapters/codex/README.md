@@ -1,5 +1,7 @@
 # Codex adapter
 
+For the portable candidate, follow [user installation](../../docs/ADOPTION.md#user-installation) with `--host codex`. Personal preferences are shared across hosts. Confirm discovery outside the framework checkout after installation.
+
 `AGENTS.md` supplies repository instructions. Generated `.agents/skills/` wrappers
 expose the canonical skills using Codex's project discovery convention. Invoke
 `$sdlc-orch` or describe the task and let the instructions route it.

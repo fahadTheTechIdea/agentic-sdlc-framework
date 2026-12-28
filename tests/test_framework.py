@@ -11,8 +11,36 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from adopt import install, plan
+from install_orch import register
 from sync_adapters import sync
 from validate_framework import validate, validate_evidence, validate_raci
+
+
+class PersonalInstallTests(unittest.TestCase):
+    def test_preview_install_and_repeat(self):
+        with tempfile.TemporaryDirectory() as folder:
+            home = Path(folder)
+            paths = register(ROOT, home)
+            self.assertEqual(len(paths), 2)
+            self.assertEqual(list(home.iterdir()), [])
+            self.assertEqual(register(ROOT, home, write=True), paths)
+            for path in paths:
+                body = path.read_text(encoding="utf-8")
+                self.assertNotIn(ROOT.as_posix(), body)
+                self.assertEqual(body, (ROOT / "skills/sdlc-orch/SKILL.md").read_text(encoding="utf-8"))
+                self.assertIn("pinned framework", body)
+            self.assertEqual(register(ROOT, home, write=True), [])
+
+    def test_collision_preserves_both_hosts(self):
+        with tempfile.TemporaryDirectory() as folder:
+            home = Path(folder)
+            first, second = register(ROOT, home)
+            second.parent.mkdir(parents=True)
+            second.write_text("custom", encoding="utf-8")
+            with self.assertRaises(FileExistsError):
+                register(ROOT, home, write=True)
+            self.assertFalse(first.exists())
+            self.assertEqual(second.read_text(encoding="utf-8"), "custom")
 
 
 class FrameworkTests(unittest.TestCase):
@@ -209,8 +237,8 @@ class AdoptionTests(unittest.TestCase):
         install(self.target, planned)
         self.assertEqual(existing.read_text(), "Project rules\n")
         self.assertIn("skills/sdlc-orch/SKILL.md", (self.target / ".agentic-framework/INTEGRATE.md").read_text())
-        short_wrapper = (self.target / ".agents/skills/sdlc-orch/SKILL.md").read_text()
-        self.assertIn(".agentic-framework/skills/sdlc-orch/SKILL.md", short_wrapper)
+        short_wrapper = (self.target / ".agents/skills/sdlc-orch/SKILL.md").read_text(encoding="utf-8")
+        self.assertEqual(short_wrapper, (ROOT / "skills/sdlc-orch/SKILL.md").read_text(encoding="utf-8"))
         wrapper = (self.target / ".agents/skills/sdlc-orchestrator/SKILL.md").read_text()
         self.assertIn(".agentic-framework/skills/sdlc-orchestrator/SKILL.md", wrapper)
         self.assertEqual(validate(self.target / ".agentic-framework"), [])
@@ -229,6 +257,37 @@ class AdoptionTests(unittest.TestCase):
                 else:
                     self.assertFalse((target / "AGENTS.md").exists())
                 self.assertEqual(validate(target / ".agentic-framework"), [])
+                skills = target / ".agentic-framework" / "skills"
+                alias = (skills / "sdlc-orch/SKILL.md").read_text(encoding="utf-8")
+                self.assertNotIn("/SKILL.md", alias)
+                procedure = (skills / "sdlc-orchestrator/SKILL.md").read_text(encoding="utf-8")
+                self.assertTrue((skills.parent / "core/GLOBAL_INSTRUCTIONS.md").is_file())
+                self.assertIn("../../core/GLOBAL_INSTRUCTIONS.md", procedure)
+                self.assertLess(procedure.index("~/.sdlc/INSTRUCTIONS.md"),
+                                procedure.index("Short wizard request"))
+                self.assertFalse((target / ".sdlc/INSTRUCTIONS.md").exists())
+
+    def test_both_hosts_share_snapshot_and_preserve_rules(self):
+        existing = self.target / "CLAUDE.md"
+        existing.write_text("own rules")
+        files = plan(ROOT, self.target, "both")
+        self.assertNotIn("CLAUDE.md", files)
+        self.assertIn("AGENTS.md", files)
+        install(self.target, files)
+        self.assertEqual(existing.read_text(), "own rules")
+        for directory in (".agents", ".claude"):
+            entry = self.target / directory / "skills/sdlc-orch/SKILL.md"
+            self.assertEqual(entry.read_bytes(), (ROOT / "skills/sdlc-orch/SKILL.md").read_text(encoding="utf-8").encode())
+        self.assertEqual(validate(self.target / ".agentic-framework"), [])
+
+    def test_both_hosts_preflight_second_host_before_writing(self):
+        collision = self.target / ".claude/skills/sdlc-orch/SKILL.md"
+        collision.parent.mkdir(parents=True)
+        collision.write_text("own skill")
+        with self.assertRaisesRegex(ValueError, "collision"):
+            plan(ROOT, self.target, "both")
+        self.assertEqual(collision.read_text(), "own skill")
+        self.assertFalse((self.target / ".agents").exists())
 
     def test_collision_refuses_before_any_write(self):
         collision = self.target / ".agents/skills/sdlc-orchestrator/SKILL.md"

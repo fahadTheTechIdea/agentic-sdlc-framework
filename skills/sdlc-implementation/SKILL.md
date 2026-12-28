@@ -15,6 +15,23 @@ Update existing feature/fix/usage documents and replace/remove obsolete guidance
 with repaired references. A new implementation note alone does not reconcile the
 old documents; retain unique required history and still-supported behavior.
 
+### Debugging and test-first changes
+
+For a defect, use [systematic debugging](../references/superpowers/systematic-debugging.md).
+Trace the symptom backward across the actual contract. Compare one working
+example, state a cause and test a prediction that could disprove it. Distinguish
+a broken test environment from the reported failure. If reproduction is blocked,
+record exactly what remains uncertain. Avoid speculative chains of fixes.
+
+When observable behavior changes, apply the [TDD cycle](../references/superpowers/test-driven-development.md)
+with the project's real tools. Use an existing failing check when it already
+captures the defect. Otherwise add the smallest meaningful test, observe the
+expected failure, implement, rerun and refactor while green. Preserve existing
+work. For a documentation-only change or an unavailable runtime, describe the
+appropriate check and any missing evidence. Never fabricate an earlier failure.
+
+### Delivery
+
 Implement the smallest coherent slice, including failure behavior and meaningful
 checks at the boundary affected. Follow `core/ENGINEERING_STANDARDS.md`.
 Run focused checks, then the project's required regression gate at the appropriate

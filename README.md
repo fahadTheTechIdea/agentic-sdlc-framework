@@ -1,6 +1,6 @@
 # Agentic Software Development Framework
 
-Version **1.2.0** — a reviewable baseline for evidence-led software delivery
+Local candidate **1.3.0-rc.3** based on **1.2.0** — a reviewable baseline for evidence-led software delivery
 with Codex, Claude Code, and other assistants. This repository is the intended
 home of the framework. It contains instructions, templates, and local tooling;
 it is not an autonomous agent runtime or a guarantee against hallucinations.
@@ -9,18 +9,52 @@ The framework is available on **`master`**. The original baseline branch has
 been merged. Maintenance in this repository uses `master` directly, as requested
 by the owner; additional branches and PRs require an explicit owner request.
 
-## Start here
+## One-command installation from GitHub
 
-Read [the constitution](core/ENGINEERING_CONSTITUTION.md), then use
-[the orchestrator](skills/sdlc-orch/SKILL.md). Describe the outcome once;
-the orchestrator selects relevant skills. You do not need to invoke every skill.
+In PowerShell on Windows, run the following after reviewing [the installer](install.ps1).
+
+```powershell
+irm https://raw.githubusercontent.com/fahadTheTechIdea/agentic-sdlc-framework/master/install.ps1 | iex
+```
+
+The command downloads this repository's master archive, installs the full
+framework under `~/.sdlc/framework/` and registers all nine skills in both
+Codex and Claude Code. No clone, Git, administrator rights or separate skill
+downloads are required. Restart the host, then enter `$sdlc-orch w` in Codex
+or `/sdlc-orch w` in Claude. Hosts are installed separately. Python 3.11+
+is needed only for the framework's Python tools, including persisted wizard
+and automated review records.
+
+Repeat the same command for updates. Previously managed skills are checked
+before changes. Unmanaged or edited skills stop the installation. Keep your
+personal preferences in `~/.sdlc/INSTRUCTIONS.md` or the optional synced
+file described below. Private settings and application projects stay intact.
+
+## Optional standalone mode
+
+**The entire standalone skill is [sdlc-orch/SKILL.md](skills/sdlc-orch/SKILL.md).**
+Copy the folder containing just that file to the desired destination.
+No other skill, Python, Git, framework checkout or network download is required
+for manual installation. Your application still needs its own build tools.
+
+| Scope | Codex | Claude Code |
+| --- | --- | --- |
+| Personal | `~/.codex/skills/sdlc-orch/SKILL.md` | `~/.claude/skills/sdlc-orch/SKILL.md` |
+| Project | `.agents/skills/sdlc-orch/SKILL.md` | `.claude/skills/sdlc-orch/SKILL.md` |
+
+Preserve existing customizations. Choose one installation method per host.
+In a fresh session use `$sdlc-orch` or `/sdlc-orch` with a request.
+The wizard and review shortcuts work in chat. Persisted JSON tooling,
+additional specialist entries and templates belong to the optional full kit.
+Edit the standalone file directly for shared defaults, or keep private
+preferences in the optional personal file described below.
 
 With a user-level installation, use the orchestrator in new or existing project
 folders without copying the framework into each application. Use the optional
 project installer below when the team needs a committed, pinned snapshot.
 It selects a proportionate workflow: a small fix stays small; a substantial
 feature can use specification, design, planning, implementation and verification.
-Skills are reusable procedures; selecting several does not require multiple agents.
+The standalone skill selects sections within its own instructions.
 
 Applications must create or reuse shared **Log, Audit and Notification Services**,
 plus a **UI Notification Service** when a UI exists. Exceptions must not be silently
@@ -35,7 +69,7 @@ adds test integrity and executable gates, agent behavior evaluations, authorizat
 and isolation, validated configuration/secrets, safe retries/cancellation, recovery
 drills, runtime health, dependency verification and host-enforced tool permissions.
 Use [the assurance matrix](templates/ASSURANCE.md) for applicable checks and evidence;
-reuse existing project controls and keep small changes small. The six-case
+reuse existing project controls and keep small changes small. The twelve-case
 [agent evaluation starter](evals/README.md) includes an executable outcome grader.
 Grader tests do not establish live Codex/Claude behavior or application compliance.
 
@@ -57,15 +91,47 @@ For guided project choices, ask the orchestrator to use
 and layer blueprints, records decisions in your existing project documents, and
 continues within your requested plan or implementation scope.
 
-## Install in a new or existing application
+## Optional managed installation from the full kit
 
-Clone the framework source from `master` into its own folder. These commands
-run in a terminal; Git and Python 3.11+ must be available:
+Use Python 3.11+ for these commands only if you prefer managed copies.
+Run them from the full source folder, not from the one-file archive.
 
 ```text
-git clone --branch master https://github.com/fahadTheTechIdea/agentic-sdlc-framework.git
-cd agentic-sdlc-framework
+python scripts/install_orch.py
+python scripts/install_orch.py --write
+python scripts/install_orch.py doctor
 ```
+
+The installer copies just the standalone instructions to each host and keeps
+maintenance receipts under `~/.sdlc/`. You can move the checkout afterwards.
+Updates require reinstalling the file. [Lifecycle commands](docs/ADOPTION.md#user-installation)
+cover upgrade and removal. Run `python scripts/check_codex.py` from the full kit
+to test isolated discovery when the Codex CLI is available.
+
+### Personal instructions for Codex and Claude Code
+
+Edit `~/.sdlc/INSTRUCTIONS.md` in your home folder (on Windows,
+`%USERPROFILE%\.sdlc\INSTRUCTIONS.md`). Write one preference per line, for
+example “Summarize test results before listing changed files.” Save it and
+invoke `$sdlc-orch` or `/sdlc-orch` again. Both hosts
+read the same optional file, including for wizard and review shortcuts.
+
+For one private file across PCs, place it in a folder you sync and set the
+user environment variable `SDLC_INSTRUCTIONS_FILE` on each PC to that file's
+absolute local path. Restart the hosts after changing the variable. The
+installer does not upload files or configure a sync provider.
+
+This applies to sessions using this updated procedure with access to your
+home folder. Project-specific constraints and the current request take
+precedence over defaults. Keep credentials out of the file. Existing pinned
+snapshots need the updated procedure to support this feature.
+
+## Optional full framework for a new or existing application
+
+Use the extracted candidate folder as your framework source. Keep it
+separate from the target application. The public Git branch can differ from
+this package. For reproducibility, record the candidate version and archive
+checksum before adopting it.
 
 Choose the application folder separately. For a **new project**, create an empty
 application folder first. For an **existing project**, use its current repository
@@ -77,7 +143,8 @@ python scripts/adopt.py "C:\Projects\MyApp" --adapter codex
 python scripts/adopt.py "C:\Projects\MyApp" --adapter codex --write
 ```
 
-The first command previews the files; the second installs them. For Claude Code,
+For a shared Codex and Claude project, use `--adapter both` in both commands.
+The first command previews the files and the second installs them. For Claude Code,
 replace `codex` with `claude` in both commands. The installer copies the framework
 into the application's `.agentic-framework/` folder and adds the selected host's
 skill wrappers. It does not create application code or initialize Git.

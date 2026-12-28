@@ -7,12 +7,12 @@ from validate_framework import validate
 
 
 BUNDLE_PATHS = ("core", "skills", "templates", "workflows", "adapters", "docs", "scripts", "evidence", "evals", "wizard")
-BUNDLE_FILES = ("VERSION", "framework.json", "README.md", "LICENSE.txt")
+BUNDLE_FILES = ("VERSION", "framework.json", "README.md", "LICENSE.txt", "install.ps1")
 
 
 def integration_text():
     return (
-        "## Agentic SDLC framework v1.2\n\n"
+        "## Agentic SDLC framework\n\n"
         "Read `.agentic-framework/core/ENGINEERING_CONSTITUTION.md` and "
         "`.agentic-framework/core/EVIDENCE_POLICY.md`, then "
         "`.agentic-framework/skills/sdlc-orch/SKILL.md`. "
@@ -39,15 +39,21 @@ def plan(root, target, adapter):
                 content[f".agentic-framework/{source.relative_to(root).as_posix()}"] = source.read_bytes()
     for name in (*BUNDLE_FILES, "AGENTS.md", "CLAUDE.md"):
         content[f".agentic-framework/{name}"] = (root / name).read_bytes()
-    instruction = {"codex": "AGENTS.md", "claude": "CLAUDE.md"}.get(adapter)
-    snippet = integration_text()
-    content[".agentic-framework/INTEGRATE.md"] = snippet.encode("utf-8")
-    if instruction and not (target / instruction).exists() and not (target / instruction).is_symlink():
-        content[instruction] = snippet.encode("utf-8")
-    host = {"codex": ".agents/", "claude": ".claude/"}.get(adapter)
-    if host:
+    adapters = {"codex": ("AGENTS.md", ".agents/"), "claude": ("CLAUDE.md", ".claude/")}
+    selected = {"both": tuple(adapters), "generic": ()}.get(adapter, (adapter,))
+    snippet = integration_text().encode("utf-8")
+    content[".agentic-framework/INTEGRATE.md"] = snippet
+    prefixes = []
+    for host in selected:
+        if host not in adapters:
+            raise ValueError(f"Unknown adapter: {host}")
+        instruction, prefix = adapters[host]
+        prefixes.append(prefix)
+        if not (target / instruction).exists() and not (target / instruction).is_symlink():
+            content[instruction] = snippet
+    if prefixes:
         for path, body in wrappers(root, prefix=".agentic-framework/").items():
-            if path.startswith(host):
+            if path.startswith(tuple(prefixes)):
                 content[path] = body.encode("utf-8")
     target = target.resolve()
     for relative in content:
@@ -76,7 +82,7 @@ def install(target, content):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("target", type=Path)
-    parser.add_argument("--adapter", choices=("codex", "claude", "generic"), required=True)
+    parser.add_argument("--adapter", choices=("codex", "claude", "both", "generic"), required=True)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]

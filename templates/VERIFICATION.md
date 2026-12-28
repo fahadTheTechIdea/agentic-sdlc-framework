@@ -7,6 +7,12 @@ Date/time with zone: <ISO timestamp>; reviewer: <name/role>; review type: <self/
 | --- | --- | --- | --- | --- | --- |
 | REQ-001 | <path> | <exact command/scenario> | <actual value/not run> | <locator> | <scope/gaps> |
 
+## Regression evidence for behavior changes
+
+| Requirement / task | Symptom and predicted cause | Before check and expected failure | Same check after change | Adjacent contracts |
+| --- | --- | --- | --- | --- |
+| <IDs> | <observation and hypothesis> | <command and observed result or missing gate> | <result and locator> | <preservation evidence> |
+
 ## Review findings and disposition
 <Actionable defects, severity, resolution or accepted risk and decision owner.>
 

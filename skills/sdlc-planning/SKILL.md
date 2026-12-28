@@ -5,6 +5,11 @@ description: Build phased software delivery plans, RACI ownership and traceabili
 
 # Plan delivery and ownership
 
+For each significant acceptance criterion, assign a stable requirement ID,
+task owner, affected contract and verification method. Check for requirements
+without tests and tasks without requirements before implementation. Keep
+unverified outcomes pending and link the actual results at handoff.
+
 Extend the active project tracker. For new substantial work use
 `templates/PHASE_PLAN.md` and `templates/RACI.md`. Sequence small reversible
 tasks with explicit dependencies, acceptance criteria, checks and recovery.

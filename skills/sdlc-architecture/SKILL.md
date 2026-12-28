@@ -9,6 +9,11 @@ Read `core/ENGINEERING_STANDARDS.md`; inspect existing shared abstractions and
 callers. Prefer reuse over parallel models. Identify the reason each boundary
 exists and how failures, concurrency, authorization and transactions cross it.
 
+Test the proposed design against one concrete future change and one failure
+path. Identify the affected consumer, dependencies that should remain stable,
+and the contract test that would detect a substitution error. Remove an
+abstraction if the direct design meets the same needs more clearly.
+
 Compare realistic alternatives and their consequences. Use `templates/ADR.md`
 for costly, hard-to-reverse or cross-module decisions; include status, owner,
 evidence, supersession and verification. An agent recommendation is proposed

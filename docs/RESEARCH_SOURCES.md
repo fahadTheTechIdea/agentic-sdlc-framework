@@ -1,5 +1,20 @@
 # Source register
 
+## Portable development workflows
+
+See the [P14 comparison and selection rationale](../plans/enhancements/P14_GITHUB_SKILLS_RESEARCH.md)
+for the upstream projects reviewed on 2026-12-28. Only the [pinned Superpowers
+extracts](../skills/references/superpowers/source.json) are bundled. Maintain
+these as UTF-8 text with LF line endings. For an upgrade, inspect the new
+revision and license, review each selected range, update the lock and rerun
+validation, collision tests and behavioral comparisons. The framework
+maintainer owns these read-only references. They require no network, extra
+packages, credentials or tool access at runtime. Other projects informed the
+design only. Optional CI and security integrations remain disabled pending
+project-specific support, license and permission review.
+
+## Original host research
+
 Reviewed 2026-10-19. These sources establish host file conventions; lifecycle,
 SOLID review, RACI and evidence rules in this baseline are framework design
 choices. They do not imply product certification or standards conformance.

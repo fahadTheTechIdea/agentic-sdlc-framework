@@ -14,6 +14,19 @@
 | Store-readiness or published-app update | Select actual store/target/account scope → refresh official requirements → verify artifact and external gates → deliver within authorization | Publishing-readiness matrix and scoped evidence |
 | Significant or high-risk change needing independent review | Specify → build → review lanes in parallel on one revision → capped fix rounds → approver → accountable human for escalations → deliver within authorization | Review-cycle record under `.sdlc/review/` |
 
+## Worked routes
+
+- Existing retry defect. Trace a duplicate submission to its responsible
+  boundary. Reproduce one request twice with a stable key. Assert one durable
+  outcome, the intended audit trail, safe feedback and a distinct outcome for
+  another key. Recheck the original request after fixing the cause.
+- New inventory application. Define who can record a stock change and what
+  insufficient stock means before choosing storage. Map the first acceptance
+  example to an SDD boundary, a RACI owner and tests for authorized, denied
+  and conflicting writes. A planning request ends with those decisions.
+- Minor wording change. Inspect the intended text, edit within scope, check
+  rendered or generated output where applicable and report the result.
+
 ## Phase gates
 
 1. **Discover:** read applicable instructions, current state, source, tests and

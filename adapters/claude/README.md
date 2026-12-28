@@ -1,5 +1,7 @@
 # Claude Code adapter
 
+For the portable candidate, follow [user installation](../../docs/ADOPTION.md#user-installation) with `--host claude`. Personal preferences are shared across hosts. Confirm discovery outside the framework checkout after installation.
+
 `CLAUDE.md` explicitly routes to the shared instructions. Generated
 `.claude/skills/` wrappers expose the same canonical skills through Claude's
 project skill convention; use `/sdlc-orch` as an explicit entry point.
