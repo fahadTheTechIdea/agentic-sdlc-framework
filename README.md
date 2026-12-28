@@ -1,336 +1,226 @@
-# Agentic Software Development Framework
+# Agentic SDLC Framework
 
-Local candidate **1.3.0-rc.5** based on **1.2.0** — a reviewable baseline for evidence-led software delivery
-with Codex, Claude Code, and other assistants. This repository is the intended
-home of the framework. It contains instructions, templates, and local tooling;
-it is not an autonomous agent runtime or a guarantee against hallucinations.
-
-The framework is available on **`master`**. The original baseline branch has
-been merged. Maintenance in this repository uses `master` directly, as requested
-by the owner; additional branches and PRs require an explicit owner request.
-
-## Rules for every project
-
-[Development rules](core/GLOBAL_INSTRUCTIONS.md) keep development, testing
-and production policies separate. Applications and games share Domain, Logic
-and Data projects, support multiple languages from the start and use bounded
-log and audit stores with configurable notification channels. SOLID,
-replaceable components and a one-line symbol inventory apply throughout. The framework's own
-[class and function map](docs/CODE_MAP.md) is checked during validation.
-Each application keeps its own map.
+Use **Codex** or **Claude Code** to plan, build, test and review apps and games.
+One command installs **9 skills and 13 development rules** for both assistants on this PC.
 
 ## One-command installation from GitHub
 
-**Windows** · [PowerShell installer](install.ps1)
+Run **one** command in your terminal. No repository clone, administrator access
+or separate skill downloads are required. The commands run the installer from
+`master` under your user account.
+
+**Windows · PowerShell**
 
 ```powershell
 irm https://raw.githubusercontent.com/fahadTheTechIdea/agentic-sdlc-framework/master/install.ps1 | iex
 ```
 
-**Linux and macOS** · [Shell installer](install.sh)
+**Linux or macOS · Terminal**
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/fahadTheTechIdea/agentic-sdlc-framework/master/install.sh | sh
 ```
 
-Use the command for your system. Both commands run the current installer
-from this repository. Review the linked script first. Linux and macOS use
-the system shell, curl, tar, common Unix utilities and either sha256sum or
-shasum. No Bash-specific features or package manager are required.
+[Inspect the PowerShell installer](install.ps1) · [Inspect the shell installer](install.sh)
 
-Each command downloads this repository's master archive, installs the full
-framework under `~/.sdlc/framework/` and registers all nine skills in both
-Codex and Claude Code. No clone, Git, administrator rights or separate skill
-downloads are required. Restart the host, then enter `$sdlc-orch w` in Codex
-or `/sdlc-orch w` in Claude. Hosts are installed separately. Python 3.11+
-is needed only for the framework's Python tools, including persisted wizard
-and automated review records.
+## Start here
 
-Repeat the same command for updates. Previously managed skills are checked
-before changes. Unmanaged or edited skills stop the installation. Keep your
-personal preferences in `~/.sdlc/INSTRUCTIONS.md` or the optional synced
-file described below. Private settings and application projects stay intact.
+1. Restart Codex or Claude Code. Install the assistant separately if needed.
+2. Open **your project folder**. For a new project, open an empty folder.
+3. Paste one of the examples below into **the assistant chat**.
 
-## Optional standalone mode
+**Codex**
 
-**The entire standalone skill is [sdlc-orch/SKILL.md](skills/sdlc-orch/SKILL.md).**
-Copy the folder containing just that file to the desired destination.
-No other skill, Python, Git, framework checkout or network download is required
-for manual installation. Your application still needs its own build tools.
+```text
+$sdlc-orch Inspect this folder. Summarize what exists and suggest the next step. Do not change files.
+```
+
+**Claude Code**
+
+```text
+/sdlc-orch Inspect this folder. Summarize what exists and suggest the next step. Do not change files.
+```
+
+For a guided start, enter **`$sdlc-orch w`** in Codex or **`/sdlc-orch w`**
+in Claude Code. The wizard asks about your project, platforms and design choices.
+
+[Everyday examples](#everyday-examples) · [Development rules](#rules-for-every-project) ·
+[Personal settings](#personal-instructions-across-pcs) · [Updates and troubleshooting](#updates-and-troubleshooting) ·
+[Other installation options](#other-installation-options)
+
+## Everyday examples
+
+Use the entry point for your assistant, followed by your request. You can switch
+between planning, implementation and review in the same project.
+
+| Task | Codex | Claude Code |
+| --- | --- | --- |
+| Start the [project wizard](docs/WIZARD.md) | `$sdlc-orch w` | `/sdlc-orch w` |
+| Plan a feature | `$sdlc-orch Plan only. Add offline search.` | `/sdlc-orch Plan only. Add offline search.` |
+| Fix a bug | `$sdlc-orch Fix duplicate saves on double-click.` | `/sdlc-orch Fix duplicate saves on double-click.` |
+| Start a [review cycle](docs/REVIEW_CYCLE.md) | `$sdlc-orch review` | `/sdlc-orch review` |
+| Resume work | `$sdlc-orch Read the tracker and resume the next task.` | `/sdlc-orch Read the tracker and resume the next task.` |
+
+### Build a new app
+
+```text
+$sdlc-orch Build an inventory app for web and mobile in English and Arabic.
+Share the Domain, Logic and Data projects. Plan the work, then implement
+adding and listing products. Verify those functions locally.
+```
+
+### Fix an existing game
+
+```text
+/sdlc-orch Loading a saved game resets the player's language.
+Trace the cause in the existing save and settings code. Fix it, run
+the affected local tests and tell me what you verified.
+```
+
+Use either example with the other assistant by changing the first character
+between `$` and `/`. Add **plan only** to request a proposal before edits.
+For longer tasks, keep decisions, verification results and next steps in the
+project's tracker and [handoff](templates/HANDOFF.md).
+
+## Rules for every project
+
+The full installer includes these [13 shared rules](core/GLOBAL_INSTRUCTIONS.md).
+They guide the assistant when it uses the framework. They do not change account
+permissions or enforce repository settings.
+
+| # | Rule | What the assistant should do |
+| --- | --- | --- |
+| 1 | Identify the environment | Check the actual target of each operation, including connected services and databases. |
+| 2 | Separate environments | Apply the rules for development, testing or production. Reuse the correct projects and databases without duplicating them. |
+| 3 | Map the code | Keep one line per class and function with its location and a short description. Check the map before adding code. |
+| 4 | Apply SOLID | Keep responsibilities clear and preserve contracts when changing implementations. |
+| 5 | Design for extension | Make components replaceable so new capabilities can plug into existing interfaces. |
+| 6 | Share the core | Reuse Domain, Logic and Data projects across web, mobile and desktop clients. Share engine capabilities across games. |
+| 7 | Support multiple languages | Build localization into apps and games from the first feature, including errors and notifications. |
+| 8 | Handle failures explicitly | Preserve exception causes. Use shared logging, audit and notification services with configured toast, email and file channels. |
+| 9 | Limit logs and audits | Enforce size and retention limits for both stores. Recycle eligible records and protect required evidence. |
+| 10 | Keep tests minimal | Supply inputs, call the real Domain or target function and assert the result. Reuse fixtures and avoid extra test code. |
+| 11 | Match tests to impact | Run focused tests for small changes. Reserve the full suite for major updates. |
+| 12 | Fix the root cause | Correct the defect at its source. Never use a fallback to hide it. Verify the original failure case. |
+| 13 | Keep tests local | Run tests locally only. Each GitHub operation requires an explicit request. GitHub Actions require separate permission. |
+
+## Personal instructions across PCs
+
+Both assistants read the same optional file when you invoke the framework.
+
+| Platform | Personal file |
+| --- | --- |
+| Windows | `%USERPROFILE%\.sdlc\INSTRUCTIONS.md` |
+| Linux and macOS | `~/.sdlc/INSTRUCTIONS.md` |
+
+Create the file if needed, add one preference per line and invoke the skill again.
+For example, you can write “Show test results before the list of changed files.”
+Keep credentials out of this file.
+
+**On another PC**, run the installation command for that system. The 13 shared
+rules come with the framework. To reuse your private preferences too, store
+the file in a folder you sync and set the user environment variable
+`SDLC_INSTRUCTIONS_FILE` on each PC to the file's absolute local path.
+Restart the assistant after changing the variable. The installer does not sync
+personal files. Project constraints take precedence over personal defaults.
+
+## Updates and troubleshooting
+
+**Update both assistants** by rerunning the [installation command](#one-command-installation-from-github)
+on each PC, then restarting the assistant. The framework lives under
+`~/.sdlc/framework/`. You can use it across projects without reinstalling.
+
+| What you see | What to check |
+| --- | --- |
+| The assistant cannot find the skill | Start a fresh session under the account that ran the installer. Check for `skills/sdlc-orch/SKILL.md` under `~/.codex/` or `~/.claude/`. Codex may use a custom `CODEX_HOME`. |
+| The installer reports an edited or unmanaged skill | Preserve your edits and compare the reported file with the managed version before retrying. See the [adoption guide](docs/ADOPTION.md). |
+| One project still uses older rules | Look for a pinned `.agentic-framework/` in that project. It takes precedence and needs a separate, reviewed update. |
+| The shell installer cannot find a tool | Linux and macOS need a shell, curl, tar, common Unix utilities and either sha256sum or shasum. |
+| A Python tool will not start | Use Python 3.11 or later for the saved wizard, review records and local framework tools. Chat instructions work without Python. |
+
+## Other installation options
+
+Choose one installation method for each assistant. The one-command installation
+above includes the full framework. These alternatives cover narrower needs.
+
+### Install for one assistant
+
+Save the installer for your platform. Run `./install.ps1 -Target codex` in
+PowerShell or `sh install.sh --target codex` in a Unix shell. Replace `codex`
+with `claude` for Claude Code. See [offline installation](docs/ADOPTION.md#full-installation-on-windows-linux-and-macos)
+for local archives.
+
+### Use just the standalone skill
+
+Copy [SKILL.md](skills/sdlc-orch/SKILL.md) to the appropriate path below.
+This single file includes the shared rules and chat procedures. The separate
+specialist skills, templates and Python tools belong to the full installation.
 
 | Scope | Codex | Claude Code |
 | --- | --- | --- |
-| Personal | `~/.codex/skills/sdlc-orch/SKILL.md` | `~/.claude/skills/sdlc-orch/SKILL.md` |
+| User | `~/.codex/skills/sdlc-orch/SKILL.md` | `~/.claude/skills/sdlc-orch/SKILL.md` |
 | Project | `.agents/skills/sdlc-orch/SKILL.md` | `.claude/skills/sdlc-orch/SKILL.md` |
 
-Preserve existing customizations. Choose one installation method per host.
-In a fresh session use `$sdlc-orch` or `/sdlc-orch` with a request.
-The wizard and review shortcuts work in chat. Persisted JSON tooling,
-additional specialist entries and templates belong to the optional full kit.
-Edit the standalone file directly for shared defaults, or keep private
-preferences in the optional personal file described below.
+Restart the assistant and follow [Start here](#start-here).
+For managed standalone installs, updates and removal, see the
+[user installation guide](docs/ADOPTION.md#user-installation).
 
-With a user-level installation, use the orchestrator in new or existing project
-folders without copying the framework into each application. Use the optional
-project installer below when the team needs a committed, pinned snapshot.
-It selects a proportionate workflow: a small fix stays small; a substantial
-feature can use specification, design, planning, implementation and verification.
-The standalone skill selects sections within its own instructions.
+### Pin a version inside a project
 
-Applications must create or reuse shared **Log, Audit and Notification Services**,
-plus a **UI Notification Service** when a UI exists. Exceptions must not be silently
-swallowed. Logging/audit coverage, safe channel routing (email, file, UI and other
-configured adapters) and failure behavior are part of design and verification.
-See [the operational standard](core/LOGGING_AUDIT_NOTIFICATIONS.md) and
-[service coverage template](templates/OPERATIONAL_SERVICES.md). Existing projects
-extend their active services; this framework update does not modify application code.
+Use a project snapshot when a team needs the same framework revision.
+From the framework source folder, replace the path below with an existing
+application folder. Preview the changes first. Run the second command only
+after reviewing the proposed files.
 
-The [quality, security and reliability standard](core/QUALITY_SECURITY_RELIABILITY.md)
-adds test integrity and executable gates, agent behavior evaluations, authorization
-and isolation, validated configuration/secrets, safe retries/cancellation, recovery
-drills, runtime health, dependency verification and host-enforced tool permissions.
-Use [the assurance matrix](templates/ASSURANCE.md) for applicable checks and evidence;
-reuse existing project controls and keep small changes small. The twelve-case
-[agent evaluation starter](evals/README.md) includes an executable outcome grader.
-Grader tests do not establish live Codex/Claude behavior or application compliance.
-
-- **Codex:** open this repository; `AGENTS.md` routes work. Invoke
-  `$sdlc-orch` if you want an explicit entry point.
-- **Claude Code:** open this repository; `CLAUDE.md` routes work. Invoke
-  `/sdlc-orch` if you want an explicit entry point.
-- **ChatGPT or another assistant:** provide the files in
-  [the session guide](adapters/generic/SESSION_BOOTSTRAP.md). A repository URL
-  alone does not prove the assistant can read its contents.
-- **A new or existing application:** follow [adoption instructions](docs/ADOPTION.md), including
-  the preview-first installer. Existing project instructions are preserved.
-
-The longer `sdlc-orchestrator` name remains supported. Both names use the same
-orchestrator procedure; `sdlc-orch` is the preferred name for everyday use.
-
-For guided project choices, ask the orchestrator to use
-[the setup conversation](docs/PROJECT_SETUP.md). It selects relevant technology
-and layer blueprints, records decisions in your existing project documents, and
-continues within your requested plan or implementation scope.
-
-## Optional managed installation from the full kit
-
-Use Python 3.11+ for these commands only if you prefer managed copies.
-Run them from the full source folder, not from the one-file archive.
-
-```text
-python scripts/install_orch.py
-python scripts/install_orch.py --write
-python scripts/install_orch.py doctor
+```sh
+python scripts/adopt.py "path/to/MyApp" --adapter both
+python scripts/adopt.py "path/to/MyApp" --adapter both --write
 ```
 
-The installer copies just the standalone instructions to each host and keeps
-maintenance receipts under `~/.sdlc/`. You can move the checkout afterwards.
-Updates require reinstalling the file. [Lifecycle commands](docs/ADOPTION.md#user-installation)
-cover upgrade and removal. Run `python scripts/check_codex.py` from the full kit
-to test isolated discovery when the Codex CLI is available.
+The installer adds `.agentic-framework/` and project skill files. It preserves
+existing `AGENTS.md` and `CLAUDE.md`. Follow `.agentic-framework/INTEGRATE.md`
+to incorporate the instructions into those files. Open a fresh session in
+the application folder. See [project adoption](docs/ADOPTION.md) for details.
 
-### Personal instructions for Codex and Claude Code
+## Guides and reference
 
-Edit `~/.sdlc/INSTRUCTIONS.md` in your home folder (on Windows,
-`%USERPROFILE%\.sdlc\INSTRUCTIONS.md`). Write one preference per line, for
-example “Summarize test results before listing changed files.” Save it and
-invoke `$sdlc-orch` or `/sdlc-orch` again. Both hosts
-read the same optional file, including for wizard and review shortcuts.
-
-For one private file across PCs, place it in a folder you sync and set the
-user environment variable `SDLC_INSTRUCTIONS_FILE` on each PC to that file's
-absolute local path. Restart the hosts after changing the variable. The
-installer does not upload files or configure a sync provider.
-
-This applies to sessions using this updated procedure with access to your
-home folder. Project-specific constraints and the current request take
-precedence over defaults. Keep credentials out of the file. Existing pinned
-snapshots need the updated procedure to support this feature.
-
-## Optional full framework for a new or existing application
-
-Use the extracted candidate folder as your framework source. Keep it
-separate from the target application. The public Git branch can differ from
-this package. For reproducibility, record the candidate version and archive
-checksum before adopting it.
-
-Choose the application folder separately. For a **new project**, create an empty
-application folder first. For an **existing project**, use its current repository
-root. Run these commands from the framework source folder, replacing the example
-Windows path with the actual application path:
-
-```text
-python scripts/adopt.py "C:\Projects\MyApp" --adapter codex
-python scripts/adopt.py "C:\Projects\MyApp" --adapter codex --write
-```
-
-For a shared Codex and Claude project, use `--adapter both` in both commands.
-The first command previews the files and the second installs them. For Claude Code,
-replace `codex` with `claude` in both commands. The installer copies the framework
-into the application's `.agentic-framework/` folder and adds the selected host's
-skill wrappers. It does not create application code or initialize Git.
-
-If the application already has `AGENTS.md` or `CLAUDE.md`, the installer preserves
-it. Integrate the snippet from `.agentic-framework/INTEGRATE.md` into that existing
-file, preserving the project's current rules. Then open a fresh Codex or Claude
-Code session **in the application folder** and check that its instructions and
-`sdlc-orch` skill are available. Commit the reviewed integration using
-that application's authorized Git workflow. This repository's master-only rule
-applies to framework maintenance; it does not change another project's rules.
-
-## Use it for each task
-
-| Host | Explicit entry point |
+| Goal | Resources |
 | --- | --- |
-| Codex | `$sdlc-orch` followed by your request |
-| Claude Code | `/sdlc-orch` followed by your request |
+| Understand the nine skills and how tasks move between them | [Skill catalog](skills/CATALOG.md) · [Orchestrator](skills/sdlc-orchestrator/SKILL.md) · [Delivery workflow](workflows/DELIVERY.md) |
+| Choose platforms, languages and architecture | [Guided setup](docs/PROJECT_SETUP.md) · [Wizard and 19 profiles](docs/WIZARD.md) · [Mobile](plans/enhancements/wizard/MOBILE.md) · [Games](plans/enhancements/wizard/GAMES.md) |
+| Check design and implementation choices | [Engineering standards](core/ENGINEERING_STANDARDS.md) · [Technology checks](core/TECHNOLOGY_FRESHNESS.md) · [Code map](docs/CODE_MAP.md) |
+| Design logging, audit and notifications | [Operational requirements](core/LOGGING_AUDIT_NOTIFICATIONS.md) · [Service template](templates/OPERATIONAL_SERVICES.md) |
+| Review a change and record evidence | [Review cycle](docs/REVIEW_CYCLE.md) · [Evidence policy](core/EVIDENCE_POLICY.md) · [Templates](templates/README.md) |
+| Assess quality, security and reliability | [Assurance standard](core/QUALITY_SECURITY_RELIABILITY.md) · [Assurance matrix](templates/ASSURANCE.md) · [Evaluation guide](evals/README.md) |
+| Prepare a store submission | [Publishing checklist](templates/PUBLISHING_READINESS.md) · [Apple App Store](docs/publishing/APPLE_APP_STORE.md) · [Google Play](docs/publishing/GOOGLE_PLAY.md) · [Steam](docs/publishing/STEAM.md) |
+| Use another assistant | [Session guide](adapters/generic/SESSION_BOOTSTRAP.md) |
 
-New project example — put your outcome, technology and constraints after the
-host's entry point:
+Review recommendations do not authorize a merge or release. Recheck store
+requirements against current official guidance before submitting an app.
 
-```text
-Create an application for [purpose and users] using [technology]. My constraints
-are [constraints]. Define measurable requirements, a proportionate architecture,
-and a phased plan with a master tracker. Implement the first runnable slice and
-verify it. Record assumptions, significant decisions, evidence and remaining gaps.
-```
+## For contributors
 
-Existing project example:
+From the framework source folder, run these local checks with Python 3.11+
+and its standard library.
 
-```text
-Implement [feature or fix]. First inspect the existing code, instructions, tests
-and active tracker. Reuse existing components and contracts. Extend the current
-plans without creating duplicate systems. Implement the change using this
-project's authorized Git workflow, run relevant checks, and report evidence and gaps.
-```
-
-Add **"plan only"** when you want a proposal before implementation. In later
-sessions, use the project's current tracker and [handoff](templates/HANDOFF.md)
-to resume; you do not need to reinstall for each task. Installation into another
-project creates a snapshot, so future framework updates need a reviewed update.
-For both hosts in the same application, follow the second-host instructions in
-[the adoption guide](docs/ADOPTION.md) instead of running the installer twice.
-
-## What is included
-
-| Area | Canonical source |
-| --- | --- |
-| Authority, scope, safety and engineering rules | [Constitution](core/ENGINEERING_CONSTITUTION.md) |
-| Evidence and uncertainty | [Evidence policy](core/EVIDENCE_POLICY.md) |
-| Layer-specific technology and standards checks | [Technology verification](core/TECHNOLOGY_FRESHNESS.md), [review template](templates/TECHNOLOGY_REVIEW.md) |
-| SOLID and design tradeoffs | [Engineering standards](core/ENGINEERING_STANDARDS.md) |
-| Keep feature/fix documentation current; replace or remove obsolete files | [Documentation maintenance](core/ENGINEERING_STANDARDS.md#documentation-maintenance-replace-or-remove) |
-| Shared logging/audit, exception and notification requirements | [Operational service standard](core/LOGGING_AUDIT_NOTIFICATIONS.md) |
-| Current store publishing and release evidence | [Publishing policy](core/PUBLISHING_REQUIREMENTS.md), [readiness template](templates/PUBLISHING_READINESS.md) |
-| Quality gates, security, reliability and tool trust | [Assurance standard](core/QUALITY_SECURITY_RELIABILITY.md), [matrix](templates/ASSURANCE.md) |
-| Agent behavior regression tasks and outcome grading | [Evaluation guide](evals/README.md) |
-| Routing and lifecycle | [Orchestrator](skills/sdlc-orch/SKILL.md), [workflows](workflows/DELIVERY.md) |
-| Independent multi-lane review with capped fix rounds, approver and human escalation | [Review cycle policy](core/REVIEW_CYCLE.md), [guide](docs/REVIEW_CYCLE.md), [skill](skills/sdlc-review-cycle/SKILL.md) |
-| SDD, RACI, ADR, handoff and verification | [Templates](templates/README.md) |
-| Focused reusable procedures | [Skill catalog](skills/CATALOG.md) |
-| Validation contract and limits | [Validation guide](docs/VALIDATION.md) |
-| Initial assessment, provenance and outstanding decisions | [Assessment](docs/BASELINE_ASSESSMENT.md) |
-| Implementation and acceptance status | [Master tracker](plans/enhancements/MASTER_TRACKER.md) |
-
-## Review cycle
-
-For a significant or high-risk change, `$sdlc-orch review` (Codex) or
-`/sdlc-orch review` (Claude) runs the [review cycle](docs/REVIEW_CYCLE.md): specialist
-reviewer lanes (code, security, UX, UI design and others) each review the same
-revision, every lane must report, requested changes return to the builder for a
-capped number of rounds, a fully passing round reaches an approver, and anything
-unresolved goes to the named accountable human. `scripts/review_cycle.py` is the
-deterministic gate that enforces the sequence over a record in the project. An agent
-approver gives a recommendation, never human approval or authority to merge; delivery
-stays under the project's authorized Git workflow. Optional Claude Code subagent and
-Codex custom-agent templates are in `adapters/`. Unit tests exercise the gate with
-synthetic records; no live Codex or Claude review run has been evaluated.
-See [the plan and results](plans/enhancements/P13_REVIEW_CYCLE.md).
-
-## Interactive project wizard and layer designs
-
-The [terminal wizard](docs/WIZARD.md) now supports 19 application/mobile/game
-decision profiles, conditional questions, multiple deliverables, saved answers,
-resume/back/defer, dependency review and a decision summary. From the framework root:
-
-```text
-python scripts/project_wizard.py start "C:\Projects\MyApp" --write --interactive
-python scripts/project_wizard.py run "C:\Projects\MyApp\.sdlc\wizard.json"
-```
-
-The application folder must exist. Without `--write`, `start --profile PROFILE`
-previews without writing. Add `--mode existing` for path-only project inventory.
-Use **`$sdlc-orch w`** in Codex or **`/sdlc-orch w`** in Claude; it can use
-the same engine conversationally if terminal input is unavailable. No extra skill
-or dependency installation is required. See [the runtime plan](plans/enhancements/P12_WIZARD_RUNTIME.md).
-
-The [wizard design](plans/enhancements/P8_LAYERED_WIZARD.md) develops the eight
-project setup steps as layers, each with nested questions and technology-specific
-decision trees. An extensible catalog covers multiple project families; Blazor
-and Django are examples, not the scope boundary. Starter blueprints show
-different website, API, mobile/desktop, worker, CLI and library paths. The
-[mobile selection map](plans/enhancements/wizard/MOBILE.md) includes native iOS
-(SwiftUI/UIKit), native Android (Kotlin/Java, Compose/Views), React Native, Flutter
-and [.NET MAUI native-controls/Blazor Hybrid](plans/enhancements/wizard/MAUI.md).
-The runtime catalog implements initial decision trees derived from these designs;
-the broader inventory and deeper specialized branches are not all implemented.
-Version-qualified technology support and automatic source research remain separate.
-
-The [guided setup procedure](docs/PROJECT_SETUP.md) makes these documents usable
-in a conversation or through the terminal runtime. [Technology verification](core/TECHNOLOGY_FRESHNESS.md)
-defines official-source checks, compatibility evidence and refresh triggers across
-affected layers. It preserves project pins and makes missing evidence explicit;
-it does not automatically update dependencies or certify every catalog entry.
-
-The [game development extension](plans/enhancements/wizard/GAMES.md) adds game-specific
-concept, simulation, world, input, gameplay/AI, asset, save/replay, multiplayer and
-performance/playtest trees. Engine blueprints distinguish Godot C#/.NET and
-[Godot GDScript](plans/enhancements/wizard/games/GODOT_GDSCRIPT.md), Unity C#,
-Unreal C++/Blueprints and custom .NET game/simulation hosts. Godot/C# is the owner's
-preferred starting profile, with target/export compatibility checked independently.
-See [the game development plan](plans/enhancements/P9_GAME_DEVELOPMENT.md).
-
-## Store publishing requirements
-
-[Publishing policy](core/PUBLISHING_REQUIREMENTS.md) routes store-readiness work to
-dated official-source profiles for [Apple App Store](docs/publishing/APPLE_APP_STORE.md),
-[Google Play](docs/publishing/GOOGLE_PLAY.md) and [Steam](docs/publishing/STEAM.md),
-checked 2026-10-19. They cover applicable SDK/target, privacy/content, native-library,
-account/testing/review, signing and release timing gates. Record actual evidence
-with [publishing readiness](templates/PUBLISHING_READINESS.md).
-
-Recheck official pages and actual console scope before submission/release; this
-snapshot cannot guarantee future policy or account eligibility. Source conflicts
-are explicit, including Steam's differing waiting-period pages. Framework updates
-do not submit an app, pay fees or publish to a store.
-
-## Validate locally
-
-Python 3.11 or later; no third-party dependencies:
-
-```text
+```sh
 python scripts/validate_framework.py
 python scripts/sync_adapters.py --check
 ```
 
-Fix the root cause. Never add or use fallback code to work around defects.
-For a small change run only the relevant checks. For example, when changing
-the wizard's storage constraints use
-`python -m unittest discover -s tests -p test_wizard.py -k multilingual_and_storage_limits -v`.
-Test the actual Domain or target function with minimal inputs and assertions.
-Reuse existing fixtures. Do not add unrelated code to support a test.
+For a small change, run only the relevant checks. For example, to check
+the wizard's language and storage rules, run this focused test locally.
 
-Only major updates warrant `python -m unittest discover -s tests -v`.
-Run tests locally only. Every GitHub operation, including a push, requires
-an explicit user request. A push never grants permission to run GitHub
-Actions. The optional manual workflow requires separate authorization and
-checks only framework structure and adapter synchronization on Windows,
-Linux and macOS. Checks establish structure,
-consistency, and selected failure behavior; they do not establish the quality
-of every design or the behavior of a live assistant.
+```sh
+python -m unittest discover -s tests -p test_wizard.py -k multilingual_and_storage_limits -v
+```
 
-The v1.2 designation is reconstructed from the current request. Detailed prior
-assistant proposals could not be recovered from the referenced conversation.
-See the assessment before treating this as a verbatim historical agreement.
-The existing [MIT license](LICENSE.txt) is preserved; its copyright placeholders
-still need an owner-supplied value.
+Reserve `python -m unittest discover -s tests -v` for major updates.
+The manual GitHub workflow checks structure and adapter consistency only.
+It requires explicit permission. Local checks cannot establish how a live
+assistant will respond.
+
+[Engineering constitution](core/ENGINEERING_CONSTITUTION.md) ·
+[Validation guide](docs/VALIDATION.md) ·
+[Project tracker](plans/enhancements/MASTER_TRACKER.md) ·
+[MIT license](LICENSE.txt)
