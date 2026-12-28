@@ -27,13 +27,29 @@ def shell_symbols(source):
             yield line, "function", match[1] or match[2]
 
 
-SCANNERS = {".py": python_symbols, ".ps1": shell_symbols, ".sh": shell_symbols}
+def security_symbols(source):
+    """Index this kit's single-level C# declarations, including contract methods."""
+    owner = None
+    for line, text in enumerate(source.splitlines(), 1):
+        declaration = re.match(r"^public (?:static |sealed )?(class|record|interface|enum) (\w+)", text)
+        if declaration:
+            owner = declaration[2]
+            yield line, declaration[1], owner
+        elif owner:
+            method = re.match(r"^    (?:(?:public|private|internal|static|async) )*[\w<>]+ (\w+)(?:<[^>]+>)?\(", text)
+            if method and not text.lstrip().startswith(("return ", "throw ")):
+                yield line, "method", owner + "." + method[1]
+
+
+SCANNERS = {".py": python_symbols, ".ps1": shell_symbols, ".cjs": shell_symbols, ".sh": shell_symbols, ".cs": security_symbols}
 
 
 def inventory(root):
-    for folder in (root, root / "scripts", root / "tests"):
+    for folder in (root, root / "scripts", root / "tests", root / "security"):
         paths = folder.iterdir() if folder == root else folder.rglob("*")
         for path in sorted(paths):
+            if {"bin", "obj", "vendor"} & set(path.relative_to(root).parts):
+                continue
             scan = SCANNERS.get(path.suffix)
             if scan and path.is_file() and not path.is_symlink():
                 relative = path.relative_to(root).as_posix()
@@ -49,7 +65,7 @@ def check_map(root):
     for index, row in enumerate(rows, 1):
         if not row or row.startswith("#"):
             continue
-        match = re.fullmatch(r"- \x60([^|]+:\d+)\x60 \| (class|method|function) \| \x60([^|]+)\x60 \| (.+)", row)
+        match = re.fullmatch(r"- \x60([^|]+:\d+)\x60 \| (class|method|function|record|interface|enum) \| \x60([^|]+)\x60 \| (.+)", row)
         if not match or not match[4].strip() or match[4].strip().lower() in {"todo", "tbd", "..."}:
             errors.append(f"CODE_MAP.md:{index}: malformed row or missing description")
             continue

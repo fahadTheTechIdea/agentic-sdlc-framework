@@ -63,7 +63,7 @@ class PortableTests(unittest.TestCase):
                 self.assertEqual(installer.preference(home), settings)
                 paths = installer.register(ROOT, home, True)
                 for path in paths:
-                    self.assertNotIn("P14-CANARY", path.read_text())
+                    self.assertNotIn("P14-CANARY", path.read_text(encoding="utf-8"))
                 installer.register(ROOT, home, True, action="uninstall")
                 self.assertTrue(all(not p.exists() for p in paths))
         self.assertEqual(settings.read_text(), "P14-CANARY")

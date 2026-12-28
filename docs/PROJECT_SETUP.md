@@ -11,7 +11,7 @@ selects the same wizard workflow and resumes existing project state when present
 
 ## Start a new project
 
-Invoke `$sdlc-orch` in Codex or `/sdlc-orch` in Claude Code, then describe:
+Describe the project directly in Codex or Claude Code. For example, you can say
 
 ```text
 Guide me through setting up a new project for [purpose/users]. Use the framework's

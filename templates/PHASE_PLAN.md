@@ -3,6 +3,16 @@
 ## Problem and acceptance criteria
 <Specification IDs, observed problem, goals and non-goals.>
 
+## Master tracker and reuse
+
+<Active tracker row, class and function map, source and callers inspected,
+existing symbols to extend, and reason for any new code.>
+
+## Before implementation
+
+<For new projects or capabilities link the specification and SDD after planning.
+Review both against these tasks and the map. Resolve conflicts before coding.>
+
 ## Design and files
 <SDD/ADR links; actual paths, boundaries/contracts and intended changes.>
 

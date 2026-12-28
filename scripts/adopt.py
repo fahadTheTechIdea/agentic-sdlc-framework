@@ -6,16 +6,19 @@ from sync_adapters import wrappers
 from validate_framework import validate
 
 
-BUNDLE_PATHS = ("core", "skills", "templates", "workflows", "adapters", "docs", "scripts", "evidence", "evals", "wizard")
+BUNDLE_PATHS = ("core", "skills", "templates", "workflows", "adapters", "docs", "scripts", "evidence", "evals", "wizard", "security")
 BUNDLE_FILES = ("VERSION", "framework.json", "README.md", "LICENSE.txt", "install.ps1", "install.sh")
 
 
 def integration_text():
     return (
         "## Agentic SDLC framework\n\n"
-        "Read `.agentic-framework/core/ENGINEERING_CONSTITUTION.md` and "
+        "For every software request including plans, new projects, features, updates and fixes, "
+        "automatically apply the framework without requiring a skill name or setup. "
+        "Read `.agentic-framework/core/GLOBAL_INSTRUCTIONS.md`, "
+        "`.agentic-framework/core/ENGINEERING_CONSTITUTION.md` and "
         "`.agentic-framework/core/EVIDENCE_POLICY.md`, then "
-        "`.agentic-framework/skills/sdlc-orch/SKILL.md`. "
+        "`.agentic-framework/skills/sdlc-orchestrator/SKILL.md`. The short entry is `.agentic-framework/skills/sdlc-orch/SKILL.md`. "
         "Use the framework within the host's instructions and existing project "
         "conventions. Keep project plans in their current locations. "
         "Do not replace project test commands with framework structural checks.\n"
@@ -33,6 +36,8 @@ def plan(root, target, adapter):
     # Include plans/tests and both wrapper trees so the vendored snapshot validates itself.
     for directory in (*BUNDLE_PATHS, "plans", "tests", ".agents", ".claude", ".github"):
         for source in (root / directory).rglob("*"):
+            if {"bin", "obj"} & set(source.relative_to(root).parts):
+                continue
             if source.is_file() and "__pycache__" not in source.parts and source.suffix != ".pyc":
                 if source.is_symlink():
                     raise ValueError(f"source symlink refused: {source}")

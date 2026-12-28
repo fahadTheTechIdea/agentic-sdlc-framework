@@ -25,6 +25,9 @@ pages and any form-factor/translation differences. Do not resolve them by guessi
 | SDK/target/export and native dependencies | <value> | <actual check> | not_run | <locator> | <owner> |
 | Signing/IDs/versions/distribution | <value> | <actual check> | not_run | <locator> | <owner> |
 | Functional/device/OS/runtime compatibility | <value> | <actual check> | not_run | <locator> | <owner> |
+| Sign-in providers, equivalent options and reviewer access | <provider matrix, exception, reviewer path without secrets> | <fresh session and restricted screens> | not_run | <locator> | <owner> |
+| Registration and account deletion | <in-app route, external URL if applicable, shared directory impact> | <deletion, revocation, retained data and session cleanup> | not_run | <locator> | <owner> |
+| Upcoming date-specific requirements | <Apple rating, screenshots, SDK or Play permissions, page size, vitals and DEX> | <submission date versus current deadline> | not_run | <locator> | <owner> |
 | Privacy/permissions/accounts/deletion | <value> | <actual check> | not_run | <locator> | <owner> |
 | Content/ratings/AI/assets/rights/monetization | <value> | <actual check> | not_run | <locator> | <owner> |
 | Account/test-track/timing and review access | <value> | <actual check> | not_run | <locator> | <owner> |

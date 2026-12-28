@@ -57,12 +57,81 @@ class WizardTests(unittest.TestCase):
     def test_shared_defaults_cover_every_profile(self):
         for p in self.catalog['profiles']:
             nodes = {n['binding']: n for n in p['nodes']}
-            for binding in ('L01.environment_rules', 'L02.shared_projects', 'L03.locales', 'L06.log_mib',
+            for binding in ('L05.identity', 'L01.environment_rules', 'L02.shared_projects', 'L03.locales', 'L06.log_mib',
                             'L06.audit_mib', 'L06.log_days', 'L06.audit_days',
                             'L06.capacity_policy', 'L06.notification_routes'):
                 self.assertFalse(nodes[binding]['allow_na'])
             if p['family'] == 'game':
                 self.assertIn('engine', nodes['L02.shared_projects']['question'])
+
+    def test_identity_web_and_rotation(self):
+        from beep_registration import registration
+        item = dict(kind='website', environment='development', action='reuse', issuer='https://id.example',
+                    directory='team', client_id='orders_web', origin='https://localhost:4501',
+                    scopes=['openid', 'orders.read'], notices='yes', credential_version='2')
+        pair = registration(item)
+        self.assertEqual(pair['identity_server']['backchannel_logout'], 'https://localhost:4501/account/backchannel-logout')
+        self.assertEqual(pair['application']['RedirectUri'], 'https://localhost:4501/signin-oidc')
+        self.assertEqual(pair['protected_bindings'][0]['protected_ref'], 'beep/development/orders_web/ClientSecret/v2')
+        self.assertEqual(pair['protected_bindings'][1]['target'], 'IdentityServer__WebhookSecret')
+        with self.assertRaises(ValueError):
+            registration(dict(item, client_secret='never-store-this'))
+
+    def test_identity_public_and_resource_boundaries(self):
+        from beep_registration import registration
+        item = dict(environment='test', action='reuse', issuer='https://id.example', directory='team')
+        for kind in ('spa', 'blazor-wasm', 'desktop', 'cli', 'android', 'ios'):
+            client = dict(item, kind=kind, client_id=kind, scopes=['openid'], callback='https://app.example/cb')
+            if kind in ('spa', 'blazor-wasm'):
+                client.update(origin='https://app.example', signed_out='https://app.example/exit')
+            if kind in ('ios', 'android'):
+                client.update(application_id='com.example.orders', provider='none')
+            pair = registration(client)
+            self.assertEqual(pair['identity_server']['pkce'], 'S256')
+            self.assertEqual(pair['protected_bindings'], [])
+            with self.assertRaises(ValueError):
+                registration(dict(client, credential_version='2'))
+        api = dict(item, kind='api', audience='orders', scopes=['orders.read'])
+        self.assertNotIn('ClientId', registration(api)['application'])
+        service = registration(dict(api, kind='service', client_id='sync', credential_version='1'))
+        self.assertEqual(service['identity_server']['grant'], 'client_credentials')
+        with self.assertRaises(ValueError):
+            registration(dict(api, scopes=['openid']))
+
+    def test_identity_native_providers(self):
+        from beep_registration import registration
+        app = dict(environment='production', action='reuse', issuer='https://id.example', directory='team',
+                   client_id='orders', scopes=['openid'], callback='com.example.orders:/auth',
+                   application_id='com.example.orders')
+        apple = registration(dict(app, kind='ios', provider='apple', team_id='ABC123', key_id='KEY123'))
+        self.assertEqual(apple['protected_bindings'][0]['target'], 'Beep server only')
+        android = registration(dict(app, kind='android', provider='google', signing_sha1='A' * 40,
+                                    google_web_id='web.apps.googleusercontent.com',
+                                    google_android_id='android.apps.googleusercontent.com'))
+        self.assertEqual(android['application']['GoogleServerClientId'], 'web.apps.googleusercontent.com')
+        with self.assertRaises(ValueError):
+            registration(dict(app, kind='desktop', callback='http://external.example/cb'))
+
+    def test_identity_saved_plan_and_comparison(self):
+        save_session(self.path, self.state, self.catalog)
+        result = self.cli('identity', self.path, '--interactive', '--write',
+                          stdin='blazor-server\ndevelopment\nreuse\nhttps://id.example\nteam\nweb\nopenid\nhttps://localhost:4501\nno\n1\nno\n')
+        self.assertEqual(result.returncode, 0, result.stderr)
+        record = self.root / 'projection.json'
+        record.write_text(result.stdout, encoding='utf-8')
+        self.assertEqual(self.cli('identity', self.path, '--compare', record).returncode, 0)
+        record.write_text('{}', encoding='utf-8')
+        self.assertEqual(self.cli('identity', self.path, '--compare', record).returncode, 1)
+        state, _ = load_session(self.path, self.catalog)
+        self.assertIn('signin-oidc', summary(state, self.catalog))
+        answer_node(state, self.catalog, 'main', self.node('environment_rules', 'L01'), 'changed')
+        self.assertEqual(state['deliverables']['main']['answers'][self.node('identity', 'L05')]['status'], 'needs_review')
+
+    def test_identity_duplicate_client_refused(self):
+        app = dict(kind='cli', environment='test', action='reuse', issuer='https://id.example',
+                   directory='team', client_id='cli', scopes=['openid'], callback='http://127.0.0.1:5555/cb')
+        with self.assertRaisesRegex(ValueError, 'Duplicate client'):
+            self.answer('identity', {'mode': 'beep', 'registrations': [app, app]}, 'L05')
 
     def test_environment_policy_changes_reopen_limits_without_changing_scope(self):
         self.answer('environment_rules', 'Development uses local providers', 'L01')
@@ -96,7 +165,9 @@ class WizardTests(unittest.TestCase):
             validate_session(self.state, self.catalog)
 
     def test_profiles_have_distinct_questions_and_all_game_groups(self):
-        self.assertEqual(len(self.catalog['profiles']), 19)
+        self.assertEqual(len(self.catalog['profiles']), 20)
+        server = profile(self.catalog, 'dotnet.aspnet.api')
+        self.assertIn('L05.dotnet.aspnet.api.scheme', [n['id'] for n in server['nodes']])
         blazor = profile(self.catalog, 'dotnet.blazor.web')
         django = profile(self.catalog, 'python.django.web')
         self.assertNotEqual(blazor['nodes'][4]['question'], django['nodes'][4]['question'])

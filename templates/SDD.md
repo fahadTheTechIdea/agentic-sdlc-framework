@@ -69,6 +69,15 @@ compatibility, privacy/content obligations and external account/review gates.>
 <ADR links, SOLID tradeoffs, assumptions, costs and unresolved consequential choices.>
 
 ## Traceability and validation
-| Requirement | Component/task | Check | Evidence/status |
+| Requirement | Plan task and design decision | Mapped symbols and callers or justified additions | Acceptance check and status |
 | --- | --- | --- | --- |
-| REQ-001 | <path/task> | <check> | <pending> |
+| REQ-001 | <task and decision> | <symbol, caller and reuse decision> | <check and result> |
+
+## Plan and map review
+
+<Reviewer, role, date, plan and map paths, actual callers inspected, duplicate
+or missing responsibilities, corrections, remaining blockers. Distinguish
+self-review from independent review. After resolution replace the final line
+with Decision: ready and refresh the tracker links.>
+
+Decision: blocked

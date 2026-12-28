@@ -5,6 +5,10 @@ description: Create measurable software specifications and Software Design Descr
 
 # Specify outcomes and design
 
+After planning, write or update the specification for every new project and capability. Apply rule 16 and trace requirements to the SDD, plan, map and checks.
+
+Apply rule 14 before specifying new behavior. Link verified guidance and comparable workflows to acceptance criteria. See [shared rules](../../core/GLOBAL_INSTRUCTIONS.md).
+
 Apply the [mandatory development rules](../../core/GLOBAL_INSTRUCTIONS.md) to the active project even when invoked directly.
 
 Inspect the existing product, contracts and plans before proposing requirements.

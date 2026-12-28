@@ -1,6 +1,6 @@
 # Google Play requirements snapshot
 
-Checked: **2026-10-19**. Select form factor and new-submission/update versus existing
+Checked: **2026-12-28 UTC**. Select form factor and new-submission/update versus existing
 availability separately. Apply [the publishing policy](../../core/PUBLISHING_REQUIREMENTS.md).
 No application's production eligibility is established by this research.
 
@@ -19,8 +19,7 @@ states the following for submissions from **2026-08-31** (TV retains its listed 
 
 Existing ordinary mobile apps' discoverability uses a separate API 35 threshold.
 The page's detailed availability section lists separate form-factor thresholds.
-It describes possible extensions to **2026-11-01**; require actual granted account/
-app evidence, not an assumed exemption. Android Auto and Automotive OS are distinct.
+The cited extension date of **2026-11-01** has passed. Do not claim a current exemption from it. Android Auto and Automotive OS are distinct.
 
 The inspected page's introductory existing-app wording and detailed form-factor
 availability section are not fully aligned. Preserve that ambiguity for affected
@@ -55,6 +54,32 @@ nor an automatic approval after the minimum period. Account verification, owner
 permissions, agreements, current policy notices and release-track state remain
 console gates. New digital payments, children, user/AI content and sensitive-device
 features need their applicable current policies, not generic checkbox approval.
+
+## Identity and review access
+
+- [App access](https://support.google.com/googleplay/android-developer/answer/15748846?hl=en)
+  must include reusable review access and English instructions for every
+  restricted area. Verify access from another location without an expiring
+  one-time code, private device or paid entitlement. Use isolated review data
+  and the designated console fields. Never add a universal login bypass.
+- [Account deletion](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en)
+  includes apps directing people to an external registration flow and apps
+  with optional accounts. For covered mobile apps verify the in-app path
+  and the external deletion URL separately. Identify the app, explain
+  deletion of associated data and disclose justified retention periods.
+  Clearing tokens or offering only deactivation does not satisfy this gate.
+
+## Announced changes
+
+| Gate | Date | Applicability and verification |
+| --- | --- | --- |
+| PLAY-PERM | 2027-01-27 | Review location permissions and minimize scope. For target API 37+ use the Android location button for infrequent or one-time requests where required. Check the fine-location declaration. Remove phone-call account verification as justification for READ_CALL_LOG. [October policy notice](https://support.google.com/googleplay/android-developer/answer/18100766?hl=en) |
+| PLAY-PAGE | 2027-02-01 | Recheck the announced update block for 16 KB support against the actual bundle and native runtime as described above. |
+| PLAY-QUALITY | 2027-02-15 | Check mobile and tablet P90 memory and bitmap usage in Android vitals against current thresholds. For more than 10 MB of DEX in apps or 50 MB in games, verify the 25% optimization, shrinking and obfuscation coverage requirement across form factors. Record bundle metrics and applicable enforcement notices. [December announcement](https://support.google.com/googleplay/android-developer/answer/19029379?hl=en) |
+
+Check [Play policy deadlines](https://support.google.com/googleplay/android-developer/table/12921780)
+for additional category and regional obligations. Mark unavailable vitals
+or console decisions as unverified, never as a local pass.
 
 ## Remaining gates
 

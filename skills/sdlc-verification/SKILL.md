@@ -5,7 +5,17 @@ description: Verify software acceptance criteria and evidence, review changes, a
 
 # Verify and review
 
+For new projects and capabilities verify rule 16 evidence, identify plan or map drift and report unresolved differences.
+
+For each new capability verify rule 14 evidence, including current guidance, comparable products, direct links and the resulting decision. Report missing evidence. See [shared rules](../../core/GLOBAL_INSTRUCTIONS.md).
+
+Check the [project map](../../docs/PROJECT_MAPS.md) against source. Verify
+new and removed symbols, overloads, moves and the descriptions of changed behavior.
+
+Check rule 15 against the actual changes. Verify the linked plan, map coverage, reuse decisions and master tracker status with local evidence.
+
 Apply the [mandatory development rules](../../core/GLOBAL_INSTRUCTIONS.md) to the active project even when invoked directly.
+For ASP.NET work apply the [security guide](../../docs/ASPNET_SECURITY.md) to the affected boundaries.
 
 Select the narrowest relevant checks by impact. Only major updates warrant
 the full suite. Check that new tests call the actual implementation with

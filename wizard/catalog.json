@@ -2,6 +2,12 @@
   "schema_version": 1,
   "shared_decisions": [
     {
+      "binding": "L05.identity",
+      "question": "Which identity boundary applies? Reuse observed decisions. Select Beep for its registration workflow. Never enter secrets.",
+      "choices": ["beep", "existing-provider", "none"],
+      "depends": ["L01.environment_rules", "L05.access"]
+    },
+    {
       "binding": "L01.environment_rules",
       "question": "Which project settings select each environment and which rules apply only there? Inspect existing configuration first. Keep development separate from test setup and production gates. Recheck the actual target at execution.",
       "depends": ["L01.targets"]
@@ -254,6 +260,36 @@
           "depends_on": [
             "L01.dotnet.blazor.web.targets",
             "L04.dotnet.blazor.web.persistence"
+          ]
+        },
+        {
+          "id": "L05.dotnet.blazor.web.scheme",
+          "group": "L05",
+          "owner": "L05",
+          "question": "Which authentication scheme does the server use for this operation? Confirm handler names and trusted issuers without recording secrets.",
+          "type": "choice",
+          "choices": [
+            "cookie",
+            "bearer",
+            "both"
+          ],
+          "allow_na": false,
+          "binding": "L05.scheme",
+          "depends_on": [
+            "L05.dotnet.blazor.web.access"
+          ]
+        },
+        {
+          "id": "L05.dotnet.blazor.web.boundaries",
+          "group": "L05",
+          "owner": "L05",
+          "question": "Which browser, tenant and file boundaries apply? Identify CSRF, token validation, origin rules, request limits, expiry and revocation checks for the chosen scheme.",
+          "type": "text",
+          "choices": [],
+          "allow_na": false,
+          "binding": "L05.boundaries",
+          "depends_on": [
+            "L05.dotnet.blazor.web.scheme"
           ]
         },
         {
@@ -5431,6 +5467,268 @@
           "depends_on": [
             "L02.custom.dotnet.game.variant",
             "L01.custom.dotnet.game.targets"
+          ]
+        }
+      ],
+      "conflicts": []
+    },
+    {
+      "id": "dotnet.aspnet.api",
+      "revision": 1,
+      "family": "api",
+      "ecosystem": ".NET",
+      "framework": "ASP.NET Core",
+      "blueprint": "docs/ASPNET_SECURITY.md",
+      "roots": {
+        "L01": "L01.dotnet.aspnet.api.intent",
+        "L02": "L02.dotnet.aspnet.api.variant",
+        "L03": "L03.dotnet.aspnet.api.interface",
+        "L04": "L04.dotnet.aspnet.api.persistence",
+        "L05": "L05.dotnet.aspnet.api.access",
+        "L06": "L06.dotnet.aspnet.api.services",
+        "L07": "L07.dotnet.aspnet.api.distribution",
+        "L08": "L08.dotnet.aspnet.api.delivery"
+      },
+      "nodes": [
+        {
+          "id": "L01.dotnet.aspnet.api.intent",
+          "group": "L01",
+          "owner": "L01",
+          "question": "ASP.NET Core: what outcome, users/players, first useful slice and constraints?",
+          "type": "text",
+          "choices": [],
+          "allow_na": false,
+          "binding": "L01.intent",
+          "depends_on": []
+        },
+        {
+          "id": "L01.dotnet.aspnet.api.targets",
+          "group": "L01",
+          "owner": "L01",
+          "question": "ASP.NET Core: select actual target platforms. Custom targets stay unqualified.",
+          "type": "multi",
+          "choices": [
+            "server"
+          ],
+          "allow_na": false,
+          "binding": "L01.targets",
+          "depends_on": []
+        },
+        {
+          "id": "L02.dotnet.aspnet.api.variant",
+          "group": "L02",
+          "owner": "L02",
+          "question": "Which route model owns the selected operation?",
+          "type": "choice",
+          "choices": [
+            "minimal_api",
+            "controllers"
+          ],
+          "allow_na": false,
+          "binding": "L02.variant",
+          "depends_on": [
+            "L01.dotnet.aspnet.api.intent",
+            "L01.dotnet.aspnet.api.targets"
+          ]
+        },
+        {
+          "id": "L02.dotnet.aspnet.api.versions",
+          "group": "L02",
+          "owner": "L02",
+          "question": "ASP.NET Core: actual pinned/observed runtime, framework/editor, toolchain, dependencies and source locators? Unknown is allowed; no upgrades are implied.",
+          "type": "text",
+          "choices": [],
+          "allow_na": false,
+          "binding": "L02.versions",
+          "depends_on": [
+            "L02.dotnet.aspnet.api.variant",
+            "L01.dotnet.aspnet.api.targets"
+          ]
+        },
+        {
+          "id": "L03.dotnet.aspnet.api.interface",
+          "group": "L03",
+          "owner": "L03",
+          "question": "ASP.NET Core: API request/response, errors, compatibility and optional separate UI?",
+          "type": "text",
+          "choices": [],
+          "allow_na": false,
+          "binding": "L03.interface",
+          "depends_on": [
+            "L02.dotnet.aspnet.api.variant",
+            "L01.dotnet.aspnet.api.targets"
+          ]
+        },
+        {
+          "id": "L03.dotnet.aspnet.api.variant_minimal_api",
+          "group": "L03",
+          "owner": "L03",
+          "question": "Which route group, filters, binding rules and named rate policy apply?",
+          "type": "text",
+          "choices": [],
+          "allow_na": false,
+          "binding": "L03.variant_minimal_api",
+          "depends_on": [
+            "L02.dotnet.aspnet.api.variant"
+          ],
+          "when": {
+            "node": "L02.dotnet.aspnet.api.variant",
+            "equals": "minimal_api"
+          }
+        },
+        {
+          "id": "L03.dotnet.aspnet.api.variant_controllers",
+          "group": "L03",
+          "owner": "L03",
+          "question": "Which MVC authorization policies, filters, model validation and antiforgery rules apply?",
+          "type": "text",
+          "choices": [],
+          "allow_na": false,
+          "binding": "L03.variant_controllers",
+          "depends_on": [
+            "L02.dotnet.aspnet.api.variant"
+          ],
+          "when": {
+            "node": "L02.dotnet.aspnet.api.variant",
+            "equals": "controllers"
+          }
+        },
+        {
+          "id": "L04.dotnet.aspnet.api.persistence",
+          "group": "L04",
+          "owner": "L04",
+          "question": "Which data boundary owns records and enforces tenant filters and atomic writes?",
+          "type": "choice",
+          "choices": [
+            "none",
+            "local",
+            "remote",
+            "hybrid"
+          ],
+          "allow_na": false,
+          "binding": "L04.persistence",
+          "depends_on": [
+            "L02.dotnet.aspnet.api.variant",
+            "L01.dotnet.aspnet.api.targets"
+          ]
+        },
+        {
+          "id": "L04.dotnet.aspnet.api.offline_sync",
+          "group": "L04",
+          "owner": "L04",
+          "question": "ASP.NET Core: define offline authority, conflict resolution, versioned migration and recovery checks.",
+          "type": "text",
+          "choices": [],
+          "allow_na": false,
+          "binding": "L04.offline_sync",
+          "depends_on": [
+            "L04.dotnet.aspnet.api.persistence",
+            "L01.dotnet.aspnet.api.targets"
+          ],
+          "when": {
+            "node": "L04.dotnet.aspnet.api.persistence",
+            "equals": "hybrid"
+          }
+        },
+        {
+          "id": "L05.dotnet.aspnet.api.access",
+          "group": "L05",
+          "owner": "L05",
+          "question": "Which trusted server loads resource ownership and checks tenant and operation permissions?",
+          "type": "text",
+          "choices": [],
+          "allow_na": false,
+          "binding": "L05.access",
+          "depends_on": [
+            "L01.dotnet.aspnet.api.targets",
+            "L04.dotnet.aspnet.api.persistence"
+          ]
+        },
+        {
+          "id": "L05.dotnet.aspnet.api.scheme",
+          "group": "L05",
+          "owner": "L05",
+          "question": "Which authentication scheme does the server use for this operation? Confirm handler names and trusted issuers without recording secrets.",
+          "type": "choice",
+          "choices": [
+            "cookie",
+            "bearer",
+            "both"
+          ],
+          "allow_na": false,
+          "binding": "L05.scheme",
+          "depends_on": [
+            "L05.dotnet.aspnet.api.access"
+          ]
+        },
+        {
+          "id": "L05.dotnet.aspnet.api.boundaries",
+          "group": "L05",
+          "owner": "L05",
+          "question": "Which browser, tenant and file boundaries apply? Identify CSRF, token validation, origin rules, request limits, expiry and revocation checks for the chosen scheme.",
+          "type": "text",
+          "choices": [],
+          "allow_na": false,
+          "binding": "L05.boundaries",
+          "depends_on": [
+            "L05.dotnet.aspnet.api.scheme"
+          ]
+        },
+        {
+          "id": "L06.dotnet.aspnet.api.services",
+          "group": "L06",
+          "owner": "L06",
+          "question": "ASP.NET Core: map actual shared Log/Audit/Notification services, UI adapter if applicable, correlation, failure/retry/redaction and required integrations. Reuse existing contracts; never swallow exceptions.",
+          "type": "text",
+          "choices": [],
+          "allow_na": false,
+          "binding": "L06.services",
+          "depends_on": [
+            "L02.dotnet.aspnet.api.variant",
+            "L04.dotnet.aspnet.api.persistence"
+          ]
+        },
+        {
+          "id": "L07.dotnet.aspnet.api.distribution",
+          "group": "L07",
+          "owner": "L07",
+          "question": "Which reverse proxies, host, TLS settings, protected key storage and deployment identity are configured?",
+          "type": "text",
+          "choices": [],
+          "allow_na": false,
+          "binding": "L07.distribution",
+          "depends_on": [
+            "L01.dotnet.aspnet.api.targets",
+            "L02.dotnet.aspnet.api.variant"
+          ]
+        },
+        {
+          "id": "L08.dotnet.aspnet.api.delivery",
+          "group": "L08",
+          "owner": "L08",
+          "question": "What authorized output do you want? Selecting it records intent; this wizard never executes application work.",
+          "type": "choice",
+          "choices": [
+            "plan_only",
+            "first_runnable_slice",
+            "existing_project_assessment"
+          ],
+          "allow_na": false,
+          "binding": "L08.delivery",
+          "depends_on": []
+        },
+        {
+          "id": "L08.dotnet.aspnet.api.verification",
+          "group": "L08",
+          "owner": "L08",
+          "question": "Which local checks cover grants, denials, audit failure and secret redaction? Record owners and missing evidence.",
+          "type": "text",
+          "choices": [],
+          "allow_na": false,
+          "binding": "L08.verification",
+          "depends_on": [
+            "L01.dotnet.aspnet.api.targets",
+            "L02.dotnet.aspnet.api.variant"
           ]
         }
       ],

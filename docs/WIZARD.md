@@ -2,11 +2,16 @@
 
 Python 3.11+; no package installation or browser server required. The same engine
 works from Codex, Claude, a terminal, or noninteractive commands. The initial
-catalog contains 19 decision profiles derived from the existing blueprints.
+catalog contains 20 decision profiles derived from the existing blueprints.
 It collects decisions, not proof of current versions, working applications or
 store eligibility. Broader inventory-only technologies still need their own trees.
 
 ## Shared decisions for applications and games
+
+The full framework routes ordinary software requests automatically. All 20
+profiles include the [Beep registration decision](BEEP_REGISTRATION.md) at
+L05. Use the current project and saved answers. Do not require users to run
+the wizard to request a feature or fix.
 
 Every profile collects environment-specific policies, shared Domain, Logic
 and Data boundaries, locales, exception and notification routing, and separate
@@ -139,3 +144,7 @@ No application scaffolding, installs, migrations, Git initialization, deployment
 browser UI, automated source research, store action or live model evaluation runs
 from this wizard. Delivery intent is recorded and then passed to the normal SDLC
 procedures within the user's existing authorization.
+
+## ASP.NET application security
+
+Choose `dotnet.aspnet.api` for Minimal APIs or controllers. Both this profile and `dotnet.blazor.web` record the scheme and affected boundaries. When a deliverable includes an ASP.NET host, run the [security questions](ASPNET_SECURITY.md#guided-setup) for that host. Reuse recorded decisions and repeat only affected questions when identity or exposure changes.

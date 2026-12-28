@@ -1,19 +1,17 @@
 # Codex adapter
 
-For the portable candidate, follow [user installation](../../docs/ADOPTION.md#user-installation) with `--host codex`. Personal preferences are shared across hosts. Confirm discovery outside the framework checkout after installation.
+Use the [full installation](../../docs/ADOPTION.md#full-installation-on-windows-linux-and-macos)
+for automatic startup, all 10 skills, 16 shared rules and five
+[local hooks](../../docs/ENFORCEMENT.md). Restart after installation and review
+the commands in `/hooks`. Describe the task in ordinary language, even
+"fix this". The explicit shortcut `$sdlc-orch` is optional. Check the loaded
+instructions and skills in a new session outside the framework repository.
 
-`AGENTS.md` supplies repository instructions. Generated `.agents/skills/` wrappers
-expose the canonical skills using Codex's project discovery convention. Invoke
-`$sdlc-orch` or describe the task and let the instructions route it.
-The wrapper tells the assistant to read the canonical file; it does not copy
-policy or alter sandbox/approval settings. Check loaded instructions and skill
-availability in a fresh session after adoption.
-
-Use this framework repository on `master`. For another project, install once
-with `--adapter codex`, integrate any existing `AGENTS.md`, then open a fresh
-session in the application folder. Start each task with `$sdlc-orch` and
-your outcome; it selects the relevant procedures. Installation is not needed
-for every task. Follow the target project's authorized Git workflow.
+For a project pin use `--adapter codex` with the adoption script and
+integrate existing `AGENTS.md` instructions. Project skills under
+`.agents/skills/` follow the pinned procedures. The pin and the standalone
+skill do not install user hooks. The full installer manages those separately.
+Keep the project's authorized Git workflow and the host's trust settings.
 
 For detailed setup see `docs/ADOPTION.md`; do not copy this repository's
 maintenance-specific `AGENTS.md` over that project's instructions.

@@ -5,7 +5,12 @@ description: Assess software boundaries and SOLID tradeoffs, and record conseque
 
 # Architecture and SOLID
 
+After the specification, complete the SDD and rule 16 review against the plan, map and callers. Check both reuse and proposed new responsibilities.
+
+Apply rule 14 before selecting a design for a new capability. Evaluate researched options against project constraints. See [shared rules](../../core/GLOBAL_INSTRUCTIONS.md).
+
 Apply the [mandatory development rules](../../core/GLOBAL_INSTRUCTIONS.md) to the active project even when invoked directly.
+For ASP.NET work apply the [security guide](../../docs/ASPNET_SECURITY.md) to the affected boundaries.
 
 Read `core/ENGINEERING_STANDARDS.md`; inspect existing shared abstractions and
 callers. Prefer reuse over parallel models. Identify the reason each boundary

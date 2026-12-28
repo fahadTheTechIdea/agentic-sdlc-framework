@@ -1,6 +1,6 @@
 # Apple App Store requirements snapshot
 
-Checked: **2026-10-19**. Scope: Apple App Store submissions, primarily iOS/iPadOS;
+Checked: **2026-12-28 UTC**. Scope: Apple App Store submissions, primarily iOS/iPadOS;
 other Apple platforms and alternative distribution require their applicable branches.
 This is researched policy context, not a completed application readiness record.
 Apply [the publishing policy](../../core/PUBLISHING_REQUIREMENTS.md).
@@ -17,6 +17,37 @@ Apply [the publishing policy](../../core/PUBLISHING_REQUIREMENTS.md).
 SDK 26 does **not** mean a minimum supported device OS of 26. Record SDK, deployment
 target and engine/toolchain compatibility separately. Do not extrapolate the
 listed SDK rule to macOS; inspect the actual macOS submission requirements.
+
+## Current declarations and upcoming deadlines
+
+| Gate | When to apply | Evidence to record |
+| --- | --- | --- |
+| APPLE-05 | Since 2026-11-19, on updates and age questionnaire changes. All apps by 2027-01-12 | Answer Shared Location and Dating and Relationships. Check Brazil's automatic A16 and A18 ratings respectively. Save the completed questionnaire and resulting regional ratings. [Connect release notes](https://developer.apple.com/help/app-store-connect/release-notes/) |
+| APPLE-06 | Early 2027, precise date pending | For new apps and apps new to On-Demand Resources, plan migration to Background Assets before uploads with ODR stop being accepted. [Connect release notes](https://developer.apple.com/help/app-store-connect/release-notes/) |
+| APPLE-07 | April 2027, exact day to confirm | Plan SDK 27 or later for iOS/iPadOS, tvOS, watchOS and visionOS. For iOS/iPadOS raise the deployment target to at least 15. Validate the Xcode 27 build chain and archive. Do not infer a macOS floor from this list. [Submitting apps](https://developer.apple.com/app-store/submitting/) |
+| APPLE-08 | April 2027 | Prepare iPhone Duo screenshots for applicable submissions and check required device slots and localization in Connect. [Apple screenshot announcement](https://developer.apple.com/news/?id=kkphp5qo) |
+
+Acceptance of Xcode 27.3 uploads in December does not move the April floor
+forward. Select gates by planned submission date. Confirm any month-only
+deadline in Connect instead of assuming a particular day.
+
+## Accounts and reviewer access
+
+- Under [Guidelines 2.1, 4.8 and 5.1.1](https://developer.apple.com/app-store/review/guidelines/),
+  provide full review access, an active demo account or approved full demo
+  experience, working services and any special instructions. Permit guest
+  use where there are no significant account features.
+- Trace every primary sign-in option, including providers behind Beep.
+  Exclusive use of the company's own system can qualify for the first-party
+  exception. For third-party or social sign-in, document a specific exception
+  or provide an equivalent option limiting collection to name and email,
+  supporting hidden email and avoiding ad tracking without consent.
+  Check actual availability on a device. A disabled button is insufficient.
+- If users can create accounts, allow deletion to start inside the app.
+  Explain any shared-directory consequences, confirmation and retained data.
+  For Sign in with Apple, verify provider token revocation and account change
+  handling against [Apple's deletion guidance](https://developer.apple.com/support/offering-account-deletion-in-your-app/).
+  Log out and account deletion are separate actions.
 
 ## Release checklist and project evidence
 

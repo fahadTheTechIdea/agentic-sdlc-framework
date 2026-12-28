@@ -19,7 +19,12 @@ param(
         if (![IO.Path]::IsPathRooted($env:CODEX_HOME)) { throw 'CODEX_HOME must be absolute.' }
         $code = [IO.Path]::GetFullPath($env:CODEX_HOME)
     }
-    $hostsToUse = [ordered]@{codex=$code; claude=(Join-Path $base '.claude')}
+    $claude = Join-Path $base '.claude'
+    if ($ProfileRoot -eq $HOME -and $env:CLAUDE_CONFIG_DIR) {
+        if (![IO.Path]::IsPathRooted($env:CLAUDE_CONFIG_DIR)) { throw 'CLAUDE_CONFIG_DIR must be absolute.' }
+        $claude = [IO.Path]::GetFullPath($env:CLAUDE_CONFIG_DIR)
+    }
+    $hostsToUse = [ordered]@{codex=$code; claude=$claude}
     function Assert-SdlcDirectory([string]$Path) {
         $dir = [IO.DirectoryInfo]::new($Path)
         while ($dir) {
@@ -63,6 +68,9 @@ param(
         if ($manifest.name -ne 'agentic-sdlc-framework' -or $manifest.skills -notcontains 'sdlc-orch') {
             throw 'Unexpected framework manifest.'
         }
+        foreach ($part in @('project_map.py','parsers/CSharpMap.cs','parsers/script_map.cjs','parsers/vendor/babel-parser.cjs','parsers/vendor/BABEL-LICENSE.txt')) {
+            if (![IO.File]::Exists((Join-Path $src "scripts/$part"))) { throw "Incomplete map engine: $part" }
+        }
         $version = $manifest.version
         if ($manifest.candidate) { $version = $manifest.candidate }
         Assert-SdlcDirectory $store
@@ -78,6 +86,43 @@ param(
             if ($Target -ne 'both' -and $platform -ne $Target) { continue }
             $skillRoot = Join-Path $hostsToUse[$platform] 'skills'
             Assert-SdlcDirectory $skillRoot
+            $guideName = if ($platform -eq 'codex') { 'AGENTS.md' } else { 'CLAUDE.md' }
+            if ($platform -eq 'codex') {
+                $override = Join-Path $code 'AGENTS.override.md'
+                if (Test-Path -LiteralPath $override) {
+                    Assert-SdlcDirectory $override
+                    if (![string]::IsNullOrWhiteSpace([IO.File]::ReadAllText($override))) { $guideName = 'AGENTS.override.md' }
+                }
+            }
+            $guide = Join-Path $hostsToUse[$platform] $guideName
+            $block = [IO.File]::ReadAllText((Join-Path $src 'core/AUTO_START.md')).TrimEnd()
+            $item = Add-SdlcWrite $guide ''
+            $previous = ''
+            if ($null -ne $item.Prior) {
+                $previous = [Text.UTF8Encoding]::new($false,$true).GetString($item.Prior)
+                if ($previous.Contains([char]0)) { throw "Expected UTF-8 instructions: $guide" }
+            }
+            if ($previous.Contains('<!-- agentic-sdlc:')) {
+                $normalized = $previous.Replace("`r`n","`n")
+                if (!$normalized.Contains($block.Replace("`r`n","`n")) -or
+                    [regex]::Matches($previous,'<!-- agentic-sdlc:').Count -ne 2) {
+                    throw "Modified automatic routing block preserved: $guide"
+                }
+            } else {
+                $separator = if ($previous.Length) { "`n`n" } else { '' }
+                $item.Bytes = $utf8.GetBytes($previous + $separator + $block + "`n")
+                $pending += $item
+            }
+            $hookName = if ($platform -eq 'codex') { 'hooks.json' } else { 'settings.json' }
+            $hookPath = Join-Path $hostsToUse[$platform] $hookName
+            $hook = Add-SdlcWrite $hookPath ''
+            $sourceSettings = Join-Path $temp "$platform-original.json"
+            $newSettings = Join-Path $temp "$platform-new.json"
+            if ($null -ne $hook.Prior) { [IO.File]::WriteAllBytes($sourceSettings,$hook.Prior) }
+            & python -I -S -B (Join-Path $src 'scripts/configure_hooks.py') $platform $root $sourceSettings $newSettings
+            if ($LASTEXITCODE -ne 0) { throw "Python 3.11+ and valid, unmodified hook settings required: $hookPath" }
+            $hook.Bytes = [IO.File]::ReadAllBytes($newSettings)
+            $pending += $hook
             $receipt = Join-Path $store "full-$platform.json"
             $prior = $null
             if (Test-Path -LiteralPath $receipt) {
@@ -152,7 +197,8 @@ Read skills/$procedure/SKILL.md from that framework root. Resolve all framework 
         }
         Write-Host "Installed Agentic SDLC $version with $($manifest.skills.Count) skills per selected host ($Target)."
         Write-Host "Framework: $root"
-        Write-Host 'Restart your coding assistant. Use $sdlc-orch in Codex or /sdlc-orch in Claude Code.'
+        Write-Host 'Automatic maps included. C# uses the .NET SDK 8+, JS/TS uses Node.js 18+, Python uses the installed Python runtime.'
+        Write-Host 'Restart the assistant. Review the user hooks with /hooks in Codex before relying on enforcement.'
     } catch {
         foreach ($item in $written) {
             if ($null -eq $item.Prior) { [IO.File]::Delete($item.Path) }

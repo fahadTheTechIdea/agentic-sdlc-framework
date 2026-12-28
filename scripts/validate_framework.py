@@ -1,5 +1,6 @@
 """Validate framework structure and optional evidence/RACI records without dependencies."""
 import argparse
+import ast
 import hashlib
 from datetime import datetime
 import json
@@ -76,6 +77,7 @@ def validate_evidence(path, version):
         if type(code) is not int or (status == "verified") != (code == 0):
             raise ValueError("evidence status and exit code disagree")
         inside_file(path.parent, check.get("output"))
+    return data
 
 
 def validate_raci(path):
@@ -177,6 +179,21 @@ def validate(root):
         standalone = (root / "skills/sdlc-orch/SKILL.md").read_text(encoding="utf-8")
         if not section or section not in standalone:
             errors.append("Mandatory development rules differ in standalone skill")
+        numbers = re.findall(r"^(\d+)\. \*\*", section, re.M)
+        expected = [str(i) for i in range(1, 17)]
+        readme = inside_file(root, "README.md").read_text(encoding="utf-8")
+        table = readme.partition("## Rules for every project")[2].split("\n## ", 1)[0]
+        if numbers != expected or re.findall(r"^\| (\d+) \|", table, re.M) != expected:
+            errors.append("Shared instructions and README must list rules 1 through 16 in order")
+        policy = ast.parse(inside_file(root, "scripts/sdlc_policy.py").read_text(encoding="utf-8"))
+        labels = [ast.literal_eval(node.value) for node in policy.body if isinstance(node, ast.Assign)
+                  and any(isinstance(t, ast.Name) and t.id == "RULES" for t in node.targets)]
+        if len(labels) != 1 or len(labels[0]) != len(expected) or len(set(labels[0])) != len(expected):
+            errors.append("Guard must expose one distinct report entry per rule")
+        catalog = inside_file(root, "skills/CATALOG.md").read_text(encoding="utf-8")
+        for name in skills:
+            if catalog.count(f"[{name}]({name}/SKILL.md)") != 1:
+                errors.append(f"Missing or duplicate catalog skill: {name}")
         for path in root.rglob("*.md"):
             if ".git" not in path.relative_to(root).parts:
                 errors.extend(validate_links(root, path))

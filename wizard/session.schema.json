@@ -94,6 +94,15 @@
                 "value": {
                   "anyOf": [
                     {
+                      "type": "object",
+                      "required": ["mode"],
+                      "additionalProperties": false,
+                      "properties": {
+                        "mode": {"enum": ["beep", "existing-provider", "none"]},
+                        "registrations": {"type": "array", "minItems": 1, "items": {"type": "object"}}
+                      }
+                    },
+                    {
                       "type": "null"
                     },
                     {

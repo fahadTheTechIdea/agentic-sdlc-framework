@@ -1,11 +1,13 @@
 """Interactive project decision wizard; Python 3.11+, no external packages."""
 import argparse
+from contextlib import redirect_stdout
 import json
 import logging
 from pathlib import Path
 import sys
 
-from wizard_core import (ORIGINS, add_deliverable, answer_node, atomic_write, conflicts, load_catalog,
+import beep_registration
+from wizard_core import (read_json, ORIGINS, add_deliverable, answer_node, atomic_write, conflicts, load_catalog,
                          load_session, new_session, profile, questions, require,
                          safe_destination, save_session, summary, switch_profile)
 
@@ -41,6 +43,8 @@ def parse_input(raw, node):
         return text
     if node['type'] == 'multi':
         return [selection(x) for x in raw.split(',') if x.strip()]
+    if node['binding'] == 'L05.identity':
+        return beep_registration.interview(selection(raw))
     return selection(raw) if node['type'] == 'choice' else raw.strip()
 
 
@@ -112,6 +116,14 @@ def parser():
     commands = result.add_subparsers(dest='command', required=True)
     commands.add_parser('profiles', help='List implemented decision profiles; not qualified technology support')
     commands.add_parser('validate-catalog', help='Validate the versioned catalog')
+    identity = commands.add_parser('identity', help='Preview, record or reconcile paired Beep settings')
+    identity.add_argument('state', type=Path)
+    identity.add_argument('--deliverable', default='main')
+    source = identity.add_mutually_exclusive_group()
+    source.add_argument('--input', type=Path, help='Public decisions only, never credentials')
+    source.add_argument('--interactive', action='store_true')
+    source.add_argument('--compare', type=Path, help='Compare a sanitized paired-settings projection')
+    identity.add_argument('--write', action='store_true', help='Record the reviewed decisions locally')
     start = commands.add_parser('start', help='Preview a new session; --write saves it')
     start.add_argument('project', type=Path)
     start.add_argument('--name')
@@ -176,6 +188,32 @@ def main(argv=None):
             print(f'Session created: {path}')
             return interactive(path, state, catalog, expected) if args.interactive else 0
         state, expected = load_session(args.state, catalog)
+        if args.command == 'identity':
+            require(args.deliverable in state['deliverables'], 'Unknown deliverable')
+            d = state['deliverables'][args.deliverable]
+            node = 'L05.' + d['profile'] + '.identity'
+            if args.input or args.interactive:
+                if args.input:
+                    value = read_json(args.input)
+                else:
+                    with redirect_stdout(sys.stderr):
+                        print('Public identifiers only. Never enter credentials or private keys.')
+                        value = beep_registration.interview('beep')
+                answer_node(state, catalog, args.deliverable, node, value)
+            else:
+                require(not args.write, 'Saving requires input or an interactive decision')
+            answer = d['answers'].get(node)
+            require(answer and answer['status'] == 'resolved', 'Identity decision missing or needs review')
+            projection = {'mode': answer['value']['mode'],
+                          'registrations': beep_registration.collect(state).get(args.deliverable, [])}
+            if args.compare:
+                require(read_json(args.compare) == projection, 'Registration mismatch. Review both sides locally')
+                print('Public configuration matches. Secrets and live provider remain unverified.')
+                return 0
+            if args.write:
+                save_session(args.state, state, catalog, expected)
+            print(json.dumps(projection, indent=2))
+            return 0
         if args.command == 'run':
             return interactive(args.state, state, catalog, expected)
         if args.command == 'show':
@@ -214,7 +252,10 @@ def main(argv=None):
         return 0
     except (OSError, ValueError, KeyError, TypeError) as exc:
         # CLI owns diagnostics; never log submitted answer values or file contents.
-        LOG.error('Wizard operation failed (%s): %s', type(exc).__name__, exc)
+        if args.command == 'identity' and isinstance(exc, (json.JSONDecodeError, KeyError, TypeError)):
+            LOG.error('Invalid identity input. Check the public field schema.')
+        else:
+            LOG.error('Wizard operation failed (%s): %s', type(exc).__name__, exc)
         print('No successful completion claimed. Inspect state and retry the failed operation.', file=sys.stderr)
         return 1
     except (KeyboardInterrupt, EOFError):

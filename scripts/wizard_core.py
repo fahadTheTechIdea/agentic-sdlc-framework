@@ -10,6 +10,8 @@ import stat
 import sys
 import tempfile
 
+import beep_registration
+
 LAYERS = tuple(f'L{i:02}' for i in range(1, 9))
 GAMES = tuple(f'G{i:02}' for i in range(1, 10))
 ORIGINS = ('user', 'observed', 'recommendation', 'inferred')
@@ -58,7 +60,7 @@ def read_json(path):
     def unique(pairs):
         result = {}
         for key, value in pairs:
-            require(key not in result, f'Duplicate JSON key: {key}')
+            require(key not in result, 'Duplicate JSON key')
             result[key] = value
         return result
     def constant(value):
@@ -79,8 +81,9 @@ def shared_nodes(p, decisions):
         if p['family'] == 'game':
             prompt = item.get('game_question', prompt)
         choices = item.get('choices', [])
+        kind = 'choice' if binding == 'L05.identity' else ('multi' if choices else 'text')
         yield dict(id=node_id(binding), group=layer, owner=layer, binding=binding,
-                   question=prompt, type='multi' if choices else 'text', choices=choices,
+                   question=prompt, type=kind, choices=choices,
                    allow_na=False, depends_on=[node_id(dep) for dep in item['depends']])
 
 
@@ -168,6 +171,9 @@ def profile(catalog, pid):
 def validate_value(node, value):
     if value is None:  # Explicitly unresolved; never a passing compatibility claim.
         return
+    if node['binding'] == 'L05.identity':
+        beep_registration.validate_identity(value)
+        return
     if node['type'] == 'multi':
         require(isinstance(value, list) and value and all(nonempty(x) for x in value), 'Expected a nonempty string array')
         require(len(value) == len(set(value)), 'Duplicate selections')
@@ -212,6 +218,7 @@ def validate_session(state, catalog):
             require('value' in answer, f'{nid}: missing value')
             validate_value(nodes[nid], answer['value'])
             validate_answer(nodes[nid], answer)
+    beep_registration.collect(state)
     return state
 
 
@@ -373,6 +380,10 @@ def summary(state, catalog):
     lines += [f"- BLOCKED {x['deliverable']}: {x['reason']}" for x in issues]
     if not issues:
         lines.append('- No catalog conflict detected. This does not verify compatibility or support.')
+    registrations = beep_registration.collect(state)
+    if registrations:
+        lines += ['', '## Beep registration plans (no changes applied)', '',
+                  '```json', json.dumps(registrations, indent=2), '```', '']
     lines += ['- Verify official technology/standards sources and applicable store policy for the selected target.',
               '- Map these decisions into existing specification, SDD/ADR, tracker, service/assurance and verification records.',
               '- No application commands, dependencies, Git operations or store submissions were executed.', '']

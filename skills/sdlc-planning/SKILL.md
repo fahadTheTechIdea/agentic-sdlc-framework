@@ -5,6 +5,10 @@ description: Build phased software delivery plans, RACI ownership and traceabili
 
 # Plan delivery and ownership
 
+For new projects and capabilities finish the plan before rule 16 documentation and review. Preserve plan-only scope.
+
+Use rule 14 before planning any new capability. Record the research date, direct sources, product comparisons and design tradeoffs in the existing plan. See [shared rules](../../core/GLOBAL_INSTRUCTIONS.md).
+
 Apply the [mandatory development rules](../../core/GLOBAL_INSTRUCTIONS.md) to the active project even when invoked directly.
 
 For each significant acceptance criterion, assign a stable requirement ID,
@@ -12,7 +16,10 @@ task owner, affected contract and verification method. Check for requirements
 without tests and tasks without requirements before implementation. Keep
 unverified outcomes pending and link the actual results at handoff.
 
-Extend the active project tracker. For new substantial work use
+Follow rule 15 for every change. Maintain one master tracker. Before code,
+link the active plan for new projects, feature additions and updates, and
+multi-step repairs. Check the map and source and record reuse decisions.
+For a one-step repair record the task and check in the tracker. For plans use
 `templates/PHASE_PLAN.md` and `templates/RACI.md`. Sequence small reversible
 tasks with explicit dependencies, acceptance criteria, checks and recovery.
 Each RACI decision/deliverable has exactly one accountable named human/role
@@ -22,7 +29,7 @@ required and which authorization already exists.
 Apply documentation maintenance in `core/ENGINEERING_STANDARDS.md`. Reuse the
 existing feature/phase document; include replacing/removing obsolete documents and
 repairing references in the same plan. Keep unresolved tasks when consolidating;
-do not create a new fix-plan file or keep stale copies as the default.
+create a plan only where one is required and no existing plan owns the work.
 
 Record risk and open decisions. Keep implementation, local validation,
 independent review, CI and release status separate. Do not mark documentation

@@ -5,6 +5,12 @@ description: Prepare or consume an evidence-backed software delivery handoff whe
 
 # Resume and hand off
 
+For rule 16 work link the specification, SDD and review decision. Reconcile open findings and changed inputs before resuming.
+
+For new features include rule 14 research links, date, design decision and any limits on comparisons. See [shared rules](../../core/GLOBAL_INSTRUCTIONS.md).
+
+Update the master tracker with results, the active plan, map changes and the first unfinished step before handoff.
+
 Apply the [mandatory development rules](../../core/GLOBAL_INSTRUCTIONS.md) to the active project even when invoked directly.
 
 Use `templates/HANDOFF.md`. Record the target repository, branch, revision,

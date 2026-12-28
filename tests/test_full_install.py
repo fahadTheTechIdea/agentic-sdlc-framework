@@ -22,6 +22,7 @@ class FullInstallTests(unittest.TestCase):
         self.home.mkdir()
         self.env = dict(os.environ, HOME=str(self.home), USERPROFILE=str(self.home))
         self.env.pop("CODEX_HOME", None)
+        self.env.pop("CLAUDE_CONFIG_DIR", None)
         self.manifest = json.loads((ROOT / "framework.json").read_text(encoding="utf-8"))
         self.names = self.manifest["skills"]
         if WINDOWS and not shutil.which("pwsh"):
@@ -58,6 +59,9 @@ class FullInstallTests(unittest.TestCase):
         preferences = self.home / ".sdlc/INSTRUCTIONS.md"
         preferences.parent.mkdir()
         preferences.write_text("my preferences")
+        guide = self.home / ".codex/AGENTS.md"
+        guide.parent.mkdir()
+        guide.write_text("Existing instructions", encoding="utf-8")
         self.launch(first, "codex")
         self.assertFalse((self.home / ".claude").exists())
         self.launch(first)
@@ -77,12 +81,39 @@ class FullInstallTests(unittest.TestCase):
                 root = Path(next(line for line in body.splitlines() if "/.sdlc/framework/" in line))
                 self.assertTrue((root / "skills" / procedure / "SKILL.md").is_file())
                 self.assertTrue((root / "core/GLOBAL_INSTRUCTIONS.md").is_file())
+                self.assertTrue((root / "scripts/aspnet_security.py").is_file())
+                self.assertTrue((root / "security/AspNetCore/Sdlc.Security.AspNetCore.csproj").is_file())
+                self.assertIn("security verify", (root / "skills/sdlc-orchestrator/SKILL.md").read_text(encoding="utf-8"))
+        for config in (self.home / ".codex/hooks.json", self.home / ".claude/settings.json"):
+            hooks = json.loads(config.read_text(encoding="utf-8"))["hooks"]
+            for name in ("SessionStart", "UserPromptSubmit", "PreToolUse", "PostToolUse", "Stop"):
+                self.assertEqual(len(hooks[name]), 1)
+                self.assertIn("sdlc_guard.py", hooks[name][0]["hooks"][0]["command"])
+        self.assertTrue(guide.read_text(encoding="utf-8").startswith("Existing instructions"))
+        for entry in (guide, self.home / ".claude/CLAUDE.md"):
+            body = entry.read_text(encoding="utf-8")
+            self.assertEqual(body.count("<!-- agentic-sdlc:begin -->"), 1)
+            self.assertIn("skills/sdlc-orch/SKILL.md", body)
+            self.assertIn("core/GLOBAL_INSTRUCTIONS.md", body)
         modified = self.home / ".claude/skills/sdlc-review-cycle/SKILL.md"
         modified.write_text("local changes")
         self.launch(first, success=False)
         self.assertEqual(modified.read_text(), "local changes")
         self.assertEqual((self.home / ".codex/skills/sdlc-orch/SKILL.md").read_bytes(), current)
         self.assertEqual(preferences.read_text(), "my preferences")
+
+    def test_codex_override_and_preserved_custom_routing(self):
+        override = self.home / ".codex/AGENTS.override.md"
+        override.parent.mkdir()
+        override.write_text("Project preferences", encoding="utf-8")
+        archive = self.archive("automatic")
+        self.launch(archive, "codex")
+        self.assertIn("Project preferences", override.read_text(encoding="utf-8"))
+        self.assertFalse((self.home / ".codex/AGENTS.md").exists())
+        self.assertIn("agentic-sdlc:begin", override.read_text(encoding="utf-8"))
+        override.write_text("<!-- agentic-sdlc:begin --> custom", encoding="utf-8")
+        self.launch(archive, "codex", success=False)
+        self.assertEqual(override.read_text(encoding="utf-8"), "<!-- agentic-sdlc:begin --> custom")
 
     @unittest.skipIf(WINDOWS, "Unix shell safeguard")
     def test_refuse_linked_destination(self):

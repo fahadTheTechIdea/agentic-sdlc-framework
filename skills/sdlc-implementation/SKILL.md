@@ -5,7 +5,18 @@ description: Implement authorized software changes in coherent slices, preservin
 
 # Implement an authorized slice
 
+For new projects or capabilities complete rule 16 before scaffolding, tests or source edits. Resolve and re-review design conflicts first.
+
+Check rule 14 evidence before implementing any new capability. Perform missing online research first. See [shared rules](../../core/GLOBAL_INSTRUCTIONS.md).
+
+Use the [automatic project map](../../docs/PROJECT_MAPS.md) in full installations.
+Link the expected location from the tracker, inspect generated names and refine
+their descriptions. Report incomplete coverage and protect custom records.
+
+Check rule 15 before code. Update the master tracker and required plan first. Search the map and source before each addition and record reuse decisions.
+
 Apply the [mandatory development rules](../../core/GLOBAL_INSTRUCTIONS.md) to the active project even when invoked directly.
+For ASP.NET work apply the [security guide](../../docs/ASPNET_SECURITY.md) to the affected boundaries.
 
 Read the active specification/plan and affected code. Respect plan-only scope.
 Inspect the branch and working tree; preserve unrelated user work. Extend the

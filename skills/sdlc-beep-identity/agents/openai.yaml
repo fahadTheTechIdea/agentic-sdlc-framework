@@ -1,0 +1,4 @@
+interface:
+  display_name: "Beep IdentityServer"
+  short_description: "Connect Beep login, registration and logout across clients"
+  default_prompt: "Use $sdlc-beep-identity to review the current application's Beep IdentityServer integration."

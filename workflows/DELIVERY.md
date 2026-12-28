@@ -1,13 +1,20 @@
 # Delivery workflows
 
+## Plan and track first
+
+Apply [rule 15](../core/GLOBAL_INSTRUCTIONS.md) across these routes. Always
+use one master tracker. Check the map and source before adding code. Write
+or update the linked plan before new projects, feature changes and multi-step
+fixes. For a one-step fix record the approach and verification in the tracker.
+
 ## Select the smallest sufficient workflow
 
 | Request | Required approach | Artifacts when justified |
 | --- | --- | --- |
-| Small reversible edit | Inspect → edit → focused check → report | Existing task or PR note |
-| Feature or significant refactor | Discover → specify → design → plan → implement slices → verify → review | Specification, SDD, tracker, verification |
+| Small reversible edit | Inspect → track and check map → edit → focused check → report | Existing task or PR note |
+| Feature or significant refactor | Discover → plan → specify → design → review plan and map → implement slices → verify → review | Specification, SDD, tracker, verification |
 | Bug | Reproduce → identify cause → smallest fix → regression check → review | Bug evidence; ADR only for a design decision |
-| New project | Clarify outcomes → inventory constraints → architecture → first runnable slice → gates | Specification, SDD, RACI, plan, decisions |
+| New project | Clarify outcomes → inventory constraints → plan → specification and SDD → review plan and map → first runnable slice → gates | Specification, SDD, RACI, plan, decisions |
 | Existing project adoption | Inventory → map existing conventions → fill gaps → pilot one slice | Adoption mapping; preserve existing artifacts |
 | Research or plan only | Inspect sources → alternatives → recommendation | Evidence-backed proposal; no implementation |
 | Incident or risky migration | Establish impact → authorized containment → recovery/rollback → verify | Incident log, recovery evidence, accountable owner |

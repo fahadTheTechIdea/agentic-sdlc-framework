@@ -12,7 +12,7 @@ dependencies and requested features. An iOS, Android or desktop build does not
 identify its store or prove eligibility. Treat browser, alternative marketplaces,
 enterprise distribution and other channels separately.
 
-Official-source research snapshots, checked **2026-10-19**:
+Official-source snapshots for Apple and Google checked **2026-12-28 UTC**. Steam was last checked **2026-10-19**.
 [Apple App Store](../docs/publishing/APPLE_APP_STORE.md),
 [Google Play](../docs/publishing/GOOGLE_PLAY.md),
 [Steam](../docs/publishing/STEAM.md). These cover major gates, not every possible

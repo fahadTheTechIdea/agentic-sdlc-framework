@@ -2,23 +2,23 @@
 
 ## install.ps1
 
-- `install.ps1:23` | function | `Assert-SdlcDirectory` | Reject redirected installation directories.
-- `install.ps1:32` | function | `Get-SdlcHash` | Calculate the SHA-256 of an installed file.
-- `install.ps1:35` | function | `Add-SdlcWrite` | Stage a reversible file write.
+- `install.ps1:28` | function | `Assert-SdlcDirectory` | Reject redirected installation directories.
+- `install.ps1:37` | function | `Get-SdlcHash` | Calculate the SHA-256 of an installed file.
+- `install.ps1:40` | function | `Add-SdlcWrite` | Stage a reversible file write.
 
 ## install.sh
 
 - `install.sh:6` | function | `fail` | Report an installation error and exit.
 - `install.sh:7` | function | `directory` | Check that a destination is absolute and unlinked.
-- `install.sh:26` | function | `host_path` | Resolve the selected host directory.
-- `install.sh:37` | function | `cleanup` | Roll back incomplete changes and release the install lock.
+- `install.sh:35` | function | `host_path` | Resolve the selected host directory.
+- `install.sh:46` | function | `cleanup` | Roll back incomplete changes and release the install lock.
 
 ## scripts/adopt.py
 
 - `scripts/adopt.py:13` | function | `integration_text` | Build the project instruction snippet.
-- `scripts/adopt.py:25` | function | `plan` | Preflight a framework snapshot and both host adapters.
-- `scripts/adopt.py:73` | function | `install` | Write a planned snapshot without overwriting files.
-- `scripts/adopt.py:82` | function | `main` | Preview or apply adoption from the CLI.
+- `scripts/adopt.py:28` | function | `plan` | Preflight a framework snapshot and both host adapters.
+- `scripts/adopt.py:78` | function | `install` | Write a planned snapshot without overwriting files.
+- `scripts/adopt.py:87` | function | `main` | Preview or apply adoption from the CLI.
 
 ## scripts/agent_eval.py
 
@@ -27,6 +27,25 @@
 - `scripts/agent_eval.py:63` | function | `prepare` | Create a fresh evaluation workspace.
 - `scripts/agent_eval.py:78` | function | `grade` | Check protected files and run the scenario tests.
 - `scripts/agent_eval.py:150` | function | `main` | List, prepare or grade scenarios.
+
+## scripts/aspnet_security.py
+
+- `scripts/aspnet_security.py:27` | function | `detect` | Read explicit ASP.NET references and target frameworks without evaluating MSBuild.
+- `scripts/aspnet_security.py:46` | function | `plan` | Select security controls for the confirmed host profile.
+- `scripts/aspnet_security.py:61` | function | `template` | Prepare unexecuted evidence entries for selected controls.
+- `scripts/aspnet_security.py:70` | function | `report` | Reconcile security evidence with the target revision and environment.
+- `scripts/aspnet_security.py:91` | function | `main` | Run local ASP.NET inventory, planning or evidence checks.
+
+## scripts/beep_registration.py
+
+- `scripts/beep_registration.py:13` | function | `check` | Reject invalid registration inputs without logging their contents.
+- `scripts/beep_registration.py:18` | function | `validate_address` | Validate issuer, browser origin and native redirect addresses.
+- `scripts/beep_registration.py:40` | function | `fields` | Select public registration fields for a client or resource.
+- `scripts/beep_registration.py:76` | function | `validate_item` | Reject missing, inappropriate or unexpected settings for each client type.
+- `scripts/beep_registration.py:114` | function | `validate_identity` | Check the identity decision and registration list.
+- `scripts/beep_registration.py:126` | function | `registration` | Build paired provider and application configuration with protected references.
+- `scripts/beep_registration.py:186` | function | `collect` | Check client, callback and resource uniqueness across all deliverables.
+- `scripts/beep_registration.py:213` | function | `interview` | Collect public client decisions without requesting private credentials.
 
 ## scripts/benchmark.py
 
@@ -46,8 +65,15 @@
 - `scripts/code_map.py:8` | function | `python_symbols` | Parse Python declarations and locations.
 - `scripts/code_map.py:9` | function | `python_symbols.walk` | Qualify nested classes, methods and functions.
 - `scripts/code_map.py:22` | function | `shell_symbols` | Identify named installer functions.
-- `scripts/code_map.py:33` | function | `inventory` | Enumerate framework declarations using registered parsers.
-- `scripts/code_map.py:44` | function | `check_map` | Compare source locations and names with documented entries.
+- `scripts/code_map.py:30` | function | `security_symbols` | Index named C# types and methods following the security kit conventions.
+- `scripts/code_map.py:47` | function | `inventory` | Enumerate framework declarations using registered parsers.
+- `scripts/code_map.py:60` | function | `check_map` | Compare source locations and names with documented entries.
+
+## scripts/configure_hooks.py
+
+- `scripts/configure_hooks.py:15` | function | `command` | Construct the absolute, isolated Python hook command for the installed host.
+- `scripts/configure_hooks.py:27` | function | `merge` | Preserve existing settings and replace matching managed hook groups.
+- `scripts/configure_hooks.py:55` | function | `main` | Stage an updated host settings file without modifying the original.
 
 ## scripts/install_orch.py
 
@@ -60,14 +86,43 @@
 - `scripts/install_orch.py:64` | function | `register` | Plan or apply installation, rollback, removal or checks.
 - `scripts/install_orch.py:145` | function | `main` | Dispatch the per-user installer CLI.
 
+## scripts/parsers/CSharpMap.cs
+
+- `scripts/parsers/CSharpMap.cs:9` | class | `CSharpMap` | Read C# declaration batches using SDK Roslyn syntax trees.
+- `scripts/parsers/CSharpMap.cs:11` | method | `CSharpMap.Signature` | Identify overloads by parameter modifiers and types.
+- `scripts/parsers/CSharpMap.cs:17` | method | `CSharpMap.Name` | Qualify declarations and explicit implementations.
+- `scripts/parsers/CSharpMap.cs:35` | method | `CSharpMap.Kind` | Classify type and callable declarations.
+- `scripts/parsers/CSharpMap.cs:52` | method | `CSharpMap.Main` | Parse input and return declaration locations without running project code.
+
+## scripts/parsers/script_map.cjs
+
+- `scripts/parsers/script_map.cjs:13` | function | `label` | Resolve JavaScript and TypeScript declaration names.
+- `scripts/parsers/script_map.cjs:20` | function | `visit` | Walk Babel declarations and their lexical scopes.
+
+## scripts/project_map.py
+
+- `scripts/project_map.py:26` | function | `invoke` | Run an isolated local parser process with bounded execution.
+- `scripts/project_map.py:39` | function | `executable` | Locate the language runtime on the host PATH.
+- `scripts/project_map.py:48` | function | `csharp` | Compile and run the SDK Roslyn scanner in disposable storage.
+- `scripts/project_map.py:74` | function | `javascript` | Verify the bundled Babel parser and parse a script batch.
+- `scripts/project_map.py:83` | class | `InvalidSources` | Identify parser-confirmed syntax errors by project-relative file.
+- `scripts/project_map.py:87` | function | `declarations` | Group supported sources for static parsing.
+- `scripts/project_map.py:110` | function | `description` | Build an initial short label from a qualified identifier.
+- `scripts/project_map.py:123` | function | `row_key` | Fingerprint structural entries independently of their descriptions.
+- `scripts/project_map.py:127` | function | `saved_sections` | Read managed sections while preserving reviewed descriptions.
+- `scripts/project_map.py:151` | function | `render` | Refresh changed declarations and reconcile additions, moves and deletions.
+- `scripts/project_map.py:194` | function | `map_destination` | Resolve the authoritative Markdown inventory from discovered maps and tracker links.
+- `scripts/project_map.py:221` | function | `synchronize` | Verify or atomically update the project inventory.
+- `scripts/project_map.py:249` | function | `main` | Check or synchronize a project map for local diagnostics.
+
 ## scripts/project_wizard.py
 
-- `scripts/project_wizard.py:16` | function | `choose_profile` | Select a project family and profile.
-- `scripts/project_wizard.py:35` | function | `parse_input` | Convert user input to typed wizard choices.
-- `scripts/project_wizard.py:37` | function | `parse_input.selection` | Resolve a single choice by number or label.
-- `scripts/project_wizard.py:47` | function | `interactive` | Guide a resumable interview and save answers.
-- `scripts/project_wizard.py:110` | function | `parser` | Declare wizard commands and arguments.
-- `scripts/project_wizard.py:148` | function | `main` | Run the selected wizard operation.
+- `scripts/project_wizard.py:18` | function | `choose_profile` | Select a project family and profile.
+- `scripts/project_wizard.py:37` | function | `parse_input` | Convert user input to typed wizard choices.
+- `scripts/project_wizard.py:39` | function | `parse_input.selection` | Resolve a single choice by number or label.
+- `scripts/project_wizard.py:51` | function | `interactive` | Guide a resumable interview and save answers.
+- `scripts/project_wizard.py:114` | function | `parser` | Declare wizard commands and arguments.
+- `scripts/project_wizard.py:160` | function | `main` | Run the selected wizard operation.
 
 ## scripts/review_cycle.py
 
@@ -100,6 +155,34 @@
 - `scripts/review_cycle.py:419` | function | `parser` | Declare review CLI options.
 - `scripts/review_cycle.py:456` | function | `main` | Dispatch review operations.
 
+## scripts/sdlc_guard.py
+
+- `scripts/sdlc_guard.py:30` | function | `context` | Return event-specific host context without raw project data.
+- `scripts/sdlc_guard.py:34` | function | `instructions` | Resolve skills and compose design and verification guidance.
+- `scripts/sdlc_guard.py:91` | function | `state_key` | Isolate stored project and session metadata by identifier.
+- `scripts/sdlc_guard.py:95` | function | `save` | Persist bounded assessment data through the shared atomic writer.
+- `scripts/sdlc_guard.py:100` | function | `history` | Read previous project routing hints from the allowlist.
+- `scripts/sdlc_guard.py:110` | function | `automatic_map` | Apply project map synchronization at authorized lifecycle events.
+- `scripts/sdlc_guard.py:137` | function | `evaluate` | Compare changed sources and current test observations for completion.
+- `scripts/sdlc_guard.py:201` | function | `process` | Handle lifecycle events and enforce local tool and completion checks.
+- `scripts/sdlc_guard.py:408` | function | `main` | Dispatch hook input or preview and report commands.
+
+## scripts/sdlc_policy.py
+
+- `scripts/sdlc_policy.py:40` | function | `signals` | Extract supported topic names without retaining user text.
+- `scripts/sdlc_policy.py:44` | function | `route` | Classify user intent and select applicable skills and scope.
+- `scripts/sdlc_policy.py:135` | function | `landmarks` | Summarize project layer and service path hints.
+- `scripts/sdlc_policy.py:142` | function | `tracker_rows` | Fingerprint map review entries without recording tracker text.
+- `scripts/sdlc_policy.py:153` | function | `linked_document` | Resolve a bounded project-local Markdown link without following redirects.
+- `scripts/sdlc_policy.py:169` | function | `reviewed_design` | Check distinct project documents and the recorded review decision before code.
+- `scripts/sdlc_policy.py:189` | function | `planning_check` | Require current tracker evidence and a plan for scoped changes.
+- `scripts/sdlc_policy.py:220` | function | `snapshot` | Collect bounded source file metadata without loading project instructions.
+- `scripts/sdlc_policy.py:269` | function | `requested_operations` | Separate explicit operation categories for this prompt.
+- `scripts/sdlc_policy.py:290` | function | `tool_policy` | Identify direct remote operations, provisioning and broad tests.
+- `scripts/sdlc_policy.py:322` | function | `push_risk` | Check the local push target for automatic or ambiguous workflow triggers.
+- `scripts/sdlc_policy.py:359` | function | `test_status` | Interpret known local test results conservatively.
+- `scripts/sdlc_policy.py:388` | function | `source_checks` | Inspect changed Python definitions and exception handlers.
+
 ## scripts/sync_adapters.py
 
 - `scripts/sync_adapters.py:8` | function | `metadata` | Read skill name and description.
@@ -109,50 +192,50 @@
 
 ## scripts/validate_framework.py
 
-- `scripts/validate_framework.py:17` | function | `inside_file` | Resolve an existing file inside the framework.
-- `scripts/validate_framework.py:30` | function | `required_string` | Read a required nonempty string.
-- `scripts/validate_framework.py:35` | function | `load_json` | Parse a JSON document.
-- `scripts/validate_framework.py:42` | function | `validate_evidence` | Validate verification evidence.
-- `scripts/validate_framework.py:81` | function | `validate_raci` | Check responsibility assignments and accountability.
-- `scripts/validate_framework.py:115` | function | `validate_links` | Check local Markdown link targets.
-- `scripts/validate_framework.py:135` | function | `validate` | Validate manifest, rules, map, adapters and supporting records.
-- `scripts/validate_framework.py:193` | function | `main` | Run framework or record validation from the CLI.
+- `scripts/validate_framework.py:18` | function | `inside_file` | Resolve an existing file inside the framework.
+- `scripts/validate_framework.py:31` | function | `required_string` | Read a required nonempty string.
+- `scripts/validate_framework.py:36` | function | `load_json` | Parse a JSON document.
+- `scripts/validate_framework.py:43` | function | `validate_evidence` | Validate verification evidence.
+- `scripts/validate_framework.py:83` | function | `validate_raci` | Check responsibility assignments and accountability.
+- `scripts/validate_framework.py:117` | function | `validate_links` | Check local Markdown link targets.
+- `scripts/validate_framework.py:137` | function | `validate` | Validate manifest, rules, map, adapters and supporting records.
+- `scripts/validate_framework.py:210` | function | `main` | Run framework or record validation from the CLI.
 
 ## scripts/wizard_core.py
 
-- `scripts/wizard_core.py:20` | function | `stamp` | Produce a timestamp with time zone.
-- `scripts/wizard_core.py:24` | function | `require` | Reject an unmet invariant.
-- `scripts/wizard_core.py:29` | function | `nonempty` | Check for meaningful text.
-- `scripts/wizard_core.py:33` | function | `redirected` | Identify linked or redirected paths.
-- `scripts/wizard_core.py:42` | function | `zoned_timestamp` | Check a timestamp includes its time zone.
-- `scripts/wizard_core.py:51` | function | `digest` | Fingerprint state file contents.
-- `scripts/wizard_core.py:55` | function | `read_json` | Parse bounded JSON with strict keys and values.
-- `scripts/wizard_core.py:58` | function | `read_json.unique` | Reject duplicate JSON keys.
-- `scripts/wizard_core.py:64` | function | `read_json.constant` | Reject nonstandard JSON constants.
-- `scripts/wizard_core.py:69` | function | `shared_nodes` | Build shared wizard questions for each app or game profile.
-- `scripts/wizard_core.py:71` | function | `shared_nodes.node_id` | Qualify a shared decision ID with the active profile.
-- `scripts/wizard_core.py:87` | function | `load_catalog` | Validate wizard profiles and their decision graphs.
-- `scripts/wizard_core.py:137` | function | `load_catalog.visit` | Traverse graph dependencies and detect cycles.
-- `scripts/wizard_core.py:162` | function | `profile` | Find a named decision profile.
-- `scripts/wizard_core.py:168` | function | `validate_value` | Validate the type and choices of an answer.
-- `scripts/wizard_core.py:187` | function | `validate_session` | Validate a saved wizard session.
-- `scripts/wizard_core.py:218` | function | `validate_answer` | Check an individual answer record.
-- `scripts/wizard_core.py:230` | function | `inventory` | Inspect project manifest paths without reading secrets.
-- `scripts/wizard_core.py:236` | function | `inventory.report_error` | Propagate directory traversal errors.
-- `scripts/wizard_core.py:253` | function | `new_session` | Initialize a wizard session.
-- `scripts/wizard_core.py:263` | function | `event` | Record a timestamped session event.
-- `scripts/wizard_core.py:267` | function | `add_deliverable` | Add a deliverable and its profile.
-- `scripts/wizard_core.py:274` | function | `switch_profile` | Change the active profile and preserve history.
-- `scripts/wizard_core.py:284` | function | `visibility` | Evaluate question visibility.
-- `scripts/wizard_core.py:293` | function | `answer_node` | Apply an answer and invalidate affected decisions.
-- `scripts/wizard_core.py:326` | function | `conflicts` | Find conflicting decisions.
-- `scripts/wizard_core.py:337` | function | `questions` | Collect visible questions.
-- `scripts/wizard_core.py:344` | function | `summary` | Render a project decision summary.
-- `scripts/wizard_core.py:382` | function | `layer_statuses` | Compute progress for each decision layer.
-- `scripts/wizard_core.py:405` | function | `safe_destination` | Check output paths and normalize safe system aliases.
-- `scripts/wizard_core.py:419` | function | `save_session` | Validate and persist a session.
-- `scripts/wizard_core.py:426` | function | `atomic_write` | Guard file updates with a lock and digest.
-- `scripts/wizard_core.py:462` | function | `load_session` | Read a consistent session and fingerprint.
+- `scripts/wizard_core.py:22` | function | `stamp` | Produce a timestamp with time zone.
+- `scripts/wizard_core.py:26` | function | `require` | Reject an unmet invariant.
+- `scripts/wizard_core.py:31` | function | `nonempty` | Check for meaningful text.
+- `scripts/wizard_core.py:35` | function | `redirected` | Identify linked or redirected paths.
+- `scripts/wizard_core.py:44` | function | `zoned_timestamp` | Check a timestamp includes its time zone.
+- `scripts/wizard_core.py:53` | function | `digest` | Fingerprint state file contents.
+- `scripts/wizard_core.py:57` | function | `read_json` | Parse bounded JSON with strict keys and values.
+- `scripts/wizard_core.py:60` | function | `read_json.unique` | Reject duplicate JSON keys.
+- `scripts/wizard_core.py:66` | function | `read_json.constant` | Reject nonstandard JSON constants.
+- `scripts/wizard_core.py:71` | function | `shared_nodes` | Build shared wizard questions for each app or game profile.
+- `scripts/wizard_core.py:73` | function | `shared_nodes.node_id` | Qualify a shared decision ID with the active profile.
+- `scripts/wizard_core.py:90` | function | `load_catalog` | Validate wizard profiles and their decision graphs.
+- `scripts/wizard_core.py:140` | function | `load_catalog.visit` | Traverse graph dependencies and detect cycles.
+- `scripts/wizard_core.py:165` | function | `profile` | Find a named decision profile.
+- `scripts/wizard_core.py:171` | function | `validate_value` | Validate the type and choices of an answer.
+- `scripts/wizard_core.py:193` | function | `validate_session` | Validate a saved wizard session.
+- `scripts/wizard_core.py:225` | function | `validate_answer` | Check an individual answer record.
+- `scripts/wizard_core.py:237` | function | `inventory` | Inspect project manifest paths without reading secrets.
+- `scripts/wizard_core.py:243` | function | `inventory.report_error` | Propagate directory traversal errors.
+- `scripts/wizard_core.py:260` | function | `new_session` | Initialize a wizard session.
+- `scripts/wizard_core.py:270` | function | `event` | Record a timestamped session event.
+- `scripts/wizard_core.py:274` | function | `add_deliverable` | Add a deliverable and its profile.
+- `scripts/wizard_core.py:281` | function | `switch_profile` | Change the active profile and preserve history.
+- `scripts/wizard_core.py:291` | function | `visibility` | Evaluate question visibility.
+- `scripts/wizard_core.py:300` | function | `answer_node` | Apply an answer and invalidate affected decisions.
+- `scripts/wizard_core.py:333` | function | `conflicts` | Find conflicting decisions.
+- `scripts/wizard_core.py:344` | function | `questions` | Collect visible questions.
+- `scripts/wizard_core.py:351` | function | `summary` | Render a project decision summary.
+- `scripts/wizard_core.py:393` | function | `layer_statuses` | Compute progress for each decision layer.
+- `scripts/wizard_core.py:416` | function | `safe_destination` | Check output paths and normalize safe system aliases.
+- `scripts/wizard_core.py:430` | function | `save_session` | Validate and persist a session.
+- `scripts/wizard_core.py:437` | function | `atomic_write` | Guard file updates with a lock and digest.
+- `scripts/wizard_core.py:473` | function | `load_session` | Read a consistent session and fingerprint.
 
 ## tests/test_agent_eval.py
 
@@ -197,41 +280,70 @@
 - `tests/test_framework.py:134` | method | `FrameworkTests.test_invalid_manifest_shape_has_readable_error` | Check invalid manifest shape has readable error.
 - `tests/test_framework.py:138` | method | `FrameworkTests.test_cli_missing_optional_record_exits_nonzero` | Check cli missing optional record exits nonzero.
 - `tests/test_framework.py:146` | class | `RecordTests` | Exercise evidence and RACI validation.
-- `tests/test_framework.py:147` | method | `RecordTests.setUp` | Prepare a temporary evidence record.
-- `tests/test_framework.py:160` | method | `RecordTests.evidence` | Validate the current evidence fixture.
-- `tests/test_framework.py:164` | method | `RecordTests.test_executed_record_accepts_structural_contract` | Check executed record accepts structural contract.
-- `tests/test_framework.py:167` | method | `RecordTests.test_evidence_commands_are_never_executed` | Check evidence commands are never executed.
-- `tests/test_framework.py:173` | method | `RecordTests.test_pass_with_nonzero_exit_is_rejected` | Check pass with nonzero exit is rejected.
-- `tests/test_framework.py:178` | method | `RecordTests.test_failed_record_requires_nonzero_exit` | Check failed record requires nonzero exit.
-- `tests/test_framework.py:185` | method | `RecordTests.test_boolean_exit_is_rejected` | Check boolean exit is rejected.
-- `tests/test_framework.py:190` | method | `RecordTests.test_missing_output_is_rejected` | Check missing output is rejected.
-- `tests/test_framework.py:195` | method | `RecordTests.test_output_escape_is_rejected` | Check output escape is rejected.
-- `tests/test_framework.py:200` | method | `RecordTests.test_unzoned_timestamp_is_rejected` | Check unzoned timestamp is rejected.
-- `tests/test_framework.py:205` | method | `RecordTests.test_unverified_needs_reason` | Check unverified needs reason.
-- `tests/test_framework.py:210` | method | `RecordTests.test_duplicate_check_ids_are_rejected` | Check duplicate check ids are rejected.
-- `tests/test_framework.py:215` | method | `RecordTests.test_malformed_record_is_rejected` | Check malformed record is rejected.
-- `tests/test_framework.py:220` | method | `RecordTests.test_raci_requires_one_non_agent_accountable_and_responsible` | Check raci requires one non agent accountable and responsible.
-- `tests/test_framework.py:237` | class | `AdoptionTests` | Check project adoption and conflict protection.
-- `tests/test_framework.py:238` | method | `AdoptionTests.setUp` | Create a fresh target directory.
-- `tests/test_framework.py:243` | method | `AdoptionTests.test_preview_has_no_writes` | Check preview has no writes.
-- `tests/test_framework.py:250` | method | `AdoptionTests.test_preserves_existing_instructions_and_installs_valid_snapshot` | Check preserves existing instructions and installs valid snapshot.
-- `tests/test_framework.py:264` | method | `AdoptionTests.test_all_adapters_install_and_validate` | Check all adapters install and validate.
-- `tests/test_framework.py:288` | method | `AdoptionTests.test_both_hosts_share_snapshot_and_preserve_rules` | Check both hosts share snapshot and preserve rules.
-- `tests/test_framework.py:301` | method | `AdoptionTests.test_both_hosts_preflight_second_host_before_writing` | Check both hosts preflight second host before writing.
-- `tests/test_framework.py:310` | method | `AdoptionTests.test_collision_refuses_before_any_write` | Check collision refuses before any write.
-- `tests/test_framework.py:319` | method | `AdoptionTests.test_existing_installation_refused` | Check existing installation refused.
-- `tests/test_framework.py:324` | method | `AdoptionTests.test_file_in_destination_parent_refused` | Check file in destination parent refused.
-- `tests/test_framework.py:330` | method | `AdoptionTests.test_source_or_descendant_target_refused` | Check source or descendant target refused.
-- `tests/test_framework.py:334` | method | `AdoptionTests.test_symlink_parent_refused` | Check symlink parent refused.
+- `tests/test_framework.py:147` | method | `RecordTests.test_security_profile` | Check profile selection and rejection of a non-web project.
+- `tests/test_framework.py:156` | method | `RecordTests.test_security_evidence_scope` | Check missing, stale, verified and failed security evidence.
+- `tests/test_framework.py:170` | method | `RecordTests.setUp` | Prepare a temporary evidence record.
+- `tests/test_framework.py:183` | method | `RecordTests.evidence` | Validate the current evidence fixture.
+- `tests/test_framework.py:187` | method | `RecordTests.test_executed_record_accepts_structural_contract` | Check executed record accepts structural contract.
+- `tests/test_framework.py:190` | method | `RecordTests.test_evidence_commands_are_never_executed` | Check evidence commands are never executed.
+- `tests/test_framework.py:196` | method | `RecordTests.test_pass_with_nonzero_exit_is_rejected` | Check pass with nonzero exit is rejected.
+- `tests/test_framework.py:201` | method | `RecordTests.test_failed_record_requires_nonzero_exit` | Check failed record requires nonzero exit.
+- `tests/test_framework.py:208` | method | `RecordTests.test_boolean_exit_is_rejected` | Check boolean exit is rejected.
+- `tests/test_framework.py:213` | method | `RecordTests.test_missing_output_is_rejected` | Check missing output is rejected.
+- `tests/test_framework.py:218` | method | `RecordTests.test_output_escape_is_rejected` | Check output escape is rejected.
+- `tests/test_framework.py:223` | method | `RecordTests.test_unzoned_timestamp_is_rejected` | Check unzoned timestamp is rejected.
+- `tests/test_framework.py:228` | method | `RecordTests.test_unverified_needs_reason` | Check unverified needs reason.
+- `tests/test_framework.py:233` | method | `RecordTests.test_duplicate_check_ids_are_rejected` | Check duplicate check ids are rejected.
+- `tests/test_framework.py:238` | method | `RecordTests.test_malformed_record_is_rejected` | Check malformed record is rejected.
+- `tests/test_framework.py:243` | method | `RecordTests.test_raci_requires_one_non_agent_accountable_and_responsible` | Check raci requires one non agent accountable and responsible.
+- `tests/test_framework.py:260` | class | `AdoptionTests` | Check project adoption and conflict protection.
+- `tests/test_framework.py:261` | method | `AdoptionTests.setUp` | Create a fresh target directory.
+- `tests/test_framework.py:266` | method | `AdoptionTests.test_preview_has_no_writes` | Check preview has no writes.
+- `tests/test_framework.py:273` | method | `AdoptionTests.test_preserves_existing_instructions_and_installs_valid_snapshot` | Check preserves existing instructions and installs valid snapshot.
+- `tests/test_framework.py:287` | method | `AdoptionTests.test_all_adapters_install_and_validate` | Check all adapters install and validate.
+- `tests/test_framework.py:311` | method | `AdoptionTests.test_both_hosts_share_snapshot_and_preserve_rules` | Check both hosts share snapshot and preserve rules.
+- `tests/test_framework.py:324` | method | `AdoptionTests.test_both_hosts_preflight_second_host_before_writing` | Check both hosts preflight second host before writing.
+- `tests/test_framework.py:333` | method | `AdoptionTests.test_collision_refuses_before_any_write` | Check collision refuses before any write.
+- `tests/test_framework.py:342` | method | `AdoptionTests.test_existing_installation_refused` | Check existing installation refused.
+- `tests/test_framework.py:347` | method | `AdoptionTests.test_file_in_destination_parent_refused` | Check file in destination parent refused.
+- `tests/test_framework.py:353` | method | `AdoptionTests.test_source_or_descendant_target_refused` | Check source or descendant target refused.
+- `tests/test_framework.py:357` | method | `AdoptionTests.test_symlink_parent_refused` | Check symlink parent refused.
 
 ## tests/test_full_install.py
 
 - `tests/test_full_install.py:16` | class | `FullInstallTests` | Exercise platform installers across the release lifecycle.
 - `tests/test_full_install.py:17` | method | `FullInstallTests.setUp` | Prepare a disposable user profile.
-- `tests/test_full_install.py:30` | method | `FullInstallTests.archive` | Build a platform-specific test archive.
-- `tests/test_full_install.py:45` | method | `FullInstallTests.launch` | Run the installer and check its exit status.
-- `tests/test_full_install.py:56` | method | `FullInstallTests.test_install_reinstall_upgrade_and_preserve_edits` | Check install reinstall upgrade and preserve edits.
-- `tests/test_full_install.py:88` | method | `FullInstallTests.test_refuse_linked_destination` | Check refuse linked destination.
+- `tests/test_full_install.py:31` | method | `FullInstallTests.archive` | Build a platform-specific test archive.
+- `tests/test_full_install.py:46` | method | `FullInstallTests.launch` | Run the installer and check its exit status.
+- `tests/test_full_install.py:57` | method | `FullInstallTests.test_install_reinstall_upgrade_and_preserve_edits` | Check install reinstall upgrade and preserve edits.
+- `tests/test_full_install.py:105` | method | `FullInstallTests.test_codex_override_and_preserved_custom_routing` | Check active override routing and preserve user-edited instructions.
+- `tests/test_full_install.py:119` | method | `FullInstallTests.test_refuse_linked_destination` | Check refuse linked destination.
+
+## tests/test_guard.py
+
+- `tests/test_guard.py:16` | class | `GuardTests` | Exercise local routing, enforcement and configuration preservation.
+- `tests/test_guard.py:17` | method | `GuardTests.setUp` | Prepare an isolated project and hook session.
+- `tests/test_guard.py:25` | method | `GuardTests.test_routing` | Check short requests, project planning and specialist selection.
+- `tests/test_guard.py:37` | method | `GuardTests.test_remote_boundaries` | Keep read, push, workflow and local operations separate.
+- `tests/test_guard.py:48` | method | `GuardTests.test_push_trigger_gate` | Verify trigger checks and single-use push scope with local fixtures.
+- `tests/test_guard.py:62` | method | `GuardTests.test_focused_tests` | Distinguish targeted commands, broad runs and incomplete evidence.
+- `tests/test_guard.py:71` | method | `GuardTests.test_both_hosts` | Verify host tool decisions, topic updates and prompt privacy.
+- `tests/test_guard.py:84` | method | `GuardTests.test_plan_and_resume` | Protect plan scope and resume prior project skills.
+- `tests/test_guard.py:91` | method | `GuardTests.test_missing_evidence_and_loop_guard` | Check completion intervention and bounded continuation.
+- `tests/test_guard.py:102` | method | `GuardTests.test_current_local_output` | Detect source edits after a successful test observation.
+- `tests/test_guard.py:120` | method | `GuardTests.test_silent_handler` | Identify Python handlers that discard failures.
+- `tests/test_guard.py:124` | method | `GuardTests.test_merge_preserves_user_settings` | Ensure hook upgrades preserve other settings and protect user edits.
+- `tests/test_guard.py:138` | method | `GuardTests.test_route_boundaries` | Check intent, test scope and operation separation.
+- `tests/test_guard.py:158` | method | `GuardTests.test_evidence_isolation` | Keep failures open until the affected local check succeeds.
+- `tests/test_guard.py:172` | method | `GuardTests.test_continuations` | Check read-only continuation, report lifetime and reminder scope.
+- `tests/test_guard.py:189` | method | `GuardTests.test_exact_map` | Reject stale and unrelated declaration rows.
+- `tests/test_guard.py:200` | method | `GuardTests.test_feature_research` | Verify feature research routing, continuation and source reminders for both hosts.
+- `tests/test_guard.py:217` | method | `GuardTests.test_planning_gate` | Check tracker freshness, map links, written plans and single-step exceptions on both hosts.
+- `tests/test_guard.py:247` | method | `GuardTests.test_design_review` | Verify document review, blocked decisions, stale inputs and continuation for both hosts.
+- `tests/test_guard.py:282` | method | `GuardTests.test_all_host_routes` | Exercise automatic skill coverage and rule reports across both host event streams.
+- `tests/test_guard.py:300` | method | `GuardTests.test_read_only_and_missing_turn` | Protect edits and provisioning when a turn is missing or explicitly read-only.
+- `tests/test_guard.py:313` | method | `GuardTests.test_command_freshness` | Check separate command timestamps after source changes.
+- `tests/test_guard.py:328` | method | `GuardTests.test_scoped_access_and_resume` | Confirm one-use read permissions and cross-session specialist retention.
 
 ## tests/test_portable.py
 
@@ -251,6 +363,20 @@
 - `tests/test_portable.py:132` | function | `PortableTests.test_interrupted_uninstall_restores_entry.fail_receipt` | Simulate interrupted receipt removal.
 - `tests/test_portable.py:142` | method | `PortableTests.test_upstream_drift` | Check upstream drift.
 - `tests/test_portable.py:148` | method | `PortableTests.test_comparison_requires_paired_evidence` | Check comparison requires paired evidence.
+
+## tests/test_project_map.py
+
+- `tests/test_project_map.py:14` | class | `ProjectMapTests` | Exercise the installed project map contract.
+- `tests/test_project_map.py:15` | method | `ProjectMapTests.setUp` | Prepare isolated inventory and map locations.
+- `tests/test_project_map.py:22` | method | `ProjectMapTests.test_csharp` | Check Roslyn types, overloads, nested functions and syntax errors.
+- `tests/test_project_map.py:41` | method | `ProjectMapTests.test_scripts` | Check Babel JSX, TSX, interface and class inventory changes.
+- `tests/test_project_map.py:61` | method | `ProjectMapTests.test_sync` | Verify stable descriptions, stale checks, file moves and removals.
+- `tests/test_project_map.py:85` | method | `ProjectMapTests.test_existing_records` | Protect custom maps and incomplete source inventories.
+- `tests/test_project_map.py:95` | method | `ProjectMapTests.test_hooks` | Verify both host event streams initialize and update the project map.
+- `tests/test_project_map.py:118` | method | `ProjectMapTests.test_repair_scope` | Verify correction of invalid sources while preserving unrelated edit restrictions.
+- `tests/test_project_map.py:137` | method | `ProjectMapTests.test_tracker_destination` | Prevent competing maps and respect nested and custom tracker destinations.
+- `tests/test_project_map.py:157` | method | `ProjectMapTests.test_custom_tracker_hook` | Recognize an explicitly marked tracker and create its nested map.
+- `tests/test_project_map.py:167` | method | `ProjectMapTests.test_empty_description` | Reject placeholder descriptions without rewriting the map.
 
 ## tests/test_review_cycle.py
 
@@ -352,26 +478,70 @@
 - `tests/test_wizard.py:40` | method | `WizardTests.bad_catalog` | Verify rejection of a malformed catalog.
 - `tests/test_wizard.py:48` | method | `WizardTests.test_catalog_rejects_missing_layer_duplicate_binding_cycle_and_condition` | Check catalog rejects missing layer duplicate binding cycle and condition.
 - `tests/test_wizard.py:57` | method | `WizardTests.test_shared_defaults_cover_every_profile` | Check every profile requires environment, shared layer, language and service decisions.
-- `tests/test_wizard.py:67` | method | `WizardTests.test_environment_policy_changes_reopen_limits_without_changing_scope` | Recheck quotas after policy changes while preserving the requested scope.
-- `tests/test_wizard.py:78` | method | `WizardTests.test_multilingual_and_storage_limits` | Reject single-language setups and invalid storage or retention values.
-- `tests/test_wizard.py:98` | method | `WizardTests.test_profiles_have_distinct_questions_and_all_game_groups` | Check profiles have distinct questions and all game groups.
-- `tests/test_wizard.py:109` | method | `WizardTests.test_conditional_branch_changes_and_hidden_answers_are_retained` | Check conditional branch changes and hidden answers are retained.
-- `tests/test_wizard.py:121` | method | `WizardTests.test_transitive_invalidation_preserves_unrelated_answers` | Check transitive invalidation preserves unrelated answers.
-- `tests/test_wizard.py:132` | method | `WizardTests.test_mixed_deliverables_and_profile_switch_keep_history` | Check mixed deliverables and profile switch keep history.
-- `tests/test_wizard.py:148` | method | `WizardTests.test_answer_types_provenance_unknown_and_na` | Check answer types provenance unknown and na.
-- `tests/test_wizard.py:165` | method | `WizardTests.test_custom_and_unknown_answers_never_claim_qualified_support` | Check custom and unknown answers never claim qualified support.
-- `tests/test_wizard.py:172` | method | `WizardTests.test_godot_csharp_web_conflict_and_language_switch` | Check godot csharp web conflict and language switch.
-- `tests/test_wizard.py:181` | method | `WizardTests.test_saved_resume_preserves_state_and_rejects_collision` | Check saved resume preserves state and rejects collision.
-- `tests/test_wizard.py:191` | method | `WizardTests.test_stale_writer_lock_and_failed_replace_preserve_previous_save` | Check stale writer lock and failed replace preserve previous save.
-- `tests/test_wizard.py:210` | method | `WizardTests.test_macos_system_alias_preserves_nested_link_guard` | Check macos system alias preserves nested link guard.
-- `tests/test_wizard.py:221` | method | `WizardTests.test_symlink_state_parent_refused` | Check symlink state parent refused.
-- `tests/test_wizard.py:233` | method | `WizardTests.test_malformed_state_and_duplicate_keys_fail_without_overwrite` | Check malformed state and duplicate keys fail without overwrite.
-- `tests/test_wizard.py:250` | method | `WizardTests.test_invalid_metadata_timestamp_history_and_boolean_schema_fail` | Check invalid metadata timestamp history and boolean schema fail.
-- `tests/test_wizard.py:258` | method | `WizardTests.test_interactive_family_selection_and_noninteractive_edits` | Check interactive family selection and noninteractive edits.
-- `tests/test_wizard.py:275` | method | `WizardTests.test_existing_inventory_is_path_only_and_preview_writes_nothing` | Check existing inventory is path only and preview writes nothing.
-- `tests/test_wizard.py:286` | method | `WizardTests.test_inventory_failure_is_reported_before_any_state_write` | Check inventory failure is reported before any state write.
-- `tests/test_wizard.py:287` | function | `WizardTests.test_inventory_failure_is_reported_before_any_state_write.unreadable` | Simulate an inaccessible inventory directory.
-- `tests/test_wizard.py:294` | method | `WizardTests.test_interactive_back_defer_review_quit_and_resume` | Check interactive back defer review quit and resume.
-- `tests/test_wizard.py:308` | method | `WizardTests.test_interrupted_input_preserves_accepted_answers` | Check interrupted input preserves accepted answers.
-- `tests/test_wizard.py:314` | method | `WizardTests.test_export_preview_no_overwrite_and_cli_invalid_input` | Check export preview no overwrite and cli invalid input.
-- `tests/test_wizard.py:329` | method | `WizardTests.test_host_question_api_is_read_only_and_respects_conditional_visibility` | Check host question api is read only and respects conditional visibility.
+- `tests/test_wizard.py:67` | method | `WizardTests.test_identity_web_and_rotation` | Check web callbacks and versioned secret destinations.
+- `tests/test_wizard.py:80` | method | `WizardTests.test_identity_public_and_resource_boundaries` | Check public client, API and machine credential separation.
+- `tests/test_wizard.py:101` | method | `WizardTests.test_identity_native_providers` | Check platform-specific identifiers and server key placement.
+- `tests/test_wizard.py:115` | method | `WizardTests.test_identity_saved_plan_and_comparison` | Verify persistence, configuration drift and dependency invalidation.
+- `tests/test_wizard.py:130` | method | `WizardTests.test_identity_duplicate_client_refused` | Reject duplicate registrations before persistence.
+- `tests/test_wizard.py:136` | method | `WizardTests.test_environment_policy_changes_reopen_limits_without_changing_scope` | Recheck quotas after policy changes while preserving the requested scope.
+- `tests/test_wizard.py:147` | method | `WizardTests.test_multilingual_and_storage_limits` | Reject single-language setups and invalid storage or retention values.
+- `tests/test_wizard.py:167` | method | `WizardTests.test_profiles_have_distinct_questions_and_all_game_groups` | Check profiles have distinct questions and all game groups.
+- `tests/test_wizard.py:180` | method | `WizardTests.test_conditional_branch_changes_and_hidden_answers_are_retained` | Check conditional branch changes and hidden answers are retained.
+- `tests/test_wizard.py:192` | method | `WizardTests.test_transitive_invalidation_preserves_unrelated_answers` | Check transitive invalidation preserves unrelated answers.
+- `tests/test_wizard.py:203` | method | `WizardTests.test_mixed_deliverables_and_profile_switch_keep_history` | Check mixed deliverables and profile switch keep history.
+- `tests/test_wizard.py:219` | method | `WizardTests.test_answer_types_provenance_unknown_and_na` | Check answer types provenance unknown and na.
+- `tests/test_wizard.py:236` | method | `WizardTests.test_custom_and_unknown_answers_never_claim_qualified_support` | Check custom and unknown answers never claim qualified support.
+- `tests/test_wizard.py:243` | method | `WizardTests.test_godot_csharp_web_conflict_and_language_switch` | Check godot csharp web conflict and language switch.
+- `tests/test_wizard.py:252` | method | `WizardTests.test_saved_resume_preserves_state_and_rejects_collision` | Check saved resume preserves state and rejects collision.
+- `tests/test_wizard.py:262` | method | `WizardTests.test_stale_writer_lock_and_failed_replace_preserve_previous_save` | Check stale writer lock and failed replace preserve previous save.
+- `tests/test_wizard.py:281` | method | `WizardTests.test_macos_system_alias_preserves_nested_link_guard` | Check macos system alias preserves nested link guard.
+- `tests/test_wizard.py:292` | method | `WizardTests.test_symlink_state_parent_refused` | Check symlink state parent refused.
+- `tests/test_wizard.py:304` | method | `WizardTests.test_malformed_state_and_duplicate_keys_fail_without_overwrite` | Check malformed state and duplicate keys fail without overwrite.
+- `tests/test_wizard.py:321` | method | `WizardTests.test_invalid_metadata_timestamp_history_and_boolean_schema_fail` | Check invalid metadata timestamp history and boolean schema fail.
+- `tests/test_wizard.py:329` | method | `WizardTests.test_interactive_family_selection_and_noninteractive_edits` | Check interactive family selection and noninteractive edits.
+- `tests/test_wizard.py:346` | method | `WizardTests.test_existing_inventory_is_path_only_and_preview_writes_nothing` | Check existing inventory is path only and preview writes nothing.
+- `tests/test_wizard.py:357` | method | `WizardTests.test_inventory_failure_is_reported_before_any_state_write` | Check inventory failure is reported before any state write.
+- `tests/test_wizard.py:358` | function | `WizardTests.test_inventory_failure_is_reported_before_any_state_write.unreadable` | Simulate an inaccessible inventory directory.
+- `tests/test_wizard.py:365` | method | `WizardTests.test_interactive_back_defer_review_quit_and_resume` | Check interactive back defer review quit and resume.
+- `tests/test_wizard.py:379` | method | `WizardTests.test_interrupted_input_preserves_accepted_answers` | Check interrupted input preserves accepted answers.
+- `tests/test_wizard.py:385` | method | `WizardTests.test_export_preview_no_overwrite_and_cli_invalid_input` | Check export preview no overwrite and cli invalid input.
+- `tests/test_wizard.py:400` | method | `WizardTests.test_host_question_api_is_read_only_and_respects_conditional_visibility` | Check host question api is read only and respects conditional visibility.
+
+## security/AspNetCore/ProtectedEndpoints.cs
+
+- `security/AspNetCore/ProtectedEndpoints.cs:8` | class | `ProtectedEndpoints` | Attach ASP.NET security controls to Minimal API handlers.
+- `security/AspNetCore/ProtectedEndpoints.cs:11` | method | `ProtectedEndpoints.RequireSdlcAccess` | Require authentication, rate limits and resource approval before execution.
+- `security/AspNetCore/ProtectedEndpoints.cs:36` | method | `ProtectedEndpoints.RequireFormProtection` | Limit request size and validate the antiforgery token.
+
+## security/AspNetCore/SecurityGate.cs
+
+- `security/AspNetCore/SecurityGate.cs:11` | class | `SecurityRegistration` | Register security services with ASP.NET dependency injection.
+- `security/AspNetCore/SecurityGate.cs:13` | method | `SecurityRegistration.AddSdlcSecurity` | Bind required audit and notification adapters, protection and authorization.
+- `security/AspNetCore/SecurityGate.cs:25` | class | `SecurityGate` | Coordinate request authentication and audited authorization.
+- `security/AspNetCore/SecurityGate.cs:27` | method | `SecurityGate.CheckAsync` | Check a named authentication scheme and evaluate the server resource.
+- `security/AspNetCore/SecurityGate.cs:61` | method | `SecurityGate.RecordAsync` | Audit access decisions, log safe context and notify on non-grants.
+
+## security/Data/SecretEnvelope.cs
+
+- `security/Data/SecretEnvelope.cs:6` | class | `SecretEnvelope` | Implement time-limited ASP.NET data protection.
+- `security/Data/SecretEnvelope.cs:8` | method | `SecretEnvelope.Protector` | Isolate values by tenant and use.
+- `security/Data/SecretEnvelope.cs:15` | method | `SecretEnvelope.Seal` | Protect a value with a positive lifetime.
+- `security/Data/SecretEnvelope.cs:21` | method | `SecretEnvelope.Open` | Recover a scoped, unexpired protected value.
+
+## security/Domain/Contracts.cs
+
+- `security/Domain/Contracts.cs:4` | record | `ResourceScope` | Describe tenant, owner and permission for a trusted resource.
+- `security/Domain/Contracts.cs:6` | enum | `Outcome` | Represent grant, challenge, denial and error outcomes.
+- `security/Domain/Contracts.cs:8` | record | `SecurityEvent` | Carry safe correlated authorization event fields.
+- `security/Domain/Contracts.cs:10` | interface | `IAuditSink` | Define a host audit integration.
+- `security/Domain/Contracts.cs:12` | method | `IAuditSink.RecordAsync` | Persist an authorization audit record.
+- `security/Domain/Contracts.cs:15` | interface | `INotificationSink` | Define a host notification integration.
+- `security/Domain/Contracts.cs:17` | method | `INotificationSink.NotifyAsync` | Route a security event through approved channels.
+- `security/Domain/Contracts.cs:20` | interface | `ISecretEnvelope` | Define protection for temporary values.
+- `security/Domain/Contracts.cs:22` | method | `ISecretEnvelope.Seal` | Specify protection within a tenant and purpose.
+- `security/Domain/Contracts.cs:23` | method | `ISecretEnvelope.Open` | Specify recovery within the original scope.
+
+## security/Logic/AccessRules.cs
+
+- `security/Logic/AccessRules.cs:6` | class | `AccessRules` | Evaluate server-side resource permissions.
+- `security/Logic/AccessRules.cs:9` | method | `AccessRules.Allows` | Require one authenticated identity, tenant, permission and applicable ownership.

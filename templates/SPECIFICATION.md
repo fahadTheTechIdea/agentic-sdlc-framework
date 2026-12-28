@@ -6,6 +6,12 @@ Owner: <named person or role>; date: <ISO date>; authorization: <request/decisio
 ## Problem and outcomes
 <Problem, users, expected behavior, evidence for current behavior.>
 
+## New feature research (when applicable)
+
+<For each capability give search date, current guidance and direct links.
+Compare how two products handle the task where possible. Explain the choice,
+tradeoffs, acceptance criteria and any evidence gaps.>
+
 ## Change to existing behavior (when applicable)
 
 | Contract | Observed behavior and evidence | Intended change | Behavior to preserve | Regression check |

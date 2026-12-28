@@ -144,12 +144,35 @@ class FrameworkTests(unittest.TestCase):
 
 
 class RecordTests(unittest.TestCase):
+    def test_security_profile(self):
+        from aspnet_security import plan, template
+        project = ROOT / "security/AspNetCore/Sdlc.Security.AspNetCore.csproj"
+        profile = plan(project, "development", "both", ["files", "tenant", "browser"])
+        self.assertEqual(profile["targets"], ["net10.0"])
+        self.assertEqual(len(template(profile)["checks"]), 12)
+        with self.assertRaises(ValueError):
+            plan(ROOT / "security/Domain/Sdlc.Security.Domain.csproj", "test", "cookie", [])
+
+    def test_security_evidence_scope(self):
+        from aspnet_security import report
+        profile = {"project": "Orders.csproj", "environment": "test",
+                   "controls": {"access": "Owner check", "data": "Data check"}}
+        self.data["checks"][0].update(id="SEC-ACCESS", claim="Owner check", environment="test",
+                                      scope="Orders.csproj", limitations=[])
+        self.evidence()
+        self.assertEqual(report(profile, self.path, "a" * 40),
+                         {"SEC-ACCESS": "verified", "SEC-DATA": "not_run"})
+        self.assertEqual(report(profile, self.path, "b" * 40)["SEC-ACCESS"], "out_of_scope")
+        self.data["checks"][0].update(status="failed", exit_code=1)
+        self.evidence()
+        self.assertEqual(report(profile, self.path, "a" * 40)["SEC-ACCESS"], "failed")
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.path = self.root / "record.json"
-        self.data = {"framework_version": "1.2.0", "checks": [{
+        self.data = {"framework_version": (ROOT / "VERSION").read_text().strip(), "checks": [{
             "id": "CHECK-1", "claim": "Scoped check", "status": "verified",
             "revision": "a" * 40, "timestamp": "2026-10-19T10:00:00+03:00",
             "environment": "disposable fixture", "scope": "test fixture only",
@@ -159,7 +182,7 @@ class RecordTests(unittest.TestCase):
 
     def evidence(self):
         self.path.write_text(json.dumps(self.data), encoding="utf-8")
-        validate_evidence(self.path, "1.2.0")
+        validate_evidence(self.path, (ROOT / "VERSION").read_text().strip())
 
     def test_executed_record_accepts_structural_contract(self):
         self.evidence()

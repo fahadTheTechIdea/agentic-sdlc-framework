@@ -5,7 +5,7 @@ artifact systems. Text in angle brackets is a template prompt, not an observed
 fact. Remove unresolved placeholders from completed project artifacts.
 
 - [Specification](SPECIFICATION.md): outcomes and acceptance criteria.
-- [SDD](SDD.md): Software Design Description for substantial design work.
+- [SDD](SDD.md): Software Design Description and pre-code review for every new project and capability.
 - [RACI](RACI.md) and [machine-readable starter](RACI.json): ownership.
 - [ADR](ADR.md): consequential decision with lifecycle and evidence.
 - [Phase plan](PHASE_PLAN.md): scoped implementation tasks and gates.

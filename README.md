@@ -1,13 +1,20 @@
 # Agentic SDLC Framework
 
-Use **Codex** or **Claude Code** to plan, build, test and review apps and games.
-One command installs **9 skills and 13 development rules** for both assistants on this PC.
+**1.5.1** · **Codex and Claude Code** · Windows, Linux and macOS
+
+Install once per computer. Open a project and say **“Fix this”** or **“Add
+CSV export.”** The assistant uses the project context to select from
+[10 skills](skills/CATALOG.md), follows [16 shared rules](#rules-for-every-project)
+and keeps the plan, code map and local checks together. You can use the same
+workflow for apps, websites, APIs, libraries and games.
 
 ## One-command installation from GitHub
 
-Run **one** command in your terminal. No repository clone, administrator access
-or separate skill downloads are required. The commands run the installer from
-`master` under your user account.
+Run **one command** for your operating system under your normal user account.
+It installs the full framework for **both assistants**. Install Codex or
+Claude Code separately. You need **Python 3.11+** on PATH as `python` on
+Windows or `python3` on Linux and macOS. No repository clone, extra skills,
+Python packages or npm install are needed.
 
 **Windows · PowerShell**
 
@@ -21,70 +28,152 @@ irm https://raw.githubusercontent.com/fahadTheTechIdea/agentic-sdlc-framework/ma
 curl -fsSL https://raw.githubusercontent.com/fahadTheTechIdea/agentic-sdlc-framework/master/install.sh | sh
 ```
 
-[Inspect the PowerShell installer](install.ps1) · [Inspect the shell installer](install.sh)
+These commands download and run the current `master` installer. Review the
+[PowerShell script](install.ps1) or [shell script](install.sh) before running
+it. Linux and macOS also need curl, tar, and sha256sum or shasum.
+For offline use or a single assistant, see [installation options](#other-installation-options).
 
 ## Start here
 
-1. Restart Codex or Claude Code. Install the assistant separately if needed.
-2. Open **your project folder**. For a new project, open an empty folder.
-3. Paste one of the examples below into **the assistant chat**.
+1. Restart the assistant and open a fresh session. Check `/hooks` and review
+   the five local commands. Codex requires trust for user hooks. Keep your
+   host's security policies enabled.
+2. Open your project's **root folder**. For a new application use an empty
+   folder. For an existing project use its existing folder and resources.
+3. Try **“Review this project in read-only mode. Tell me which rules, plan,
+   tracker and class map apply. Do not edit files.”** Check that the assistant
+   finds your project instructions and reports missing records.
+4. Ask for the actual change. No skill prefix or wizard setup is required.
+   For a vague request, select the failing code or provide the error if the
+   assistant cannot identify the problem from the current context.
 
-**Codex**
-
-```text
-$sdlc-orch Inspect this folder. Summarize what exists and suggest the next step. Do not change files.
-```
-
-**Claude Code**
-
-```text
-/sdlc-orch Inspect this folder. Summarize what exists and suggest the next step. Do not change files.
-```
-
-For a guided start, enter **`$sdlc-orch w`** in Codex or **`/sdlc-orch w`**
-in Claude Code. The wizard asks about your project, platforms and design choices.
-
-[Everyday examples](#everyday-examples) · [Development rules](#rules-for-every-project) ·
-[Personal settings](#personal-instructions-across-pcs) · [Updates and troubleshooting](#updates-and-troubleshooting) ·
-[Other installation options](#other-installation-options)
+[Examples](#everyday-examples) · [Automatic maps](#automatic-class-and-function-maps) ·
+[Identity](#beep-identityserver) · [Security](#aspnet-core-security) ·
+[Personal settings](#personal-instructions-across-pcs) · [Updates](#updates-and-troubleshooting)
 
 ## Everyday examples
 
-Use the entry point for your assistant, followed by your request. You can switch
-between planning, implementation and review in the same project.
+| Ask either assistant | What to expect |
+| --- | --- |
+| “Plan only. Design a booking app for web and mobile in English and Arabic.” | Research comparable products and shared application layers, then stop at the plan. |
+| “Build the booking app from the plan.” | Prepare the specification and design, check them against the plan and map, then implement a working slice. |
+| “Add appointment cancellation and notify the customer.” | Compare current practices, trace callers and permissions, reuse shared services and verify the new flow locally. |
+| “Update the existing export to include the invoice date.” | Revise the plan, check affected contracts and reuse the existing export implementation. |
+| “Fix this.” | Trace the cause using the current error, code, callers and changes. Run focused regression checks. |
+| “The game resets my language when I load a save. Fix it.” | Check the save and localization paths, preserve shared engine behavior and verify the original failure. |
+| “Continue.” | Reconcile the tracker and previous scope. A plan-only request stays plan-only. Remote permissions do not carry over. |
+
+### What happens before code changes
+
+1. **Research new behavior.** Search current guidance and compare two
+   similar products when available. Record dated sources, tradeoffs and
+   decisions. Keep private data out of queries. If browsing is blocked,
+   report the gap and defer dependent work unless offline work was requested.
+2. **Plan and track.** Reuse one master tracker. Write or update a
+   [plan](templates/PHASE_PLAN.md) for every new project, feature addition,
+   feature revision and multi-step repair. A one-step repair still needs a
+   tracker entry, map review and verification.
+3. **Document and review new capabilities.** After planning, write or update
+   the [specification](templates/SPECIFICATION.md) and [software design
+   description](templates/SDD.md). Match requirements to plan tasks, mapped
+   code, proposed additions and acceptance checks. Resolve blockers before
+   coding. Self-review cannot grant human approval.
+4. **Implement and verify.** Reuse the owning layers, update the map, run
+   local checks and record results and remaining gaps in the tracker.
+   Use the [handoff](templates/HANDOFF.md) for work that spans sessions.
+
+The assistant maintains these records. Existing project locations come first.
+The defaults are `plans/enhancements/MASTER_TRACKER.md`,
+`plans/enhancements/<topic>.md` and `docs/CODE_MAP.md`.
+See [the tracker and review examples](docs/ENFORCEMENT.md#planning-before-code)
+for the exact links the hooks check.
+
+## Automatic class and function maps
+
+The full framework creates a missing map during authorized implementation
+and updates generated maps after recognized edits. At completion it rechecks
+detected changes, including shell edits. It does not run a background watcher.
+
+| Project source | Local runtime used for mapping |
+| --- | --- |
+| C# and .NET `.cs` files | Stable .NET SDK 8+ with Roslyn |
+| JavaScript, JSX, TypeScript and TSX | Node.js 18+ with the bundled Babel parser |
+| Python | The framework's Python 3.11+ runtime |
+
+Only the runtimes for languages in your project are needed. Each declaration
+has a file, line, kind, qualified name and short description. The assistant
+checks the map and real callers before adding code, then reviews generated
+descriptions against actual behavior.
+
+**New in 1.5.1** — The framework honors nested tracker-linked maps and
+flags competing locations and placeholder descriptions. If a parser finds
+invalid syntax, the assistant can correct the affected files while unrelated
+edits remain blocked. The last valid map stays intact until a successful scan.
+
+Custom map formats and other languages require agent maintenance. The map
+cannot establish that two implementations behave identically. See
+[coverage, limits and verification](docs/PROJECT_MAPS.md).
+
+## Optional shortcuts
+
+| Workflow | Codex | Claude Code |
+| --- | --- | --- |
+| Start the [project wizard](docs/WIZARD.md) with 20 profiles | `$sdlc-orch w` | `/sdlc-orch w` |
+| Review the current change | `$sdlc-orch review` | `/sdlc-orch review` |
+| Resume the next unfinished task | `$sdlc-orch continue` | `/sdlc-orch continue` |
+
+The wizard records decisions across sessions. The [review cycle](docs/REVIEW_CYCLE.md)
+separates findings, corrective work and approval for significant changes.
+
+## Beep IdentityServer
+
+For projects using Beep, the [registration wizard](docs/BEEP_REGISTRATION.md)
+maps client IDs, callbacks, logout URLs, scopes and credential references
+between IdentityServer and each application. It supports server websites,
+browser clients, native apps, APIs and service clients. Public clients must
+not contain client secrets. Keep confidential credentials in the server's
+secret store. The wizard produces configuration guidance and leaves live
+registration to an authorized administrator.
+
+| Codex | Claude Code |
+| --- | --- |
+| `$sdlc-beep-identity Review login and registration in this website.` | `/sdlc-beep-identity Review login and registration in this website.` |
+| `$sdlc-orch beep identity Implement MAUI logout and report incomplete revocation.` | `/sdlc-orch beep identity Implement MAUI logout and report incomplete revocation.` |
+
+See [web, MAUI, desktop and API examples](docs/BEEP_IDENTITY.md). Before
+submission, review [Apple](docs/publishing/APPLE_APP_STORE.md) and
+[Google Play](docs/publishing/GOOGLE_PLAY.md) requirements for account
+creation, deletion, reviewer access and the planned submission date.
+
+## Store submission readiness
+
+Ask **“Review this app for Apple App Store and Google Play submission.”**
+The assistant checks the planned release against current official requirements,
+including account deletion, reviewer access, privacy disclosures, target SDKs
+and build evidence. Track unresolved items in the [publishing checklist](templates/PUBLISHING_READINESS.md).
+A readiness review does not submit or publish an app.
+
+## ASP.NET Core security
+
+Open your ASP.NET project and enter one of these requests in chat.
 
 | Task | Codex | Claude Code |
 | --- | --- | --- |
-| Start the [project wizard](docs/WIZARD.md) | `$sdlc-orch w` | `/sdlc-orch w` |
-| Plan a feature | `$sdlc-orch Plan only. Add offline search.` | `/sdlc-orch Plan only. Add offline search.` |
-| Fix a bug | `$sdlc-orch Fix duplicate saves on double-click.` | `/sdlc-orch Fix duplicate saves on double-click.` |
-| Start a [review cycle](docs/REVIEW_CYCLE.md) | `$sdlc-orch review` | `/sdlc-orch review` |
-| Resume work | `$sdlc-orch Read the tracker and resume the next task.` | `/sdlc-orch Read the tracker and resume the next task.` |
+| Inventory and guided setup | `$sdlc-orch security` | `/sdlc-orch security` |
+| Plan controls | `$sdlc-orch security plan` | `/sdlc-orch security plan` |
+| Implement scoped changes | `$sdlc-orch security implement` | `/sdlc-orch security implement` |
+| Review existing code | `$sdlc-orch security review` | `/sdlc-orch security review` |
+| Verify locally | `$sdlc-orch security verify` | `/sdlc-orch security verify` |
+| Summarize evidence | `$sdlc-orch security report` | `/sdlc-orch security report` |
 
-### Build a new app
-
-```text
-$sdlc-orch Build an inventory app for web and mobile in English and Arabic.
-Share the Domain, Logic and Data projects. Plan the work, then implement
-adding and listing products. Verify those functions locally.
-```
-
-### Fix an existing game
-
-```text
-/sdlc-orch Loading a saved game resets the player's language.
-Trace the cause in the existing save and settings code. Fix it, run
-the affected local tests and tell me what you verified.
-```
-
-Use either example with the other assistant by changing the first character
-between `$` and `/`. Add **plan only** to request a proposal before edits.
-For longer tasks, keep decisions, verification results and next steps in the
-project's tracker and [handoff](templates/HANDOFF.md).
+The full kit includes a local planner and optional .NET 10 libraries for
+resource authorization, API and form controls, protected data, auditing and
+notifications. The installer leaves application code and databases untouched.
+See [setup, examples and limits](docs/ASPNET_SECURITY.md).
 
 ## Rules for every project
 
-The full installer includes these [13 shared rules](core/GLOBAL_INSTRUCTIONS.md).
+The full installer includes these [16 shared rules](core/GLOBAL_INSTRUCTIONS.md).
 They guide the assistant when it uses the framework. They do not change account
 permissions or enforce repository settings.
 
@@ -103,21 +192,24 @@ permissions or enforce repository settings.
 | 11 | Match tests to impact | Run focused tests for small changes. Reserve the full suite for major updates. |
 | 12 | Fix the root cause | Correct the defect at its source. Never use a fallback to hide it. Verify the original failure case. |
 | 13 | Keep tests local | Run tests locally only. Each GitHub operation requires an explicit request. GitHub Actions require separate permission. |
+| 14 | Research new features online | Before planning or building, check current guidance, compare similar products and cite sources for the design decision. |
+| 15 | Plan and track before coding | Always update one master tracker and check the map and source. Link a written plan for every new project, feature addition or update, and multi-step repair. |
+| 16 | Review development documents | After planning a new project or capability, complete the specification and SDD, reconcile both against the plan and map, and resolve conflicts before coding. |
 
 ## Personal instructions across PCs
 
-Both assistants read the same optional file when you invoke the framework.
+Both assistants read the same optional file on each software request.
 
 | Platform | Personal file |
 | --- | --- |
 | Windows | `%USERPROFILE%\.sdlc\INSTRUCTIONS.md` |
 | Linux and macOS | `~/.sdlc/INSTRUCTIONS.md` |
 
-Create the file if needed, add one preference per line and invoke the skill again.
+Create the file if needed, add one preference per line and make your next request.
 For example, you can write “Show test results before the list of changed files.”
 Keep credentials out of this file.
 
-**On another PC**, run the installation command for that system. The 13 shared
+**On another PC**, run the installation command for that system. The 16 shared
 rules come with the framework. To reuse your private preferences too, store
 the file in a folder you sync and set the user environment variable
 `SDLC_INSTRUCTIONS_FILE` on each PC to the file's absolute local path.
@@ -125,6 +217,18 @@ Restart the assistant after changing the variable. The installer does not sync
 personal files. Project constraints take precedence over personal defaults.
 
 ## Updates and troubleshooting
+
+The five hooks run at session start, prompt submission, before and after
+tool use, and at completion. They supply context, check recognized operations
+and report gaps. Inspect [local reports](docs/ENFORCEMENT.md#reviewing-the-evidence)
+when a check is unclear. A hook cannot prove every design rule was followed.
+
+The full installer adds one marked section to Codex's active AGENTS.md
+(or nonempty AGENTS.override.md) and Claude Code's CLAUDE.md under their
+configuration directories. It preserves existing UTF-8 text. To disable
+automatic routing remove only the section between the agentic-sdlc markers.
+A full reinstall adds it again. See [hook setup and removal](docs/ENFORCEMENT.md) for the separate runtime checks. The single-file option requires manual
+invocation unless your host already routes software requests to it.
 
 **Update both assistants** by rerunning the [installation command](#one-command-installation-from-github)
 on each PC, then restarting the assistant. The framework lives under
@@ -134,6 +238,8 @@ on each PC, then restarting the assistant. The framework lives under
 | --- | --- |
 | The assistant cannot find the skill | Start a fresh session under the account that ran the installer. Check for `skills/sdlc-orch/SKILL.md` under `~/.codex/` or `~/.claude/`. Codex may use a custom `CODEX_HOME`. |
 | The installer reports an edited or unmanaged skill | Preserve your edits and compare the reported file with the managed version before retrying. See the [adoption guide](docs/ADOPTION.md). |
+| The skills load but checks do not run | Restart, inspect `/hooks` and review the installed command paths after an upgrade. Check workspace trust and host policies. |
+| Mapping is blocked | Check the relevant runtime on the assistant’s PATH, syntax errors and tracker links. Preserve custom maps. See [map diagnostics](docs/PROJECT_MAPS.md). |
 | One project still uses older rules | Look for a pinned `.agentic-framework/` in that project. It takes precedence and needs a separate, reviewed update. |
 | The shell installer cannot find a tool | Linux and macOS need a shell, curl, tar, common Unix utilities and either sha256sum or shasum. |
 | A Python tool will not start | Use Python 3.11 or later for the saved wizard, review records and local framework tools. Chat instructions work without Python. |
@@ -142,6 +248,20 @@ on each PC, then restarting the assistant. The framework lives under
 
 Choose one installation method for each assistant. The one-command installation
 above includes the full framework. These alternatives cover narrower needs.
+
+### Install offline
+
+Save the matching framework archive and installer together. Use an archive
+with one enclosing directory and run the appropriate command in that folder.
+Replace the example filename with your archive's name.
+
+```powershell
+./install.ps1 -Archive ./agentic-sdlc-1.5.1.zip
+```
+
+```sh
+sh install.sh --archive ./agentic-sdlc-1.5.1.tar.gz
+```
 
 ### Install for one assistant
 
@@ -186,8 +306,8 @@ the application folder. See [project adoption](docs/ADOPTION.md) for details.
 
 | Goal | Resources |
 | --- | --- |
-| Understand the nine skills and how tasks move between them | [Skill catalog](skills/CATALOG.md) · [Orchestrator](skills/sdlc-orchestrator/SKILL.md) · [Delivery workflow](workflows/DELIVERY.md) |
-| Choose platforms, languages and architecture | [Guided setup](docs/PROJECT_SETUP.md) · [Wizard and 19 profiles](docs/WIZARD.md) · [Mobile](plans/enhancements/wizard/MOBILE.md) · [Games](plans/enhancements/wizard/GAMES.md) |
+| Understand the ten skills and how tasks move between them | [Skill catalog](skills/CATALOG.md) · [Orchestrator](skills/sdlc-orchestrator/SKILL.md) · [Delivery workflow](workflows/DELIVERY.md) |
+| Choose platforms, languages and architecture | [Guided setup](docs/PROJECT_SETUP.md) · [Wizard and 20 profiles](docs/WIZARD.md) · [Mobile](plans/enhancements/wizard/MOBILE.md) · [Games](plans/enhancements/wizard/GAMES.md) |
 | Check design and implementation choices | [Engineering standards](core/ENGINEERING_STANDARDS.md) · [Technology checks](core/TECHNOLOGY_FRESHNESS.md) · [Code map](docs/CODE_MAP.md) |
 | Design logging, audit and notifications | [Operational requirements](core/LOGGING_AUDIT_NOTIFICATIONS.md) · [Service template](templates/OPERATIONAL_SERVICES.md) |
 | Review a change and record evidence | [Review cycle](docs/REVIEW_CYCLE.md) · [Evidence policy](core/EVIDENCE_POLICY.md) · [Templates](templates/README.md) |

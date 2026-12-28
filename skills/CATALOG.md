@@ -19,6 +19,8 @@ installed. Use the local procedures if an extract is unavailable.
 
 ## Host entries
 
+- [sdlc-beep-identity](sdlc-beep-identity/SKILL.md) covers Beep IdentityServer registration, sign-in, sign-out and deletion by platform.
+
 Canonical skills live here; host wrappers are generated. Start with the
 orchestrator, then read specialist procedures only when relevant.
 

@@ -11,18 +11,27 @@ directory() {
 }
 target=both
 archive=
+profile_root=
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --target) target=$2; shift 2 ;;
+        --profile-root) profile_root=$2; shift 2 ;;
         --archive) archive=$2; shift 2 ;;
-        *) fail "Usage: sh install.sh [--target both|codex|claude] [--archive local.tar.gz]" ;;
+        *) fail "Usage: sh install.sh [--target both|codex|claude] [--archive local.tar.gz] [--profile-root /absolute/path]" ;;
     esac
 done
 case "$target" in both) hosts="codex claude" ;; codex|claude) hosts=$target ;; *) fail "Unknown host: $target" ;; esac
 : "${HOME:?HOME must name your home directory}"
-store=$HOME/.sdlc
-codex=${CODEX_HOME:-"$HOME/.codex"}
-claude=$HOME/.claude
+if [ -n "$profile_root" ]; then
+    directory "$profile_root"
+    store=$profile_root/.sdlc
+    codex=$profile_root/.codex
+    claude=$profile_root/.claude
+else
+    store=$HOME/.sdlc
+    codex=${CODEX_HOME:-"$HOME/.codex"}
+    claude=${CLAUDE_CONFIG_DIR:-"$HOME/.claude"}
+fi
 host_path() {
     case "$1" in codex) printf '%s' "$codex" ;; claude) printf '%s' "$claude" ;; esac
 }
@@ -41,6 +50,22 @@ cleanup() {
     if [ "$committing" = yes ]; then
         for host in $hosts; do
             dest=$(host_path "$host")/skills
+            if [ -f "$work/done/$host/guide" ]; then
+                guide=$(host_path "$host")/$(cat "$work/done/$host/guide")
+                if [ -f "$work/old/$host/guide" ]; then
+                    cp "$work/old/$host/guide" "$guide"
+                else
+                    rm -f "$guide"
+                fi
+            fi
+            if [ -f "$work/done/$host/hooks" ]; then
+                config=$(host_path "$host")/$(cat "$work/done/$host/hooks")
+                if [ -f "$work/old/$host/config" ]; then
+                    cp "$work/old/$host/config" "$config"
+                else
+                    rm -f "$config"
+                fi
+            fi
             for marker in "$work/done/$host"/sdlc-*; do
                 [ -f "$marker" ] || continue
                 name=${marker##*/}
@@ -85,6 +110,9 @@ tar -xzf "$archive" --strip-components=1 -C "$src"
 [ -z "$(find "$src" -type l -print)" ] || fail "Archive contains unexpected links"
 [ -f "$src/framework.json" ] && [ -f "$src/core/ENGINEERING_CONSTITUTION.md" ] &&
     [ -f "$src/scripts/project_wizard.py" ] || fail "Incomplete framework archive"
+for part in project_map.py parsers/CSharpMap.cs parsers/script_map.cjs parsers/vendor/babel-parser.cjs parsers/vendor/BABEL-LICENSE.txt; do
+    [ -s "$src/scripts/$part" ] || fail "Incomplete map engine: $part"
+done
 # Read the manifest's one-entry-per-line skill list, then match the actual directories.
 skills=$(awk '/"skills"[[:space:]]*:[[:space:]]*\[/ {list=1;next}
     list && /\]/ {exit}
@@ -118,6 +146,43 @@ for host in $hosts; do
     directory "$base/skills"
     directory "$store/managed/$host"
     mkdir -p "$work/done/$host" "$work/old/$host"
+    config=settings.json
+    if [ "$host" = codex ]; then config=hooks.json; fi
+    file=$base/$config
+    [ ! -L "$file" ] || fail "Linked hook settings refused"
+    if [ -e "$file" ]; then
+        [ -f "$file" ] || fail "Expected a JSON settings file"
+        cp "$file" "$work/old/$host/config"
+    fi
+    printf '%s\n' "$config" > "$work/$host-hook-name"
+    "${SDLC_PYTHON:-python3}" -I -S -B "$src/scripts/configure_hooks.py" "$host" "$root" "$work/old/$host/config" "$work/$host-hooks"
+    guide=CLAUDE.md
+    if [ "$host" = codex ]; then
+        guide=AGENTS.md
+        override=$base/AGENTS.override.md
+        [ ! -L "$override" ] || fail "Linked instructions refused"
+        if [ -f "$override" ] && grep -q '[^[:space:]]' "$override"; then guide=AGENTS.override.md; fi
+    fi
+    file=$base/$guide
+    [ ! -L "$file" ] || fail "Linked instructions refused: $file"
+    if [ -e "$file" ]; then
+        [ -f "$file" ] || fail "Expected instructions file"
+        cp "$file" "$work/old/$host/guide"
+    fi
+    block=$src/core/AUTO_START.md
+    [ -s "$block" ] || fail "Missing automatic routing instructions"
+    if [ -f "$file" ] && grep -q '<!-- agentic-sdlc:' "$file"; then
+        sed -n '/<!-- agentic-sdlc:begin -->/,/<!-- agentic-sdlc:end -->/p' "$file" | tr -d '\r' > "$work/block"
+        [ "$(grep -c '<!-- agentic-sdlc:' "$file")" = 2 ] && cmp -s "$work/block" "$block" ||
+            fail "Modified automatic routing block preserved: $file"
+    else
+        printf '%s\n' "$guide" > "$work/$host-guide"
+        if [ -s "$file" ]; then
+            cat "$file" > "$work/$host-content"
+            printf '\n\n' >> "$work/$host-content"
+        fi
+        cat "$block" >> "$work/$host-content"
+    fi
     for name in $skills; do
         dir="$base/skills/$name"
         directory "$dir"
@@ -143,6 +208,26 @@ committing=yes
 for host in $hosts; do
     dest=$(host_path "$host")/skills
     mkdir -p "$dest" "$store/managed/$host"
+    config=$(host_path "$host")/$(cat "$work/$host-hook-name")
+    [ ! -L "$config" ] || fail "Linked hook settings refused"
+    if [ -f "$work/old/$host/config" ]; then
+        cmp -s "$config" "$work/old/$host/config" || fail "Concurrent settings edit"
+    else
+        (set -C; : > "$config") || fail "Concurrent settings creation"
+    fi
+    cp "$work/$host-hook-name" "$work/done/$host/hooks"
+    cp "$work/$host-hooks" "$config"
+    if [ -f "$work/$host-guide" ]; then
+        file=$(host_path "$host")/$(cat "$work/$host-guide")
+        [ ! -L "$file" ] || fail "Linked instructions refused"
+        if [ -f "$work/old/$host/guide" ]; then
+            cmp -s "$file" "$work/old/$host/guide" || fail "Concurrent edit: $file"
+        else
+            (set -C; : > "$file") || fail "Concurrent creation: $file"
+        fi
+        cp "$work/$host-guide" "$work/done/$host/guide"
+        cp "$work/$host-content" "$file"
+    fi
     for name in $skills; do
         file="$dest/$name/SKILL.md"
         if [ -f "$work/old/$host/$name" ]; then
@@ -157,5 +242,6 @@ for host in $hosts; do
 done
 committing=no
 printf 'Installed %s skills per selected host (%s). Framework: %s\n' "$count" "$target" "$root"
-echo 'Restart your assistant. Use $sdlc-orch in Codex or /sdlc-orch in Claude Code.'
+echo 'Automatic maps included. C# uses the .NET SDK 8+, JS/TS uses Node.js 18+, Python uses the installed Python runtime.'
+echo 'Restart the assistant. Review the user hooks with /hooks in Codex before relying on enforcement.'
 )

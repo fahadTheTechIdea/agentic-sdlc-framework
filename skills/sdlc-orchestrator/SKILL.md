@@ -5,9 +5,37 @@ description: Route software delivery requests through the Agentic SDLC framework
 
 # SDLC orchestrator
 
+For new projects and capabilities apply rule 16 after planning. Route through specification, SDD and plan/map review before implementation.
+
+Identify new behavior even in short or mixed requests. Apply rule 14 before planning or building it. See [shared rules](../../core/GLOBAL_INSTRUCTIONS.md).
+
 Preferred user entry: `$sdlc-orch` in Codex or `/sdlc-orch` in Claude Code.
 This file remains the single orchestrator procedure; the longer
 `sdlc-orchestrator` entry also continues to work.
+
+## Default entry for all software requests
+
+Begin with the automatic application rules in the shared instructions for
+every new project, project plan, feature, change, fix, review or continuation.
+Read [the skill catalog](../CATALOG.md) and apply the relevant procedures
+yourself as the task evolves. Start from ordinary language. A direct request
+to build, update or fix authorizes implementation within its scope. Do not
+end after planning or require a second request. Reuse the existing wizard
+decisions. Apply rule 15 before implementation. Always use the master tracker
+and check the map against actual code. Write or update the linked plan for
+every project, feature addition or change, and multi-step fix. A one-step
+repair still needs the tracker and map check.
+
+## Automatic checks
+
+Apply [the 1.4 policy](../../docs/ENFORCEMENT.md) to ordinary prompts.
+Use hook routing as a starting point. Re-evaluate scope after reading code,
+selection, current errors and project decisions. For "fix this", use the
+active context first. Ask for the failing behavior only if still ambiguous.
+Read project plans, map, configuration and personal rules. Check affected
+boundaries before tools and before reporting completion. Address open checks
+and report unavailable evidence explicitly. Never claim a local pass from
+routing alone. A continuation cannot grant new permissions.
 
 ## Shared and personal instructions
 
@@ -42,6 +70,59 @@ replaceable components. Include gaps in the handoff.
 Choose focused tests for small changes and full regression only for major
 updates. Follow the shared minimal-test rule before adding any test code.
 
+## Beep IdentityServer
+
+Automatically apply this section for relevant work across every app type. The `beep identity` shortcut is optional. Identify the existing client,
+directory, environment and SDK before edits. Use configured registrations.
+For ASP.NET Core hosts use AddBeepClientApp and UseBeepClientApp. Route login
+and registration through GET /account/login and /account/register with local
+return URLs. Sign out via antiforgery-protected POST /account/logout. GET
+only shows confirmation. For MAUI use AddBeepIdentity and IBeepSignIn.
+WithBrowserAsync signs in, WithRegistrationAsync starts hosted registration
+and SignOutAsync coordinates browser sign-out, revocation and local cleanup.
+Check each result separately. Never silently switch providers. Other native
+clients use a system browser and code flow with PKCE, without embedded secrets.
+Protect each API operation. Verify the scope of account deletion separately
+from logout, including other apps sharing the directory. Check current Apple
+and Play reviewer access and account policies before submission. Use focused
+local checks and disclose unverified provider behavior.
+
+Use the [Beep IdentityServer skill](../sdlc-beep-identity/SKILL.md) and its platform guide for detailed steps.
+
+## ASP.NET security
+
+Route `security` and related ASP.NET work through this procedure, including
+requests using the long skill name. Preserve all shared rules and permissions.
+Select the existing host project and confirm its runtime, effective environment,
+auth scheme, clients, tenant model and data destinations. Inspect server-side
+access rules, secret sources, key handling, request limits, browser protections,
+upload boundaries and operational services without printing credentials.
+Ask only for unresolved choices. Use the existing project wizard and tracker.
+
+- `security` inventories the project and identifies decisions. Keep it read-only.
+- `security plan` maps controls to existing code, owners, gaps and local checks.
+- `security implement` fixes authorized gaps at their source. Reuse supported
+  platform identity handlers and existing Domain, Logic and Data projects.
+  Authorize server-loaded resources by permission, owner and tenant. Never
+  create a substitute provider, database or test-only code path.
+- `security review` examines the changed boundaries and reports findings
+  with locations and impact. No edits or active probing.
+- `security verify` runs only applicable local tests, checks both allowed
+  and denied outcomes, and reconciles evidence against the selected revision.
+- `security report` summarizes verified, failed, missing and stale evidence,
+  owners and next steps. Never claim certification or execute recorded commands.
+
+For cookie clients verify CSRF protections, expiry and secure cookie scope.
+For bearer clients verify issuer, audience, signature, expiry and scopes.
+Check parameterized data access, per-tenant isolation, permitted origins,
+rate limits, safe file handling and bounded redacted audit and notifications.
+Keep tests local even when assessing production configuration. Never send
+traffic to live systems or trigger external messages as part of verification.
+
+Use the [ASP.NET security guide](../../docs/ASPNET_SECURITY.md) and its
+local planner for the selected host. Resolve resources from the active
+framework. Never install the optional libraries into the app without scope.
+
 ## Route by intent
 
 Use the smallest route that satisfies the request. A shortcut inherits the
@@ -55,7 +136,7 @@ pin instead of mixing versions. Never load another project's preferences.
 | --- | --- | --- |
 | Product ambiguity | Specification, then architecture when a decision affects contracts | Ask only for unresolved consequential choices |
 | New application | Specification, architecture, planning, authorized implementation, verification | Demonstrate a working slice or identify the missing gate |
-| Existing feature | Capture the behavior change, preserve contracts, implement and verify | Update the active spec and acceptance evidence |
+| Existing feature | Specification, architecture, planning, implementation and verification proportionate to impact. Capture the behavior change, preserve contracts, implement and verify | Update the active spec and acceptance evidence |
 | Bug, unexpected output or failing test | Implementation's debugging procedure, regression test, verification | Recheck original symptom and adjacent contracts |
 | Review or readiness | Verification and applicable review lanes | Report revision, findings and missing checks without editing |
 | Personal preference edit | Confirm personal destination from user settings, preserve unrelated text | Update only the requested rule, never a public copy |
@@ -136,12 +217,13 @@ artifacts in the project's existing locations.
 | Unclear requirements, a feature specification or SDD | `skills/sdlc-specification/SKILL.md` |
 | Boundaries, SOLID tradeoffs, architecture decision | `skills/sdlc-architecture/SKILL.md` |
 | Ownership, phase sequencing and risk | `skills/sdlc-planning/SKILL.md` |
+| Authentication, registration, account management, callbacks or identity across clients | `skills/sdlc-beep-identity/SKILL.md` and the existing wizard decisions |
 | Implementation or regression fix | `skills/sdlc-implementation/SKILL.md` |
 | Claims, tests, review and completion gates | `skills/sdlc-verification/SKILL.md` |
 | Independent multi-lane review of a significant or high-risk change, with capped fix rounds and an approver | `skills/sdlc-review-cycle/SKILL.md` |
 | Session resume or transfer | `skills/sdlc-handoff/SKILL.md` |
 
 For a typo: inspect, make the edit, check it and report. For a major feature:
-specify, design, plan, implement, verify and review. A plan-only request stops
+research, plan, specify, design, review against the map, implement, verify and review. A plan-only request stops
 after the proposal. Missing runtime/tool access means describe the missing gate;
 it never justifies invented output or a fabricated approval.
