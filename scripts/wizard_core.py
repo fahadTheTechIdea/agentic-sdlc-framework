@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import stat
+import sys
 import tempfile
 
 LAYERS = tuple(f'L{i:02}' for i in range(1, 9))
@@ -364,6 +365,13 @@ def layer_statuses(state, catalog, did):
 
 def safe_destination(path):
     path = Path(path).absolute()
+    # macOS presents temporary directories through /var and /tmp. Only
+    # normalize these exact system aliases, never resolve the user's suffix.
+    if sys.platform == 'darwin' and len(path.parts) > 2 and path.parts[1] in ('var', 'tmp'):
+        alias = Path('/') / path.parts[1]
+        physical = Path('/private') / alias.name
+        if alias.is_symlink() and alias.resolve(strict=True) == physical:
+            path = physical / path.relative_to(alias)
     for part in (path, *path.parents):
         require(not redirected(part), 'Symlink/junction/reparse destination refused')
     return path

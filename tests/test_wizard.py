@@ -165,6 +165,18 @@ class WizardTests(unittest.TestCase):
         self.assertEqual(digest(self.path), latest)
         self.assertEqual(list(self.path.parent.iterdir()), [self.path])
 
+    @unittest.skipUnless(sys.platform == 'darwin', 'macOS system aliases')
+    def test_macos_system_alias_preserves_nested_link_guard(self):
+        with tempfile.TemporaryDirectory(dir='/tmp') as folder:
+            path = Path(folder) / 'state.json'
+            save_session(path, self.state, self.catalog)
+            self.assertEqual(load_session(path, self.catalog)[0], self.state)
+            link = Path(folder) / 'redirect'
+            link.symlink_to(self.root, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, 'Symlink'):
+                save_session(link / 'unwanted.json', self.state, self.catalog)
+            self.assertFalse((self.root / 'unwanted.json').exists())
+
     def test_symlink_state_parent_refused(self):
         outside = self.root / 'outside'
         outside.mkdir()
