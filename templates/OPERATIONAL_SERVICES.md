@@ -35,10 +35,20 @@ retry/deduplication/dead-letter policy; shutdown/restart and delivery status.>
 and progress, toast/banner/dialog/notification center, accessibility and persistence.
 For headless applications, state N/A and explain why.>
 
+## Capacity policy by environment
+
+| Environment and store | Hard total MiB | Segment and queue budgets | Retention days and holds | Recycle trigger and full-store action | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| <target> Log | <positive> | <within total> | <days> | <warn, rotate, reclaim, degrade> | <pending> |
+| <target> Audit | <positive> | <within total> | <days and protected records> | <archive, confirm, reclaim or block> | <pending> |
+
 ## Acceptance scenarios
 
 | Scenario | Required observable outcome | Actual check and evidence/status |
 | --- | --- | --- |
+| Concurrent writes reach a hard limit | No excess bytes or unbounded queue. Protected audit evidence survives rotation and restart | <pending> |
+| A single record exceeds its budget | Explicit failure or bounded approved alternative. No silent truncation of required audit records | <pending> |
+| Localized toast, email and file routing | Safe correlated summaries, correct recipient and language, development delivery isolated from production | <pending> |
 | An application operation throws | Primary diagnostic record preserves cause/context; truthful result; related audit/notification policy applied | <pending> |
 | An async worker fails or is cancelled | Failure is observed; cancellation is classified correctly; no false success | <pending> |
 | A command succeeds, fails, is denied or rolls back | Audit outcome is attributable and matches what actually committed | <pending> |

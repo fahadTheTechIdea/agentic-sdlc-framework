@@ -15,7 +15,12 @@ Date/time with zone: <ISO timestamp>; reviewer: <name/role>; review type: <self/
 
 ## Development rules
 
-- Which existing project and database were verified? Record any new purpose.
+- Which target did each action affect? Record the policy evidence without secrets.
+- Show local work avoids test resets and production approvals. Confirm tests
+  touch only isolated fixtures and a live endpoint mismatch blocks live writes.
+- Verify shared logic across clients or games, including a replacement adapter.
+- Check two languages, fallback, plural forms, layout and translated failures.
+- Exercise independent log and audit quotas, rotation, holds and channel outages.
 - Which code was reused? Link the map and the symbol coverage check.
 - Which SOLID decisions and provider substitution tests protect the contract?
 - Record skipped checks, reasons and unresolved risks.

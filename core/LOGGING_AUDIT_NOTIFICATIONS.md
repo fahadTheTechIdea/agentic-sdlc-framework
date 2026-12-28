@@ -102,6 +102,29 @@ call a broken logger or generate notification-failure alerts through the same
 failing route without a circuit/attempt limit. Use a minimal independent emergency
 diagnostic path and operator-visible health status where needed.
 
+## Capacity and recycling
+
+Set independent positive hard limits for Log and Audit storage per environment.
+Define maximum total bytes, rollover size, retention period, bounded queue
+capacity and a warning threshold below the hard limit. Reject unbounded or
+inconsistent configuration. Choose values for the actual workload. Never
+copy production retention or test cleanup policy into development by default.
+
+Count active and rotated files, indexes, pending records, retries and temporary
+compaction space. Reserve bytes atomically across writers before accepting a
+record, including format overhead. Rotate before the segment cap. Reclaim
+eligible oldest segments before the total cap. Rotation alone frees no space.
+Handle an oversized record without exceeding the cap. Reconcile reservations
+and storage after restart. Verify exact-limit writes, concurrent writers,
+repeated failures, offline destinations and recovery.
+
+Keep audit holds and required evidence intact. Archive with integrity and
+delivery confirmation before removing an eligible local copy. If no space
+can be reclaimed, fail the protected action before commit or use an authorized
+durable overflow store with its own enforced limit. Use a bounded independent
+emergency signal for logging outages. Alert on approaching capacity, failed
+recycling and dropped diagnostics. Do not send raw audit payloads to users.
+
 ## Notification pipeline and channels
 
 Route producers through the shared Notification Service rather than calling email,

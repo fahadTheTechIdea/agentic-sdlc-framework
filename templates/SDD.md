@@ -7,7 +7,7 @@ Specification: <path>; owner: <person/role>; version/date: <value>
 <System context, constraints, measurable availability/performance/accessibility needs.>
 
 ## Existing implementation and reuse
-<Identify project and development database without secrets. Record reuse checks,
+<Map each operation to its effective environment and applicable policy. Record reuse checks,
 the authoritative class/function map, existing contracts and extension points.
 Describe how to register a replacement without changing consumers.>
 
@@ -17,6 +17,13 @@ unique valid decisions and repair references under the engineering standards.>
 
 ## Architecture and boundaries
 <Components, responsibilities, dependency direction, deployment and diagrams if useful.>
+
+## Shared projects, clients and languages
+
+<Identify Domain types, Logic use cases and ports, Data adapters and the
+composition root. Show how clients reuse a library or versioned API and how
+games reuse engine modules without sharing title-specific state. Document
+locales, fallback, translation keys, formatting, fonts and direction handling.>
 
 ## Data and contracts
 <API schemas, persistence, units, time zones, authorization, compatibility and ownership.>

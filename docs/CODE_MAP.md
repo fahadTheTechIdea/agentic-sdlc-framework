@@ -129,28 +129,30 @@
 - `scripts/wizard_core.py:55` | function | `read_json` | Parse bounded JSON with strict keys and values.
 - `scripts/wizard_core.py:58` | function | `read_json.unique` | Reject duplicate JSON keys.
 - `scripts/wizard_core.py:64` | function | `read_json.constant` | Reject nonstandard JSON constants.
-- `scripts/wizard_core.py:69` | function | `load_catalog` | Validate wizard profiles and their decision graphs.
-- `scripts/wizard_core.py:112` | function | `load_catalog.visit` | Traverse graph dependencies and detect cycles.
-- `scripts/wizard_core.py:137` | function | `profile` | Find a named decision profile.
-- `scripts/wizard_core.py:143` | function | `validate_value` | Validate the type and choices of an answer.
-- `scripts/wizard_core.py:154` | function | `validate_session` | Validate a saved wizard session.
-- `scripts/wizard_core.py:185` | function | `validate_answer` | Check an individual answer record.
-- `scripts/wizard_core.py:197` | function | `inventory` | Inspect project manifest paths without reading secrets.
-- `scripts/wizard_core.py:203` | function | `inventory.report_error` | Propagate directory traversal errors.
-- `scripts/wizard_core.py:220` | function | `new_session` | Initialize a wizard session.
-- `scripts/wizard_core.py:230` | function | `event` | Record a timestamped session event.
-- `scripts/wizard_core.py:234` | function | `add_deliverable` | Add a deliverable and its profile.
-- `scripts/wizard_core.py:241` | function | `switch_profile` | Change the active profile and preserve history.
-- `scripts/wizard_core.py:251` | function | `visibility` | Evaluate question visibility.
-- `scripts/wizard_core.py:260` | function | `answer_node` | Apply an answer and invalidate affected decisions.
-- `scripts/wizard_core.py:293` | function | `conflicts` | Find conflicting decisions.
-- `scripts/wizard_core.py:304` | function | `questions` | Collect visible questions.
-- `scripts/wizard_core.py:311` | function | `summary` | Render a project decision summary.
-- `scripts/wizard_core.py:343` | function | `layer_statuses` | Compute progress for each decision layer.
-- `scripts/wizard_core.py:366` | function | `safe_destination` | Check output paths and normalize safe system aliases.
-- `scripts/wizard_core.py:380` | function | `save_session` | Validate and persist a session.
-- `scripts/wizard_core.py:387` | function | `atomic_write` | Guard file updates with a lock and digest.
-- `scripts/wizard_core.py:423` | function | `load_session` | Read a consistent session and fingerprint.
+- `scripts/wizard_core.py:69` | function | `shared_nodes` | Build shared wizard questions for each app or game profile.
+- `scripts/wizard_core.py:71` | function | `shared_nodes.node_id` | Qualify a shared decision ID with the active profile.
+- `scripts/wizard_core.py:87` | function | `load_catalog` | Validate wizard profiles and their decision graphs.
+- `scripts/wizard_core.py:137` | function | `load_catalog.visit` | Traverse graph dependencies and detect cycles.
+- `scripts/wizard_core.py:162` | function | `profile` | Find a named decision profile.
+- `scripts/wizard_core.py:168` | function | `validate_value` | Validate the type and choices of an answer.
+- `scripts/wizard_core.py:187` | function | `validate_session` | Validate a saved wizard session.
+- `scripts/wizard_core.py:218` | function | `validate_answer` | Check an individual answer record.
+- `scripts/wizard_core.py:230` | function | `inventory` | Inspect project manifest paths without reading secrets.
+- `scripts/wizard_core.py:236` | function | `inventory.report_error` | Propagate directory traversal errors.
+- `scripts/wizard_core.py:253` | function | `new_session` | Initialize a wizard session.
+- `scripts/wizard_core.py:263` | function | `event` | Record a timestamped session event.
+- `scripts/wizard_core.py:267` | function | `add_deliverable` | Add a deliverable and its profile.
+- `scripts/wizard_core.py:274` | function | `switch_profile` | Change the active profile and preserve history.
+- `scripts/wizard_core.py:284` | function | `visibility` | Evaluate question visibility.
+- `scripts/wizard_core.py:293` | function | `answer_node` | Apply an answer and invalidate affected decisions.
+- `scripts/wizard_core.py:326` | function | `conflicts` | Find conflicting decisions.
+- `scripts/wizard_core.py:337` | function | `questions` | Collect visible questions.
+- `scripts/wizard_core.py:344` | function | `summary` | Render a project decision summary.
+- `scripts/wizard_core.py:382` | function | `layer_statuses` | Compute progress for each decision layer.
+- `scripts/wizard_core.py:405` | function | `safe_destination` | Check output paths and normalize safe system aliases.
+- `scripts/wizard_core.py:419` | function | `save_session` | Validate and persist a session.
+- `scripts/wizard_core.py:426` | function | `atomic_write` | Guard file updates with a lock and digest.
+- `scripts/wizard_core.py:462` | function | `load_session` | Read a consistent session and fingerprint.
 
 ## tests/test_agent_eval.py
 
@@ -349,24 +351,27 @@
 - `tests/test_wizard.py:36` | method | `WizardTests.cli` | Run a wizard subprocess.
 - `tests/test_wizard.py:40` | method | `WizardTests.bad_catalog` | Verify rejection of a malformed catalog.
 - `tests/test_wizard.py:48` | method | `WizardTests.test_catalog_rejects_missing_layer_duplicate_binding_cycle_and_condition` | Check catalog rejects missing layer duplicate binding cycle and condition.
-- `tests/test_wizard.py:57` | method | `WizardTests.test_profiles_have_distinct_questions_and_all_game_groups` | Check profiles have distinct questions and all game groups.
-- `tests/test_wizard.py:68` | method | `WizardTests.test_conditional_branch_changes_and_hidden_answers_are_retained` | Check conditional branch changes and hidden answers are retained.
-- `tests/test_wizard.py:80` | method | `WizardTests.test_transitive_invalidation_preserves_unrelated_answers` | Check transitive invalidation preserves unrelated answers.
-- `tests/test_wizard.py:91` | method | `WizardTests.test_mixed_deliverables_and_profile_switch_keep_history` | Check mixed deliverables and profile switch keep history.
-- `tests/test_wizard.py:107` | method | `WizardTests.test_answer_types_provenance_unknown_and_na` | Check answer types provenance unknown and na.
-- `tests/test_wizard.py:124` | method | `WizardTests.test_custom_and_unknown_answers_never_claim_qualified_support` | Check custom and unknown answers never claim qualified support.
-- `tests/test_wizard.py:131` | method | `WizardTests.test_godot_csharp_web_conflict_and_language_switch` | Check godot csharp web conflict and language switch.
-- `tests/test_wizard.py:140` | method | `WizardTests.test_saved_resume_preserves_state_and_rejects_collision` | Check saved resume preserves state and rejects collision.
-- `tests/test_wizard.py:150` | method | `WizardTests.test_stale_writer_lock_and_failed_replace_preserve_previous_save` | Check stale writer lock and failed replace preserve previous save.
-- `tests/test_wizard.py:169` | method | `WizardTests.test_macos_system_alias_preserves_nested_link_guard` | Check macos system alias preserves nested link guard.
-- `tests/test_wizard.py:180` | method | `WizardTests.test_symlink_state_parent_refused` | Check symlink state parent refused.
-- `tests/test_wizard.py:192` | method | `WizardTests.test_malformed_state_and_duplicate_keys_fail_without_overwrite` | Check malformed state and duplicate keys fail without overwrite.
-- `tests/test_wizard.py:209` | method | `WizardTests.test_invalid_metadata_timestamp_history_and_boolean_schema_fail` | Check invalid metadata timestamp history and boolean schema fail.
-- `tests/test_wizard.py:217` | method | `WizardTests.test_interactive_family_selection_and_noninteractive_edits` | Check interactive family selection and noninteractive edits.
-- `tests/test_wizard.py:234` | method | `WizardTests.test_existing_inventory_is_path_only_and_preview_writes_nothing` | Check existing inventory is path only and preview writes nothing.
-- `tests/test_wizard.py:245` | method | `WizardTests.test_inventory_failure_is_reported_before_any_state_write` | Check inventory failure is reported before any state write.
-- `tests/test_wizard.py:246` | function | `WizardTests.test_inventory_failure_is_reported_before_any_state_write.unreadable` | Simulate an inaccessible inventory directory.
-- `tests/test_wizard.py:253` | method | `WizardTests.test_interactive_back_defer_review_quit_and_resume` | Check interactive back defer review quit and resume.
-- `tests/test_wizard.py:265` | method | `WizardTests.test_interrupted_input_preserves_accepted_answers` | Check interrupted input preserves accepted answers.
-- `tests/test_wizard.py:271` | method | `WizardTests.test_export_preview_no_overwrite_and_cli_invalid_input` | Check export preview no overwrite and cli invalid input.
-- `tests/test_wizard.py:286` | method | `WizardTests.test_host_question_api_is_read_only_and_respects_conditional_visibility` | Check host question api is read only and respects conditional visibility.
+- `tests/test_wizard.py:57` | method | `WizardTests.test_shared_defaults_cover_every_profile` | Check every profile requires environment, shared layer, language and service decisions.
+- `tests/test_wizard.py:67` | method | `WizardTests.test_environment_policy_changes_reopen_limits_without_changing_scope` | Recheck quotas after policy changes while preserving the requested scope.
+- `tests/test_wizard.py:78` | method | `WizardTests.test_multilingual_and_storage_limits` | Reject single-language setups and invalid storage or retention values.
+- `tests/test_wizard.py:98` | method | `WizardTests.test_profiles_have_distinct_questions_and_all_game_groups` | Check profiles have distinct questions and all game groups.
+- `tests/test_wizard.py:109` | method | `WizardTests.test_conditional_branch_changes_and_hidden_answers_are_retained` | Check conditional branch changes and hidden answers are retained.
+- `tests/test_wizard.py:121` | method | `WizardTests.test_transitive_invalidation_preserves_unrelated_answers` | Check transitive invalidation preserves unrelated answers.
+- `tests/test_wizard.py:132` | method | `WizardTests.test_mixed_deliverables_and_profile_switch_keep_history` | Check mixed deliverables and profile switch keep history.
+- `tests/test_wizard.py:148` | method | `WizardTests.test_answer_types_provenance_unknown_and_na` | Check answer types provenance unknown and na.
+- `tests/test_wizard.py:165` | method | `WizardTests.test_custom_and_unknown_answers_never_claim_qualified_support` | Check custom and unknown answers never claim qualified support.
+- `tests/test_wizard.py:172` | method | `WizardTests.test_godot_csharp_web_conflict_and_language_switch` | Check godot csharp web conflict and language switch.
+- `tests/test_wizard.py:181` | method | `WizardTests.test_saved_resume_preserves_state_and_rejects_collision` | Check saved resume preserves state and rejects collision.
+- `tests/test_wizard.py:191` | method | `WizardTests.test_stale_writer_lock_and_failed_replace_preserve_previous_save` | Check stale writer lock and failed replace preserve previous save.
+- `tests/test_wizard.py:210` | method | `WizardTests.test_macos_system_alias_preserves_nested_link_guard` | Check macos system alias preserves nested link guard.
+- `tests/test_wizard.py:221` | method | `WizardTests.test_symlink_state_parent_refused` | Check symlink state parent refused.
+- `tests/test_wizard.py:233` | method | `WizardTests.test_malformed_state_and_duplicate_keys_fail_without_overwrite` | Check malformed state and duplicate keys fail without overwrite.
+- `tests/test_wizard.py:250` | method | `WizardTests.test_invalid_metadata_timestamp_history_and_boolean_schema_fail` | Check invalid metadata timestamp history and boolean schema fail.
+- `tests/test_wizard.py:258` | method | `WizardTests.test_interactive_family_selection_and_noninteractive_edits` | Check interactive family selection and noninteractive edits.
+- `tests/test_wizard.py:275` | method | `WizardTests.test_existing_inventory_is_path_only_and_preview_writes_nothing` | Check existing inventory is path only and preview writes nothing.
+- `tests/test_wizard.py:286` | method | `WizardTests.test_inventory_failure_is_reported_before_any_state_write` | Check inventory failure is reported before any state write.
+- `tests/test_wizard.py:287` | function | `WizardTests.test_inventory_failure_is_reported_before_any_state_write.unreadable` | Simulate an inaccessible inventory directory.
+- `tests/test_wizard.py:294` | method | `WizardTests.test_interactive_back_defer_review_quit_and_resume` | Check interactive back defer review quit and resume.
+- `tests/test_wizard.py:308` | method | `WizardTests.test_interrupted_input_preserves_accepted_answers` | Check interrupted input preserves accepted answers.
+- `tests/test_wizard.py:314` | method | `WizardTests.test_export_preview_no_overwrite_and_cli_invalid_input` | Check export preview no overwrite and cli invalid input.
+- `tests/test_wizard.py:329` | method | `WizardTests.test_host_question_api_is_read_only_and_respects_conditional_visibility` | Check host question api is read only and respects conditional visibility.

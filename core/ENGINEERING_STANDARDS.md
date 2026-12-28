@@ -13,6 +13,56 @@ descriptions against behavior. Keep generated or third-party code separate.
 When inspecting a project, never substitute the installed framework's map for
 the application's own map.
 
+## Determine scope before applying a rule
+
+Classify the operation and its destination independently. Use the configuration
+actually selected by the application. Inspect relevant launch profiles, runtime
+options, service bindings, test harnesses and deployment targets without
+recording secrets. A wizard selection is design context, never proof of a
+running environment. Follow the [environment policy](GLOBAL_INSTRUCTIONS.md).
+
+| Requested action | Use | Avoid |
+| --- | --- | --- |
+| Edit or debug a development feature | Local dependencies, development services and focused checks | Production sign-off, replica provisioning, test-only resets |
+| Run integration tests from a developer laptop | Isolated test runner and verified disposable resources | Switching the developer's whole environment or cleaning its database |
+| Develop a notification handler | Local delivery preview or approved development sink | Emailing production recipients to prove routing |
+| Local process resolves a live destination | Hold the remote write and verify the intended binding | Treating localhost or a debug build as authority to write live data |
+| Release a service | Actual target controls, rollback and authorized release gates | Carrying debug overrides, sample accounts or fixtures into production |
+
+Preserve universal protections such as secret handling, honest errors,
+authorization and data integrity. Record future release checks separately
+from local acceptance. Never turn a production-only check into a blocker
+for a local deliverable.
+
+## Application and game structure
+
+Start with reusable Domain, Logic and Data projects. Where a toolchain uses
+packages or modules, keep the same dependency boundaries. Domain owns values,
+entities and invariants. Logic depends on Domain and defines use cases and
+ports. Data depends on those contracts to implement storage and external
+adapters. Bind implementations at the host composition root. Never let Domain
+depend on a UI, engine renderer, storage provider or framework-specific SDK.
+
+Share business logic across web, mobile and desktop via compatible libraries
+or a versioned service API. Keep trusted checks on the server. Test that
+the same input produces the same domain outcome across hosts. For games,
+share reusable simulation, input and persistence mechanisms through engine
+contracts. Isolate each title's rules, assets, settings, save identifiers and
+version migrations. Test that loading one title cannot change another's saves.
+
+## Multilingual applications and games
+
+Externalize user-visible strings from the first feature, including validation,
+notifications, errors, game menus, HUD, dialogue, subtitles and accessibility
+labels. Domain results carry stable codes and parameters. Render translations
+at the delivery boundary using the user's language and persist that preference.
+Choose the user's locale, its supported parent and then the configured fallback.
+Use complete translatable messages, locale-aware dates, numbers, currency,
+plural forms and appropriate fonts. Verify missing keys, placeholder parity,
+language switching, layout expansion and bidirectional content. Keep saved
+data and API contracts culture-independent. Never assume the machine locale is
+the recipient's locale.
+
 ## SOLID throughout delivery
 
 | Principle | Apply it by | Evidence to look for | Avoid |

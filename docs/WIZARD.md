@@ -6,6 +6,24 @@ catalog contains 19 decision profiles derived from the existing blueprints.
 It collects decisions, not proof of current versions, working applications or
 store eligibility. Broader inventory-only technologies still need their own trees.
 
+## Shared decisions for applications and games
+
+Every profile collects environment-specific policies, shared Domain, Logic
+and Data boundaries, locales, exception and notification routing, and separate
+Log and Audit limits. Game profiles also identify reusable engine boundaries.
+These questions extend existing profiles without renaming saved answers.
+When resuming an older session, new decisions remain unanswered until resolved.
+Recheck actual environment evidence on each operation. A saved wizard answer
+cannot authorize writes or transform a development session into production.
+
+List the fallback locale first and use at least two distinct languages.
+For example, `["en","ar-KW"]` is a valid selection. Use positive whole
+numbers as text for each store's total MiB and retention days. Record limits
+for the deliverable's selected environment, and document other targets
+separately in the operating policy. Deferral keeps these decisions pending.
+Changing the environment policy reopens dependent quotas and routing.
+A completed decision is not proof that runtime storage stays within limits.
+
 ## Start and resume
 
 Run from the framework root (source checkout, installed snapshot, or the project's

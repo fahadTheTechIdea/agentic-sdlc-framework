@@ -1,5 +1,88 @@
 {
   "schema_version": 1,
+  "shared_decisions": [
+    {
+      "binding": "L01.environment_rules",
+      "question": "Which project settings select each environment and which rules apply only there? Inspect existing configuration first. Keep development separate from test setup and production gates. Recheck the actual target at execution.",
+      "depends": ["L01.targets"]
+    },
+    {
+      "binding": "L02.shared_projects",
+      "question": "Which existing or planned Domain, Data and Logic projects serve all clients? Identify the shared contracts and dependency boundaries.",
+      "game_question": "Which Domain, Data and Logic projects and shared engine modules are reused? Separate game-specific content, rules and saves from the engine.",
+      "depends": [
+        "L01.targets",
+        "L02.variant"
+      ]
+    },
+    {
+      "binding": "L03.locales",
+      "question": "List the fallback language first, then at least one other language. Use language tags such as en, ar-KW. Include catalogs from the first release.",
+      "depends": [
+        "L01.targets"
+      ],
+      "choices": [
+        "en",
+        "ar",
+        "fr",
+        "es",
+        "de",
+        "zh-Hans",
+        "ja"
+      ]
+    },
+    {
+      "binding": "L06.log_mib",
+      "question": "Hard Log Service storage budget in MiB, including rotated segments and local queues?",
+      "depends": [
+        "L06.services",
+        "L01.environment_rules"
+      ]
+    },
+    {
+      "binding": "L06.audit_mib",
+      "question": "Separate hard Audit Service storage budget in MiB, including retained local segments and queues?",
+      "depends": [
+        "L06.services",
+        "L01.environment_rules"
+      ]
+    },
+    {
+      "binding": "L06.log_days",
+      "question": "Log retention window in days before age-based recycling?",
+      "depends": [
+        "L06.services",
+        "L01.environment_rules"
+      ]
+    },
+    {
+      "binding": "L06.audit_days",
+      "question": "Audit retention window in days before policy-authorized archival or expiry? Preserve held evidence.",
+      "depends": [
+        "L06.services",
+        "L01.environment_rules"
+      ]
+    },
+    {
+      "binding": "L06.capacity_policy",
+      "question": "How will each store reserve capacity before writes, rotate, recycle eligible records, alert and handle a full store without losing protected audit evidence?",
+      "depends": [
+        "L06.log_mib",
+        "L06.audit_mib",
+        "L06.log_days",
+        "L06.audit_days"
+      ]
+    },
+    {
+      "binding": "L06.notification_routes",
+      "question": "How are exceptions and ordinary events logged and audited once? Specify localized UI toasts, email and file routing, redaction, recipients, bounded retries and emergency reporting.",
+      "depends": [
+        "L03.locales",
+        "L06.services",
+        "L06.capacity_policy"
+      ]
+    }
+  ],
   "profiles": [
     {
       "id": "dotnet.blazor.web",

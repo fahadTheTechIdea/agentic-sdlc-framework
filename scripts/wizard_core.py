@@ -66,10 +66,29 @@ def read_json(path):
     return json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=unique, parse_constant=constant)
 
 
+def shared_nodes(p, decisions):
+    """Bind common choices to this deliverable without replacing existing answer IDs."""
+    def node_id(binding):
+        layer, key = binding.split('.', 1)
+        return f"{layer}.{p['id']}.{key}"
+
+    for item in decisions:
+        binding = item['binding']
+        layer = binding.split('.')[0]
+        prompt = item['question']
+        if p['family'] == 'game':
+            prompt = item.get('game_question', prompt)
+        choices = item.get('choices', [])
+        yield dict(id=node_id(binding), group=layer, owner=layer, binding=binding,
+                   question=prompt, type='multi' if choices else 'text', choices=choices,
+                   allow_na=False, depends_on=[node_id(dep) for dep in item['depends']])
+
+
 def load_catalog(path):
     data = read_json(path)
     require(isinstance(data, dict) and type(data.get('schema_version')) is int and data['schema_version'] == 1, 'Unsupported catalog schema')
     require(isinstance(data.get('profiles'), list) and data['profiles'], 'Catalog needs profiles')
+    decisions = data.pop('shared_decisions', [])
     ids = set()
     for p in data['profiles']:
         require(isinstance(p, dict), 'Profile must be an object')
@@ -82,6 +101,12 @@ def load_catalog(path):
         require(isinstance(p.get('nodes'), list) and p['nodes'], f'{pid}: missing nodes')
         groups = LAYERS + (GAMES if p['family'] == 'game' else ())
         require(isinstance(p.get('roots'), dict) and set(p['roots']) == set(groups), f'{pid}: incomplete layer roots')
+        if decisions:
+            # Keep each existing question in order and append decisions within its layer.
+            additions = list(shared_nodes(p, decisions))
+            for n in additions:
+                last = max((i for i, old in enumerate(p['nodes']) if old['group'] == n['group']), default=-1)
+                p['nodes'].insert(last + 1, n)
         nodes, bindings = {}, set()
         for n in p['nodes']:
             require(isinstance(n, dict), f'{pid}: invalid node')
@@ -148,6 +173,14 @@ def validate_value(node, value):
         require(len(value) == len(set(value)), 'Duplicate selections')
     else:
         require(nonempty(value), 'Expected nonempty text')
+    if node['binding'] == 'L03.locales':
+        require(all(re.fullmatch(r'[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8})*', tag) for tag in value),
+                'Use language tags such as ar-KW or en')
+        require(len({tag.lower() for tag in value}) == len(value), 'Duplicate locale')
+        require(len({tag.split('-')[0].lower() for tag in value}) >= 2,
+                'Select at least two distinct languages, fallback first')
+    if node['binding'] in ('L06.log_mib', 'L06.audit_mib', 'L06.log_days', 'L06.audit_days'):
+        require(re.fullmatch(r'[1-9][0-9]*', value), 'Enter a positive whole number')
     # Choices permit explicit custom text; it remains a user choice, not qualified support.
 
 
@@ -311,6 +344,12 @@ def questions(state, catalog):
 def summary(state, catalog):
     lines = [f"# Project decisions: {state['name']}", '', f"Mode: {state['mode']}; project: {state['project_root']}", '',
              'Decision collection only. Technology compatibility, application checks and store gates remain not_run.', '']
+    lines.extend([
+        '## Execution rules', '',
+        'Resolve the actual environment per action. Saved decisions never authorize live operations.',
+        'Keep development independent of test fixtures and production gates.',
+        'Share Domain, Logic and Data across clients and engine modules across titles.',
+        'Use multilingual resources and distinct bounded log and audit policies.', ''])
     for did, d in state['deliverables'].items():
         p = profile(catalog, d['profile'])
         lines += [f"## {did}: {p['id']} (profile revision {p['revision']})", '', f"Blueprint: {p['blueprint']}", '']

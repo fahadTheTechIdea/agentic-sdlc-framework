@@ -49,10 +49,51 @@ class WizardTests(unittest.TestCase):
         self.bad_catalog(lambda d: d['profiles'][0]['roots'].pop('L07'))
         self.bad_catalog(lambda d: d['profiles'].append(deepcopy(d['profiles'][0])))
         self.bad_catalog(lambda d: d['profiles'][0]['nodes'][1].update(binding=d['profiles'][0]['nodes'][0]['binding']))
-        self.bad_catalog(lambda d: d['profiles'][0]['nodes'][0].update(depends_on=[d['profiles'][0]['nodes'][2]['id']]))
+        self.bad_catalog(lambda d: d['profiles'][0]['nodes'][0].update(depends_on=[self.node('variant')]))
         self.bad_catalog(lambda d: d['profiles'][0]['nodes'][5].update(when={'node': 'missing', 'equals': 'x'}))
         self.bad_catalog(lambda d: d['profiles'][0].update(conflicts=[{'node': 'missing'}]))
         self.bad_catalog(lambda d: d['profiles'][0].update(blueprint='../outside.md'))
+
+    def test_shared_defaults_cover_every_profile(self):
+        for p in self.catalog['profiles']:
+            nodes = {n['binding']: n for n in p['nodes']}
+            for binding in ('L01.environment_rules', 'L02.shared_projects', 'L03.locales', 'L06.log_mib',
+                            'L06.audit_mib', 'L06.log_days', 'L06.audit_days',
+                            'L06.capacity_policy', 'L06.notification_routes'):
+                self.assertFalse(nodes[binding]['allow_na'])
+            if p['family'] == 'game':
+                self.assertIn('engine', nodes['L02.shared_projects']['question'])
+
+    def test_environment_policy_changes_reopen_limits_without_changing_scope(self):
+        self.answer('environment_rules', 'Development uses local providers', 'L01')
+        self.answer('delivery', 'plan_only', 'L08')
+        self.answer('log_mib', '16', 'L06')
+        self.answer('audit_days', '30', 'L06')
+        self.answer('environment_rules', 'Test uses isolated fixtures', 'L01')
+        answers = self.state['deliverables']['main']['answers']
+        self.assertEqual(answers[self.node('log_mib', 'L06')]['status'], 'needs_review')
+        self.assertEqual(answers[self.node('audit_days', 'L06')]['status'], 'needs_review')
+        self.assertEqual(answers[self.node('delivery', 'L08')]['status'], 'resolved')
+
+    def test_multilingual_and_storage_limits(self):
+        for invalid in (['en'], ['en-GB', 'en-US'], ['en', 'EN'], ['en', '  ']):
+            with self.assertRaises(ValueError):
+                self.answer('locales', invalid, 'L03')
+        self.answer('locales', ['ar-KW', 'en'], 'L03')
+        for key in ('log_mib', 'audit_mib', 'log_days', 'audit_days'):
+            for value in ('0', '-1', 'unlimited', '1.5'):
+                with self.assertRaises(ValueError):
+                    self.answer(key, value, 'L06')
+            self.answer(key, '30', 'L06')
+        self.answer('capacity_policy', 'Rotate eligible records and alert', 'L06')
+        self.answer('audit_mib', '64', 'L06')
+        answers = self.state['deliverables']['main']['answers']
+        self.assertEqual(answers[self.node('capacity_policy', 'L06')]['status'], 'needs_review')
+        self.assertEqual(answers[self.node('log_mib', 'L06')]['value'], '30')
+        self.assertIn('ar-KW', summary(self.state, self.catalog))
+        answers[self.node('log_days', 'L06')]['value'] = '0'
+        with self.assertRaises(ValueError):
+            validate_session(self.state, self.catalog)
 
     def test_profiles_have_distinct_questions_and_all_game_groups(self):
         self.assertEqual(len(self.catalog['profiles']), 19)
@@ -257,10 +298,12 @@ class WizardTests(unittest.TestCase):
         state, _ = load_session(self.path, self.catalog)
         self.assertEqual(state['deliverables']['main']['answers'][self.node('intent', 'L01')]['value'], 'revised purpose')
         self.assertEqual(state['deliverables']['main']['answers'][self.node('targets', 'L01')]['value'], None)
-        result = self.cli('run', self.path, stdin='browser\nweb_app\n:quit\n')
+        result = self.cli('run', self.path, stdin='browser\ndevelopment uses local providers\nweb_app\n:quit\n')
         self.assertEqual(result.returncode, 0, result.stderr)
         state, _ = load_session(self.path, self.catalog)
-        self.assertEqual(state['deliverables']['main']['answers'][self.node('variant')]['value'], 'web_app')
+        answers = state['deliverables']['main']['answers']
+        self.assertEqual(answers[self.node('environment_rules', 'L01')]['value'], 'development uses local providers')
+        self.assertEqual(answers[self.node('variant')]['value'], 'web_app')
 
     def test_interrupted_input_preserves_accepted_answers(self):
         result = self.cli('start', self.root, '--profile', 'godot.gdscript.game', '--write', '--interactive', stdin='Puzzle prototype\n')
