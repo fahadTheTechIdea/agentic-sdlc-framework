@@ -23,7 +23,7 @@ SOURCE = {'.py', '.cs', '.fs', '.js', '.ts', '.tsx', '.jsx', '.vue', '.go', '.ja
           '.css', '.html', '.xaml', '.sh', '.ps1', '.csproj', '.sql', '.resx',
           '.c', '.cc', '.cxx', '.hpp', '.m', '.mm', '.kts', '.scala', '.lua', '.vb', '.vbproj',
           '.fsproj', '.mjs', '.cjs', '.mts', '.cts', '.svelte', '.scss', '.bash', '.psm1',
-          '.ex', '.exs', '.r', '.zig', '.uproject'}
+          '.ex', '.exs', '.r', '.zig', '.uproject', '.tscn', '.tres', '.gdshader', '.gdshaderinc', '.gdextension'}
 SKIP = {'.git', '.sdlc', '.agentic-framework', '.venv', 'venv', 'node_modules', 'bin', 'obj',
         'dist', 'build', '.next', '.nuxt', '.angular', 'coverage', 'vendor', '.vs', '.godot', '__pycache__', '.claude', '.codex', '.agents', '.idea'}
 SIGNALS = {
@@ -33,8 +33,24 @@ SIGNALS = {
     'localization': r'locale|translat|locali[sz]|language|\.resx|ترجم',
     'operations': r'audit|notification|logging|retention|exception',
     'architecture': r'domain|architecture|database|migration|refactor|shared contract|schema',
-    'game': r'\bgame\b|project\.godot|\.uproject|unity|لعبة',
+    'game': r'\bgames?\b|\.uproject|\bunity\b|لعبة',
+    'godot': r'\b(?:godot(?:4)?|gdscript|gdextension|animationtree|packedscene)\b|\bexport_presets\.cfg\b|\.(?:gd|tscn|tres|gdshader|gdshaderinc|gdextension)\b|غودوت|جودوت',
 }
+
+
+def source_path(path):
+    path = Path(path)
+    return path.suffix.lower() in SOURCE or path.name.lower() in ('project.godot', 'export_presets.cfg')
+
+
+def godot_project(root):
+    project = root / 'project.godot'
+    return not redirected(project) and project.is_file()
+
+
+def specialist_skills(areas):
+    return [skill for area, skill in (('godot', 'sdlc-godot'), ('identity', 'sdlc-beep-identity'))
+            if area in areas]
 
 
 def signals(text):
@@ -95,12 +111,18 @@ def route(prompt, context=(), previous=None):
         design_review |= previous.get('design_review') is True
     research = research or design_review
     detected = signals(text)
+    # A new project may have a plan but no files yet. Retain recognized
+    # topics for direct references to that work, never tool permissions.
+    if (previous and 'godot' in previous.get('areas', ()) and
+            re.fullmatch(r'(?:please )?(?:continue and )?(?:fix|implement|build|update|review|repair|debug) '
+                         r'(?:this|it|that|the plan)[.!?]*|(?:أصلح|اصلح|نفذ) هذا[.!?]*', text)):
+        detected.update(set(previous['areas']) & SIGNALS.keys())
     if previous and continuing and intent in ('resume', 'plan', 'review'):
         detected.update(previous['areas'])
     if intent == 'resume' or (intent == 'fix' and re.fullmatch(
             r'(?:please )?(?:fix|repair|debug|أصلح|اصلح)(?: (?:this|it|that|هذا|the bug|this bug))?[.!?]*', text)):
         detected.update(set(context) & SIGNALS.keys())
-    detected.update(set(context) & {'game', 'security'})
+    detected.update(set(context) & {'game', 'godot', 'security'})
     major = bool(re.search(r'\b(major (update|change|upgrade|release|migration)|breaking change|cross-system migration|full rewrite)\b', text))
     if re.search(r"\b(?:no|not|never|without|isn['’]?t) (?:a |any )?(?:major|breaking|full rewrite|cross-system)", text):
         major = False
@@ -120,8 +142,7 @@ def route(prompt, context=(), previous=None):
         skills.append('sdlc-planning')
     if previous and continuing:
         written_plan |= previous.get('written_plan') is True
-    if 'identity' in detected:
-        skills.append('sdlc-beep-identity')
+    skills.extend(specialist_skills(detected))
     if intent in ('fix', 'feature', 'create'):
         skills.append('sdlc-implementation')
     skills.append('sdlc-verification')
@@ -222,6 +243,9 @@ def snapshot(root):
     files, areas, markers = {}, set(), set()
     if root == Path.home() or root == root.parent:
         return dict(files={}, areas=[], markers=[], partial=True)
+    # A large import or asset folder can exhaust the bounded walk first.
+    if godot_project(root):
+        areas.add('godot')
     trackers, maps = [], []
     for name in ('plans/enhancements/MASTER_TRACKER.md', 'MASTER_TRACKER.md', 'docs/MASTER_TRACKER.md'):
         candidate = root / name
@@ -258,7 +282,7 @@ def snapshot(root):
                 if entry.name.lower() in ('master_tracker.md', 'handoff.md', 'code_map.md',
                                           'agents.md', 'claude.md', 'project.godot', 'package.json'):
                     markers.add(entry.name.lower())
-                if path.suffix.lower() in SOURCE or entry.name == 'project.godot':
+                if source_path(path):
                     areas.update(signals(entry.name))
                     stat = entry.stat(follow_symlinks=False)
                     files[path.relative_to(root).as_posix()] = [stat.st_mtime_ns, stat.st_size]

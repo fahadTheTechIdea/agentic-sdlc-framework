@@ -5,7 +5,7 @@ description: Plan, design, build, debug, test, review or resume software project
 
 # Software development orchestrator
 
-Standalone edition 1.6.1. All workflows are in this file. Use the
+Standalone edition 1.7.0. All workflows are in this file. Use the
 relevant sections directly. Never require another skill, plugin, framework
 checkout, network download or extra agent to run this procedure. Use the
 target project's tools for its own build and tests when available.
@@ -289,6 +289,22 @@ an unresolved decision materially affects correctness, safety or scope.
   within scope. A planning request stays planning-only until changed.
 - **Incident or migration.** Assess impact, protect data, establish recovery,
   dry-run where possible and verify results. Separate containment from fixes.
+
+## Godot games and applications
+
+Detect Godot from the request, project.godot, GDScript, .tscn or .tres files,
+including short fixes. In a full kit apply sdlc-godot automatically.
+Respect the engine pin. For 4.7, check renderer and export support early,
+especially C# Web incompatibility. Compose typed child components and signals.
+Keep Domain, Logic and Data reusable. Share immutable Resource definitions
+and isolate mutable state per actor or document. Verify two instances.
+Use AnimationPlayer for clips or drive AnimationTree parameters per instance
+for blending. Keep physics and root motion under one movement owner.
+Use Control, Containers, focus and shared Themes for apps. Route shortcuts
+through the same commands. Test document recovery and undo where applicable.
+Use translation catalogs, plurals and live locale switching. Check RTL,
+glyphs, clipping and exported fonts. Review GDScript map entries manually.
+Verify the affected scene and device locally and report untested targets.
 
 ## Beep IdentityServer
 

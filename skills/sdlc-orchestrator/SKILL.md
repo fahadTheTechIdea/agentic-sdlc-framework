@@ -217,6 +217,7 @@ artifacts in the project's existing locations.
 | Unclear requirements, a feature specification or SDD | `skills/sdlc-specification/SKILL.md` |
 | Boundaries, SOLID tradeoffs, architecture decision | `skills/sdlc-architecture/SKILL.md` |
 | Ownership, phase sequencing and risk | `skills/sdlc-planning/SKILL.md` |
+| Godot games, apps, plugins, project.godot, GDScript, scenes or Resources | Automatically use `skills/sdlc-godot/SKILL.md` for planning through verification, including short fixes. |
 | Authentication, registration, account management, callbacks or identity across clients | `skills/sdlc-beep-identity/SKILL.md` and the existing wizard decisions |
 | Implementation or regression fix | `skills/sdlc-implementation/SKILL.md` |
 | Claims, tests, review and completion gates | `skills/sdlc-verification/SKILL.md` |

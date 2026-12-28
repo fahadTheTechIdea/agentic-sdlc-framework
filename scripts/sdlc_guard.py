@@ -11,7 +11,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from sdlc_policy import SOURCE, RULES, SIGNALS, route, signals, landmarks, planning_check, push_risk, requested_operations, snapshot, source_checks, test_status, tool_policy
+from sdlc_policy import godot_project, source_path, specialist_skills, RULES, SIGNALS, route, signals, landmarks, planning_check, push_risk, requested_operations, snapshot, source_checks, test_status, tool_policy
 from project_map import HEADER, SUPPORTED, InvalidSources, map_destination, synchronize
 from wizard_core import atomic_write, digest, read_json, safe_destination
 
@@ -80,6 +80,10 @@ def instructions(plan):
         message += 'Carry requirements and design through implementation, verification and review in this task. '
     elif plan['intent'] == 'resume':
         message += 'Reconcile the saved plan and unresolved checks before resuming. No prior permissions transfer. '
+    if 'godot' in plan['areas']:
+        message += ('Apply skills/sdlc-godot/SKILL.md to the owning project. Check scene components, '
+                    'Resource lifetime, AnimationTree where used, multilingual UI and export targets. '
+                    'Review GDScript map coverage manually. ')
     for area, file in {'identity': 'docs/BEEP_REGISTRATION.md', 'security': 'docs/ASPNET_SECURITY.md',
                        'publishing': 'core/PUBLISHING_REQUIREMENTS.md', 'operations': 'core/LOGGING_AUDIT_NOTIFICATIONS.md',
                        'localization': 'core/ENGINEERING_STANDARDS.md', 'game': 'docs/WIZARD.md'}.items():
@@ -225,7 +229,8 @@ def process(event, data, host):
                      if x in saved.get('layers', [])]
             if known:
                 note = ' Previous project hints to recheck: ' + ', '.join(known)
-        return context(kind, instructions(route('continue', previous=prior)) + note)
+        areas = ('godot',) if godot_project(root) else ()
+        return context(kind, instructions(route('continue', areas, previous=prior)) + note)
     if kind == 'UserPromptSubmit':
         prompt = event['prompt']
         expected = digest(path) if path.exists() else None
@@ -316,7 +321,8 @@ def process(event, data, host):
                     return {'hookSpecificOutput': {'hookEventName': kind, 'permissionDecision': 'deny',
                             'permissionDecisionReason': 'Read-only scope excludes source edits.'}}
                 return context(kind, 'Only write explicitly requested plan or review artifacts.')
-            if state and (not paths or any(Path(p).suffix.lower() in SOURCE for p in paths)):
+            extra = signals(' '.join(paths)) - set(state['plan']['areas'])
+            if state and (not paths or any(source_path(p) for p in paths)):
                 inventory = snapshot(root)
                 issue = automatic_map(root, state, inventory, paths)
                 if issue and not state.get('map_pending'):
@@ -328,14 +334,16 @@ def process(event, data, host):
                 if not issue:
                     _, issue = planning_check(root, state['baseline'], inventory, state['plan'].get('written_plan'), state['plan'].get('design_review'))
                 if issue:
+                    if 'godot' in extra:
+                        issue = 'Apply skills/sdlc-godot/SKILL.md before this edit. ' + issue
                     return {'hookSpecificOutput': {'hookEventName': kind, 'permissionDecision': 'deny',
                             'permissionDecisionReason': issue}}
-            if state and signals(' '.join(paths)) - set(state['plan']['areas']):
-                areas = signals(' '.join(paths)) | set(state['plan']['areas'])
+            if extra:
                 current = state['plan']
-                current['areas'] = sorted(areas)
-                if 'identity' in areas and 'sdlc-beep-identity' not in current['skills']:
-                    current['skills'] += ['sdlc-beep-identity', 'sdlc-review-cycle']
+                current['areas'] = sorted(extra | set(current['areas']))
+                current['skills'].extend(specialist_skills(extra))
+                if 'identity' in extra:
+                    current['skills'].append('sdlc-review-cycle')
                 current['skills'] = list(dict.fromkeys(current['skills']))
                 state['last_plan'] = current
                 save(path, state, expected)
@@ -355,7 +363,7 @@ def process(event, data, host):
         status = test_status(command, event.get('tool_response')) if tool.lower() in (
             'bash', 'powershell', 'shell', 'exec_command', 'shell_command', 'terminal') else None
         if edit:
-            if not paths or any(Path(p).suffix.lower() in SOURCE for p in paths):
+            if not paths or any(source_path(p) for p in paths):
                 state['edited'] = True
                 if state['test'] == 'observed':
                     state['test'] = 'not_run'

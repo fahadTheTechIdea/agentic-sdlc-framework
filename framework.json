@@ -1,6 +1,6 @@
 {
   "name": "agentic-sdlc-framework",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "skills": [
     "sdlc-orch",
     "sdlc-orchestrator",
@@ -11,7 +11,8 @@
     "sdlc-verification",
     "sdlc-review-cycle",
     "sdlc-handoff",
-    "sdlc-beep-identity"
+    "sdlc-beep-identity",
+    "sdlc-godot"
   ],
   "required_files": [
     "plans/enhancements/P34_WINDOWS.md",
@@ -210,6 +211,10 @@
     "skills/sdlc-beep-identity/agents/openai.yaml",
     ".agents/skills/sdlc-beep-identity/SKILL.md",
     ".claude/skills/sdlc-beep-identity/SKILL.md",
+    "skills/sdlc-godot/SKILL.md",
+    "skills/sdlc-godot/agents/openai.yaml",
+    ".agents/skills/sdlc-godot/SKILL.md",
+    ".claude/skills/sdlc-godot/SKILL.md",
     "core/AUTO_START.md",
     "scripts/beep_registration.py",
     "docs/BEEP_REGISTRATION.md",

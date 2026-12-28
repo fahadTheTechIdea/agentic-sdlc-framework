@@ -36,6 +36,10 @@ missing decisions that materially affect the work.
   open decisions and handoff. Keep read-only requests read-only. Review
   significant changes through the review cycle. Record unverified behavior.
 
+For Godot games, applications and plugins apply the bundled sdlc-godot
+procedure automatically, including existing projects and short fixes.
+Use the pinned engine version and distinguish a game from a tool or app.
+
 For every path consider security, Beep identity, publishing, verification,
 review and handoff automatically. Apply the controls that affect the project
 and change. Never require configuring unrelated services or completing a

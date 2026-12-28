@@ -128,6 +128,7 @@ class FullInstallTests(unittest.TestCase):
                 self.assertTrue((root / "core/GLOBAL_INSTRUCTIONS.md").is_file())
                 self.assertTrue((root / "scripts/aspnet_security.py").is_file())
                 self.assertTrue((root / "security/AspNetCore/Sdlc.Security.AspNetCore.csproj").is_file())
+                self.assertIn("AnimationTree", (root / "skills/sdlc-godot/SKILL.md").read_text(encoding="utf-8"))
                 self.assertIn("security verify", (root / "skills/sdlc-orchestrator/SKILL.md").read_text(encoding="utf-8"))
         for config in (self.home / ".codex/hooks.json", self.home / ".claude/settings.json"):
             hooks = json.loads(config.read_text(encoding="utf-8"))["hooks"]

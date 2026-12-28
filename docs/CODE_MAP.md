@@ -204,29 +204,32 @@
 
 - `scripts/sdlc_guard.py:30` | function | `context` | Return event-specific host context without raw project data.
 - `scripts/sdlc_guard.py:34` | function | `instructions` | Resolve skills and compose design and verification guidance.
-- `scripts/sdlc_guard.py:91` | function | `state_key` | Isolate stored project and session metadata by identifier.
-- `scripts/sdlc_guard.py:95` | function | `save` | Persist bounded assessment data through the shared atomic writer.
-- `scripts/sdlc_guard.py:100` | function | `history` | Read previous project routing hints from the allowlist.
-- `scripts/sdlc_guard.py:110` | function | `automatic_map` | Apply project map synchronization at authorized lifecycle events.
-- `scripts/sdlc_guard.py:137` | function | `evaluate` | Compare changed sources and current test observations for completion.
-- `scripts/sdlc_guard.py:201` | function | `process` | Handle lifecycle events and enforce local tool and completion checks.
-- `scripts/sdlc_guard.py:408` | function | `main` | Dispatch hook input or preview and report commands.
+- `scripts/sdlc_guard.py:95` | function | `state_key` | Isolate stored project and session metadata by identifier.
+- `scripts/sdlc_guard.py:99` | function | `save` | Persist bounded assessment data through the shared atomic writer.
+- `scripts/sdlc_guard.py:104` | function | `history` | Read previous project routing hints from the allowlist.
+- `scripts/sdlc_guard.py:114` | function | `automatic_map` | Apply project map synchronization at authorized lifecycle events.
+- `scripts/sdlc_guard.py:141` | function | `evaluate` | Compare changed sources and current test observations for completion.
+- `scripts/sdlc_guard.py:205` | function | `process` | Handle lifecycle events and enforce local tool and completion checks.
+- `scripts/sdlc_guard.py:416` | function | `main` | Dispatch hook input or preview and report commands.
 
 ## scripts/sdlc_policy.py
 
-- `scripts/sdlc_policy.py:40` | function | `signals` | Extract supported topic names without retaining user text.
-- `scripts/sdlc_policy.py:44` | function | `route` | Classify user intent and select applicable skills and scope.
-- `scripts/sdlc_policy.py:135` | function | `landmarks` | Summarize project layer and service path hints.
-- `scripts/sdlc_policy.py:142` | function | `tracker_rows` | Fingerprint map review entries without recording tracker text.
-- `scripts/sdlc_policy.py:153` | function | `linked_document` | Resolve a bounded project-local Markdown link without following redirects.
-- `scripts/sdlc_policy.py:169` | function | `reviewed_design` | Check distinct project documents and the recorded review decision before code.
-- `scripts/sdlc_policy.py:189` | function | `planning_check` | Require current tracker evidence and a plan for scoped changes.
-- `scripts/sdlc_policy.py:220` | function | `snapshot` | Collect bounded source file metadata without loading project instructions.
-- `scripts/sdlc_policy.py:269` | function | `requested_operations` | Separate explicit operation categories for this prompt.
-- `scripts/sdlc_policy.py:290` | function | `tool_policy` | Identify direct remote operations, provisioning and broad tests.
-- `scripts/sdlc_policy.py:322` | function | `push_risk` | Check the local push target for automatic or ambiguous workflow triggers.
-- `scripts/sdlc_policy.py:359` | function | `test_status` | Interpret known local test results conservatively.
-- `scripts/sdlc_policy.py:388` | function | `source_checks` | Inspect changed Python definitions and exception handlers.
+- `scripts/sdlc_policy.py:41` | function | `source_path` | Classify source and Godot configuration edits for inventory and workflow checks.
+- `scripts/sdlc_policy.py:46` | function | `godot_project` | Recognize a regular project.godot marker without following redirects.
+- `scripts/sdlc_policy.py:51` | function | `specialist_skills` | Resolve shared specialist skill IDs from detected areas on prompts and edits.
+- `scripts/sdlc_policy.py:56` | function | `signals` | Extract supported topic names without retaining user text.
+- `scripts/sdlc_policy.py:60` | function | `route` | Classify user intent and select applicable skills and scope.
+- `scripts/sdlc_policy.py:156` | function | `landmarks` | Summarize project layer and service path hints.
+- `scripts/sdlc_policy.py:163` | function | `tracker_rows` | Fingerprint map review entries without recording tracker text.
+- `scripts/sdlc_policy.py:174` | function | `linked_document` | Resolve a bounded project-local Markdown link without following redirects.
+- `scripts/sdlc_policy.py:190` | function | `reviewed_design` | Check distinct project documents and the recorded review decision before code.
+- `scripts/sdlc_policy.py:210` | function | `planning_check` | Require current tracker evidence and a plan for scoped changes.
+- `scripts/sdlc_policy.py:241` | function | `snapshot` | Collect bounded source file metadata without loading project instructions.
+- `scripts/sdlc_policy.py:293` | function | `requested_operations` | Separate explicit operation categories for this prompt.
+- `scripts/sdlc_policy.py:314` | function | `tool_policy` | Identify direct remote operations, provisioning and broad tests.
+- `scripts/sdlc_policy.py:346` | function | `push_risk` | Check the local push target for automatic or ambiguous workflow triggers.
+- `scripts/sdlc_policy.py:383` | function | `test_status` | Interpret known local test results conservatively.
+- `scripts/sdlc_policy.py:412` | function | `source_checks` | Inspect changed Python definitions and exception handlers.
 
 ## scripts/sync_adapters.py
 
@@ -363,12 +366,12 @@
 - `tests/test_full_install.py:63` | method | `FullInstallTests.test_profile_release_integrity` | Check equal-size edits, absent files, hard links and incomplete archive rejection.
 - `tests/test_full_install.py:85` | method | `FullInstallTests.test_reuse_rejects_extra_files` | Reject an unexpected installed file, preserve settings and retry after resolving the conflict.
 - `tests/test_full_install.py:102` | method | `FullInstallTests.test_install_reinstall_upgrade_and_preserve_edits` | Check install reinstall upgrade and preserve edits.
-- `tests/test_full_install.py:151` | method | `FullInstallTests.test_failed_second_host_is_retryable` | Check rollback of Codex settings and retry after a Claude destination conflict.
-- `tests/test_full_install.py:169` | method | `FullInstallTests.test_profile_lock_and_legacy_empty_folder` | Verify exclusive profile access, custom content protection and recovery of abandoned skill directories.
-- `tests/test_full_install.py:189` | method | `FullInstallTests.test_shell_rollback_preserves_late_edits` | Check that a conflict keeps user edits and backups while unrelated writes are undone.
-- `tests/test_full_install.py:209` | method | `FullInstallTests.test_shell_second_host_failure_and_retry` | Confirm failed Claude setup restores Codex files and a later shell retry succeeds.
-- `tests/test_full_install.py:226` | method | `FullInstallTests.test_codex_override_and_preserved_custom_routing` | Check active override routing and preserve user-edited instructions.
-- `tests/test_full_install.py:240` | method | `FullInstallTests.test_refuse_linked_destination` | Check refuse linked destination.
+- `tests/test_full_install.py:152` | method | `FullInstallTests.test_failed_second_host_is_retryable` | Check rollback of Codex settings and retry after a Claude destination conflict.
+- `tests/test_full_install.py:170` | method | `FullInstallTests.test_profile_lock_and_legacy_empty_folder` | Verify exclusive profile access, custom content protection and recovery of abandoned skill directories.
+- `tests/test_full_install.py:190` | method | `FullInstallTests.test_shell_rollback_preserves_late_edits` | Check that a conflict keeps user edits and backups while unrelated writes are undone.
+- `tests/test_full_install.py:210` | method | `FullInstallTests.test_shell_second_host_failure_and_retry` | Confirm failed Claude setup restores Codex files and a later shell retry succeeds.
+- `tests/test_full_install.py:227` | method | `FullInstallTests.test_codex_override_and_preserved_custom_routing` | Check active override routing and preserve user-edited instructions.
+- `tests/test_full_install.py:241` | method | `FullInstallTests.test_refuse_linked_destination` | Check refuse linked destination.
 
 ## tests/test_guard.py
 
@@ -378,23 +381,28 @@
 - `tests/test_guard.py:37` | method | `GuardTests.test_remote_boundaries` | Keep read, push, workflow and local operations separate.
 - `tests/test_guard.py:48` | method | `GuardTests.test_push_trigger_gate` | Verify trigger checks and single-use push scope with local fixtures.
 - `tests/test_guard.py:62` | method | `GuardTests.test_focused_tests` | Distinguish targeted commands, broad runs and incomplete evidence.
-- `tests/test_guard.py:71` | method | `GuardTests.test_both_hosts` | Verify host tool decisions, topic updates and prompt privacy.
-- `tests/test_guard.py:84` | method | `GuardTests.test_plan_and_resume` | Protect plan scope and resume prior project skills.
-- `tests/test_guard.py:91` | method | `GuardTests.test_missing_evidence_and_loop_guard` | Check completion intervention and bounded continuation.
-- `tests/test_guard.py:102` | method | `GuardTests.test_current_local_output` | Detect source edits after a successful test observation.
-- `tests/test_guard.py:120` | method | `GuardTests.test_silent_handler` | Identify Python handlers that discard failures.
-- `tests/test_guard.py:124` | method | `GuardTests.test_merge_preserves_user_settings` | Ensure hook upgrades preserve other settings and protect user edits.
-- `tests/test_guard.py:138` | method | `GuardTests.test_route_boundaries` | Check intent, test scope and operation separation.
-- `tests/test_guard.py:158` | method | `GuardTests.test_evidence_isolation` | Keep failures open until the affected local check succeeds.
-- `tests/test_guard.py:172` | method | `GuardTests.test_continuations` | Check read-only continuation, report lifetime and reminder scope.
-- `tests/test_guard.py:189` | method | `GuardTests.test_exact_map` | Reject stale and unrelated declaration rows.
-- `tests/test_guard.py:200` | method | `GuardTests.test_feature_research` | Verify feature research routing, continuation and source reminders for both hosts.
-- `tests/test_guard.py:217` | method | `GuardTests.test_planning_gate` | Check tracker freshness, map links, written plans and single-step exceptions on both hosts.
-- `tests/test_guard.py:247` | method | `GuardTests.test_design_review` | Verify document review, blocked decisions, stale inputs and continuation for both hosts.
-- `tests/test_guard.py:282` | method | `GuardTests.test_all_host_routes` | Exercise automatic skill coverage and rule reports across both host event streams.
-- `tests/test_guard.py:300` | method | `GuardTests.test_read_only_and_missing_turn` | Protect edits and provisioning when a turn is missing or explicitly read-only.
-- `tests/test_guard.py:313` | method | `GuardTests.test_command_freshness` | Check separate command timestamps after source changes.
-- `tests/test_guard.py:328` | method | `GuardTests.test_scoped_access_and_resume` | Confirm one-use read permissions and cross-session specialist retention.
+- `tests/test_guard.py:71` | method | `GuardTests.test_godot_routing` | Select Godot for engine requests and preserve identity, planning and unrelated engine boundaries.
+- `tests/test_guard.py:83` | method | `GuardTests.test_godot_project_and_resume` | Check existing Godot project detection, short prompts and resume on both hosts.
+- `tests/test_guard.py:93` | method | `GuardTests.test_godot_startup_and_followup` | Verify Godot context at startup and across short requests before project files exist.
+- `tests/test_guard.py:110` | method | `GuardTests.test_godot_configuration_gates` | Check planning, read-only and push restrictions across both host edit formats.
+- `tests/test_guard.py:126` | method | `GuardTests.test_godot_first_scene_edit` | Activate Godot guidance on the first scene edit without an engine prompt.
+- `tests/test_guard.py:145` | method | `GuardTests.test_both_hosts` | Verify host tool decisions, topic updates and prompt privacy.
+- `tests/test_guard.py:158` | method | `GuardTests.test_plan_and_resume` | Protect plan scope and resume prior project skills.
+- `tests/test_guard.py:165` | method | `GuardTests.test_missing_evidence_and_loop_guard` | Check completion intervention and bounded continuation.
+- `tests/test_guard.py:176` | method | `GuardTests.test_current_local_output` | Detect source edits after a successful test observation.
+- `tests/test_guard.py:194` | method | `GuardTests.test_silent_handler` | Identify Python handlers that discard failures.
+- `tests/test_guard.py:198` | method | `GuardTests.test_merge_preserves_user_settings` | Ensure hook upgrades preserve other settings and protect user edits.
+- `tests/test_guard.py:212` | method | `GuardTests.test_route_boundaries` | Check intent, test scope and operation separation.
+- `tests/test_guard.py:232` | method | `GuardTests.test_evidence_isolation` | Keep failures open until the affected local check succeeds.
+- `tests/test_guard.py:246` | method | `GuardTests.test_continuations` | Check read-only continuation, report lifetime and reminder scope.
+- `tests/test_guard.py:263` | method | `GuardTests.test_exact_map` | Reject stale and unrelated declaration rows.
+- `tests/test_guard.py:274` | method | `GuardTests.test_feature_research` | Verify feature research routing, continuation and source reminders for both hosts.
+- `tests/test_guard.py:291` | method | `GuardTests.test_planning_gate` | Check tracker freshness, map links, written plans and single-step exceptions on both hosts.
+- `tests/test_guard.py:321` | method | `GuardTests.test_design_review` | Verify document review, blocked decisions, stale inputs and continuation for both hosts.
+- `tests/test_guard.py:356` | method | `GuardTests.test_all_host_routes` | Exercise automatic skill coverage and rule reports across both host event streams.
+- `tests/test_guard.py:374` | method | `GuardTests.test_read_only_and_missing_turn` | Protect edits and provisioning when a turn is missing or explicitly read-only.
+- `tests/test_guard.py:387` | method | `GuardTests.test_command_freshness` | Check separate command timestamps after source changes.
+- `tests/test_guard.py:402` | method | `GuardTests.test_scoped_access_and_resume` | Confirm one-use read permissions and cross-session specialist retention.
 
 ## tests/test_managed_hooks.py
 

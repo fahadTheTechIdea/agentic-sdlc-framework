@@ -6,6 +6,16 @@ catalog contains 20 decision profiles derived from the existing blueprints.
 It collects decisions, not proof of current versions, working applications or
 store eligibility. Broader inventory-only technologies still need their own trees.
 
+## Godot 4.7
+
+Apply the [Godot procedure](../skills/sdlc-godot/SKILL.md) throughout.
+For either existing game profile, record component ownership and signals in
+interface decisions, Resource lifetimes in persistence, AnimationTree or clip
+ownership in the art pipeline, and locale switching and RTL in accessibility.
+For a non-game application use the shared application decisions below with
+Control panels, document commands and persistence. Skip game-only questions.
+The skill also works without starting the wizard.
+
 ## Shared decisions for applications and games
 
 The full framework routes ordinary software requests automatically. All 20

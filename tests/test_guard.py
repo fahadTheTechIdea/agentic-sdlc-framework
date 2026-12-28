@@ -68,6 +68,80 @@ class GuardTests(unittest.TestCase):
         self.assertEqual(test_status('pytest test.py', '2 passed'), 'observed')
         self.assertIsNone(test_status('echo 2 passed', '2 passed'))
 
+    def test_godot_routing(self):
+        for prompt in ('create a Godot 4.7 game', 'plan a GDScript editor', 'fix AnimationTree',
+                       'review inventory.tres', 'update water.gdshader', 'fix hero.gd'):
+            self.assertIn('sdlc-godot', route(prompt)['skills'])
+        plan = route('plan only a Godot app with Beep login')
+        self.assertIn('sdlc-beep-identity', plan['skills'])
+        self.assertIn('sdlc-godot', plan['skills'])
+        self.assertNotIn('sdlc-implementation', plan['skills'])
+        self.assertNotIn('game', plan['areas'])
+        self.assertNotIn('sdlc-godot', route('build a Unity game')['skills'])
+        self.assertNotIn('sdlc-godot', route('fix this animation in a website')['skills'])
+
+    def test_godot_project_and_resume(self):
+        (self.root / 'project.godot').write_text('config_version=5')
+        for host in ('codex', 'claude'):
+            for prompt in ('fix this', 'add Arabic to settings', 'continue'):
+                event = dict(self.event, prompt=prompt)
+                output = process(event, self.store, host)['hookSpecificOutput']['additionalContext']
+                self.assertIn('skills/sdlc-godot/SKILL.md', output)
+                self.assertIn('Apply all 16 rules', output)
+                self.assertNotIn('docs/WIZARD.md', output)
+
+    def test_godot_startup_and_followup(self):
+        for host in ('codex', 'claude'):
+            process(dict(self.event, prompt='plan a Godot app with Beep login'), self.store, host)
+            for prompt in ('implement it', 'fix this'):
+                output = process(dict(self.event, prompt=prompt), self.store, host)['hookSpecificOutput']
+                self.assertIn('sdlc-beep-identity', output['additionalContext'])
+                self.assertIn('skills/sdlc-godot/SKILL.md', output['additionalContext'])
+                self.assertTrue(all(rule in output['additionalContext'] for rule in RULES))
+            other = process(dict(self.event, prompt='review a Unity game'), self.store, host)
+            self.assertNotIn('sdlc-godot', other['hookSpecificOutput']['additionalContext'])
+        (self.root / 'project.godot').write_text('config_version=5')
+        for host in ('codex', 'claude'):
+            event = dict(self.event, hook_event_name='SessionStart', session_id='fresh')
+            message = process(event, self.store, host)['hookSpecificOutput']['additionalContext']
+            self.assertIn('skills/sdlc-godot/SKILL.md', message)
+            self.assertTrue(all(rule in message for rule in RULES))
+
+    def test_godot_configuration_gates(self):
+        for host in ('codex', 'claude'):
+            process(dict(self.event, prompt='add a settings panel'), self.store, host)
+            for name in ('project.godot', 'export_presets.cfg', 'lighting.gdshaderinc'):
+                event = dict(self.event, hook_event_name='PreToolUse', tool_name='Edit',
+                             tool_input={'file_path': name})
+                if host == 'codex':
+                    event.update(tool_name='apply_patch', tool_input={'patch': '*** Update File: ' + name})
+                result = process(event, self.store, host)['hookSpecificOutput']
+                self.assertEqual(result['permissionDecision'], 'deny')
+                self.assertIn('sdlc-godot', result['permissionDecisionReason'])
+            process(dict(self.event, prompt='review Godot settings, no edits'), self.store, host)
+            self.assertEqual(process(event, self.store, host)['hookSpecificOutput']['permissionDecision'], 'deny')
+            push = dict(event, tool_name='Bash', tool_input={'command': 'git push origin master'})
+            self.assertEqual(process(push, self.store, host)['hookSpecificOutput']['permissionDecision'], 'deny')
+
+    def test_godot_first_scene_edit(self):
+        for host in ('codex', 'claude'):
+            prompt = process(dict(self.event, prompt='fix panel spacing'), self.store, host)
+            self.assertNotIn('sdlc-godot', prompt['hookSpecificOutput']['additionalContext'])
+            (self.root / 'symbols.md').write_text('# No existing declarations')
+            (self.root / 'MASTER_TRACKER.md').write_text(f'{host} single-step [Map checked](symbols.md)')
+            edit = dict(self.event, hook_event_name='PreToolUse', tool_name='Edit',
+                        tool_input={'file_path': 'ui/Login.tscn'})
+            if host == 'codex':
+                edit.update(tool_name='apply_patch', tool_input={'input': '*** Update File: ui/Login.tscn'})
+            result = process(edit, self.store, host)['hookSpecificOutput']['additionalContext']
+            self.assertIn('skills/sdlc-godot/SKILL.md', result)
+            self.assertIn('sdlc-beep-identity', result)
+            self.assertTrue(all(rule in result for rule in RULES))
+            other = 'claude' if host == 'codex' else 'codex'
+            resumed = process(dict(self.event, prompt='continue', session_id='handoff'), self.store, other)
+            self.assertIn('sdlc-godot', resumed['hookSpecificOutput']['additionalContext'])
+            self.assertIn('sdlc-beep-identity', resumed['hookSpecificOutput']['additionalContext'])
+
     def test_both_hosts(self):
         for host in ('codex', 'claude'):
             event = dict(self.event, session_id=host, prompt='fix this confidential-example')
@@ -283,7 +357,7 @@ class GuardTests(unittest.TestCase):
         skills = json.loads((ROOT / 'framework.json').read_text())['skills']
         for host in ('codex', 'claude'):
             seen = set()
-            for prompt in ('fix this', 'plan only: add search', 'build a new game', 'add Beep Identity login',
+            for prompt in ('fix this', 'plan only: add search', 'build a new Godot game', 'add Beep Identity login',
                            'update translations', 'review ASP.NET authorization', 'continue'):
                 result = process(dict(self.event, prompt=prompt), self.store, host)
                 message = result['hookSpecificOutput']['additionalContext']

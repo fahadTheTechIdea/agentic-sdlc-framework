@@ -1,10 +1,24 @@
-# Automatic workflow in 1.6.1
+# Automatic workflow in 1.7.0
 
 Open the project in a fresh session and describe the task. For example,
 "fix this" starts diagnosis. The assistant should inspect the selection,
 observed error, callers, project changes and tracker. If the target remains
 ambiguous, it should ask for the symptom. The hook cannot see editor selections
 or infer a missing bug report by itself.
+
+## Godot detection
+
+The shared guard selects [sdlc-godot](../skills/sdlc-godot/SKILL.md)
+from Godot prompts, project.godot, scene and resource filenames, GDScript,
+shader and extension files. A first edit can also activate the skill.
+Startup recognizes a root project.godot. A direct follow-up such as
+“implement it” can retain the engine from the preceding project task before
+files exist. No tool authorization carries over. Changes to project.godot,
+export_presets.cfg and shader includes follow the same planning and
+verification checks as scripts and scenes.
+A project marker identifies the engine. Confirm whether the affected
+surface belongs to a game, app, plugin or shared module. Check GDScript
+symbols manually and verify visuals separately from local hook checks.
 
 ## Activation
 

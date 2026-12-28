@@ -1,16 +1,20 @@
 # Agentic SDLC Framework
 
-**1.6.1** · **Codex and Claude Code** · Windows, Linux and macOS
+**1.7.0** · **Codex and Claude Code** · Windows, Linux and macOS
 
 Install once per computer. Open a project and say **“Fix this”** or **“Add
 CSV export.”** The assistant uses the project context to select from
-[10 skills](skills/CATALOG.md), follows [16 shared rules](#rules-for-every-project)
+[11 skills](skills/CATALOG.md), follows [16 shared rules](#rules-for-every-project)
 and keeps the plan, code map and local checks together. You can use the same
 workflow for apps, websites, APIs, libraries and games.
 
+**New in 1.7.0** — [Godot 4.7 games and apps](#godot-47-games-and-apps)
+get automatic guidance for reusable scenes, Resources, animation and
+multilingual interfaces in GDScript and C#.
+
 ## One-command installation from GitHub
 
-Run one command from your normal user account to install all 10 skills
+Run one command from your normal user account to install all 11 skills
 and 16 shared rules for **Codex and Claude Code**. Install the assistants
 separately. Choose [managed installation](#managed-installation-for-automatic-codex-trust)
 if you administer the computer, or [standard installation](#standard-installation-for-one-user)
@@ -100,6 +104,7 @@ For offline use or a single assistant, see [installation options](#other-install
    assistant cannot identify the problem from the current context.
 
 [Examples](#everyday-examples) · [Automatic maps](#automatic-class-and-function-maps) ·
+[Godot](#godot-47-games-and-apps) ·
 [Identity](#beep-identityserver) · [Security](#aspnet-core-security) ·
 [Personal settings](#personal-instructions-across-pcs) · [Updates](#updates-and-troubleshooting)
 
@@ -173,6 +178,7 @@ cannot establish that two implementations behave identically. See
 | Start the [project wizard](docs/WIZARD.md) with 20 profiles | `$sdlc-orch w` | `/sdlc-orch w` |
 | Review the current change | `$sdlc-orch review` | `/sdlc-orch review` |
 | Resume the next unfinished task | `$sdlc-orch continue` | `/sdlc-orch continue` |
+| Review a Godot scene | `$sdlc-godot Review this scene` | `/sdlc-godot Review this scene` |
 
 The wizard records decisions across sessions. The [review cycle](docs/REVIEW_CYCLE.md)
 separates findings, corrective work and approval for significant changes.
@@ -222,6 +228,40 @@ The full kit includes a local planner and optional .NET 10 libraries for
 resource authorization, API and form controls, protected data, auditing and
 notifications. The installer leaves application code and databases untouched.
 See [setup, examples and limits](docs/ASPNET_SECURITY.md).
+
+## Godot 4.7 games and apps
+
+The [sdlc-godot skill](skills/sdlc-godot/SKILL.md) is included in the
+[one-command installation](#one-command-installation-from-github) for Codex
+and Claude Code. To upgrade, rerun your installation command and start a
+fresh session. Projects pinned to an older framework keep their pinned version
+until you update it. No separate Godot plugin or skill download is required.
+
+**Existing project** — Open the folder containing `project.godot` and describe
+the problem. Even **“Fix this”** selects Godot guidance. The first edit to a
+scene (`.tscn`), Resource (`.tres`) or GDScript file (`.gd`) can also activate it.
+
+**New project** — Mention Godot in your first request. For example, ask
+**“Plan a Godot 4.7 drawing app with English and Arabic menus.”** When you
+say **“Implement it”**, the assistant retains the Godot context even before
+project files exist. The skill respects your engine version and supports
+both GDScript and C#.
+
+| Ask the assistant | Expected workflow |
+| --- | --- |
+| Plan a Godot 4.7 platformer for desktop and Android | Review shared components, Resource ownership, input, renderer and target checks before code. |
+| Fix two enemies sharing health | Trace the shared Resource and separate immutable definitions from each actor's runtime state. |
+| Add movement blending | Choose direct clips or an AnimationTree, then check per-actor parameters, transitions and physics ownership. |
+| Add Arabic to my Godot drawing app | Review catalogs, plural forms, RTL, focus and live locale switching without losing edits. |
+| Add keyboard shortcuts to my editor | Reuse the same commands for menus and shortcuts. Check focus, undo and document isolation. |
+
+All [16 shared rules](#rules-for-every-project) remain active. The assistant
+checks the existing map before adding components, reuses Domain, Logic and
+Data, and applies the same planning and local testing rules to scenes,
+shaders, `project.godot` and `export_presets.cfg`. A login change also
+selects [Beep IdentityServer](#beep-identityserver). The assistant maintains
+GDScript entries manually in the [class and function map](docs/PROJECT_MAPS.md).
+The automatic mapper covers C#.
 
 ## Rules for every project
 
@@ -309,11 +349,11 @@ with one enclosing directory and run the appropriate command in that folder.
 Replace the example filename with your archive's name.
 
 ```powershell
-./install.ps1 -Archive ./agentic-sdlc-1.6.1.zip
+./install.ps1 -Archive ./agentic-sdlc-1.7.0.zip
 ```
 
 ```sh
-sh install.sh --archive ./agentic-sdlc-1.6.1.tar.gz
+sh install.sh --archive ./agentic-sdlc-1.7.0.tar.gz
 ```
 
 ### Install for one assistant
@@ -359,7 +399,7 @@ the application folder. See [project adoption](docs/ADOPTION.md) for details.
 
 | Goal | Resources |
 | --- | --- |
-| Understand the ten skills and how tasks move between them | [Skill catalog](skills/CATALOG.md) · [Orchestrator](skills/sdlc-orchestrator/SKILL.md) · [Delivery workflow](workflows/DELIVERY.md) |
+| Understand the eleven skills and how tasks move between them | [Skill catalog](skills/CATALOG.md) · [Orchestrator](skills/sdlc-orchestrator/SKILL.md) · [Delivery workflow](workflows/DELIVERY.md) |
 | Choose platforms, languages and architecture | [Guided setup](docs/PROJECT_SETUP.md) · [Wizard and 20 profiles](docs/WIZARD.md) · [Mobile](plans/enhancements/wizard/MOBILE.md) · [Games](plans/enhancements/wizard/GAMES.md) |
 | Check design and implementation choices | [Engineering standards](core/ENGINEERING_STANDARDS.md) · [Technology checks](core/TECHNOLOGY_FRESHNESS.md) · [Code map](docs/CODE_MAP.md) |
 | Design logging, audit and notifications | [Operational requirements](core/LOGGING_AUDIT_NOTIFICATIONS.md) · [Service template](templates/OPERATIONAL_SERVICES.md) |
