@@ -6,6 +6,10 @@ Python 3.12 on Windows. A Tk window calls a byte-oriented settings transformer a
 
 The dedicated Python entry point loads the adjacent parent service under isolated Python. Normalize only missing or invalid resolution entries before calling edit. Reuse locate, read, backup, name_for and commit. Archive with a non-overwriting Windows rename. Keep interface messages translatable and no persistent logs.
 
+## Windows executable
+
+Use .NET 11 WinForms with local SDK packs, one Windows x64 app host and no external dependencies. Separate a byte-preserving settings transform, verified file operations, installation diagnostics and UI. Resolve Documents via Windows. Preserve OneDrive cloud files, reject name redirects. Keep the SHA-256 backup protocol shared with care.py. Confirm each change and block saves while the game is active. Write shortcuts only at new user paths with fixed Steam arguments. Import only a local map into a new folder. Keep local UI resources together, avoid logs and telemetry. No executable or registry patching.
+
 ## Plan and map review
 
 1. Evidence limits the analysis to reported behavior. No sample execution.
@@ -16,4 +20,8 @@ The dedicated Python entry point loads the adjacent parent service under isolate
 
 5. Rechecked the updated plan and specification against care.edit, commit, the original Start.cmd and CareTests. Existing edit rejects malformed values, so the new caller handles only an explicitly requested repair and checks for duplicates before delegation. Undo uses raw saved bytes. Test temporary restoration, archive collisions, read-only GUI and previous behavior. No change to base game or framework inventory required.
 
+6. Reviewed Windows tasks against care.edit/commit, zero_hour.prepare/archive and their tests. There is no reusable Windows UI. Port the formats and behavior instead of launching Python. The original launcher stays available. Existing map inventory covers GeneralsCare. Verify the published app and temporary round trips, rejection paths and UI startup. System-level changes and online services stay outside the repair boundary.
+7. Rechecked the opening page against the revised plan, specification, Desk.SelectPage, Preview, Settings.Transform, Machine.Install and the executable tests. Use a fixed list of profiles and links. Inspect only registry metadata and patch filenames. Confirm external navigation. Keep the required official Steam verification distinct from local presence indicators.
+8. The Python fixed list and first WinForms list offered unsupported modes. Review against both installed Options.ini files and Windows enumerated modes confirmed the mismatch. Use one selected game throughout Desk, Machine and Launch, including each Steam ID and backup. Test against both source cases and reject a display change between preview and save.
+9. Reviewed call chain from Profile through Preview and Save. Validate display modes only for a requested display edit. Keep invalid or duplicate syntax handling in Settings.Transform. Test independent options on both actual saved sizes in memory. Launch switches go through Launch.Arguments. No settings write for a launch profile.
 Decision: ready

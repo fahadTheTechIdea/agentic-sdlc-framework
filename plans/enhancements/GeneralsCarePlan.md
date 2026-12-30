@@ -16,3 +16,17 @@ Research on 2026-12-30 included [GenPatcher](https://legi.cc/genpatcher/) for br
 3. Test malformed settings, undo, archive, and UI preview with temporary writes only. Maintain the shared symbol map.
 
 On 2026-12-30 compare [GenPatcher](https://legi.cc/genpatcher/) and [GenTool](https://www.gentool.net/). Keep repairs offline and delegate game content integrity to [Steam](https://help.steampowered.com/en/faqs/view/0C48-FCBD-DA71-93EB/).
+
+## Windows executable
+
+1. Compare 2.15 with the Python tool and map safe coverage. Build a Windows x64 WinForms single file with the installed .NET 11 desktop runtime.
+2. Port the settings and backup contracts. Add missing-file setup, graphics and LAN controls, executable-free map import, diagnostics, Steam launch options and per-user shortcuts. Require review for writes.
+3. Publish and smoke test the actual executable and forms. Use disposable files for changes. Keep live settings intact and document omissions.
+
+Research 2026-12-30 used [GenPatcher](https://legi.cc/genpatcher/) for repair categories, [GenTool](https://www.gentool.net/) for runtime enhancements, [Microsoft](https://learn.microsoft.com/en-us/dotnet/core/deploying/single-file/) for deployment and [C&C Labs](https://www.cnclabs.com/generals/zerohour/command-line-arguments.aspx) for launch switches. Favor local reversible repairs over automatic system changes.
+
+4. Expose patches and enhancements on the opening page. Inspect patch evidence, offer Steam verification guidance, startup, display, controls and launch presets, and label external add-ons. Verify the opening page.
+
+5. Address both DirectX startup errors by comparing each game with EnumDisplaySettingsW. Stage only supported modes. Test both selections and retain separate backups. Only apply live changes with permission.
+
+6. Keep resolution optional. Separate one-session windowed diagnostic launch from persistent settings. Add researched runtime and multiplayer guidance, including service retirement. Exercise unrelated edits with unsupported current modes.

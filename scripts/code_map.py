@@ -62,6 +62,9 @@ def check_map(root):
     actual = Counter()
     errors = []
     rows = (root / "docs/CODE_MAP.md").read_text(encoding="utf-8").splitlines()
+    app_map = root / "GeneralsCare/SYMBOLS.md"
+    if app_map.is_file() and not app_map.is_symlink():
+        rows.extend(app_map.read_text(encoding="utf-8").splitlines())
     for index, row in enumerate(rows, 1):
         if not row or row.startswith("#"):
             continue

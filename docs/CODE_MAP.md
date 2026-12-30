@@ -1,41 +1,5 @@
 # Class and function map
 
-## GeneralsCare/ZeroHour
-
-- `GeneralsCare/ZeroHour/zero_hour.py:14` | function | `prepare` | Validate Zero Hour settings and preview selected repairs.
-- `GeneralsCare/ZeroHour/zero_hour.py:45` | function | `archive` | Verify both versions and rename the backup without overwriting an archive.
-- `GeneralsCare/ZeroHour/zero_hour.py:56` | function | `build` | Assemble the dedicated Zero Hour window.
-- `GeneralsCare/ZeroHour/zero_hour.py:63` | function | `build.line` | Place a wrapped label in a grid row.
-- `GeneralsCare/ZeroHour/zero_hour.py:95` | function | `build.refresh` | Scan installed files and compute save or restore previews.
-- `GeneralsCare/ZeroHour/zero_hour.py:133` | function | `build.reset` | Reset display selections before scanning.
-- `GeneralsCare/ZeroHour/zero_hour.py:138` | function | `build.confirm` | Confirm and execute save, undo or archive.
-- `GeneralsCare/ZeroHour/test_zero_hour.py:7` | class | `ZeroHourTests` | Exercise resolution repairs and backup handling.
-- `GeneralsCare/ZeroHour/test_zero_hour.py:8` | method | `ZeroHourTests.test_repair_and_undo` | Restore original missing or invalid resolution bytes.
-- `GeneralsCare/ZeroHour/test_zero_hour.py:20` | method | `ZeroHourTests.test_unsafe_inputs` | Reject unfamiliar or ambiguous input.
-- `GeneralsCare/ZeroHour/test_zero_hour.py:26` | method | `ZeroHourTests.test_archive` | Verify retained bytes and reject stale or conflicting archives.
-
-## GeneralsCare/care.py
-
-- `GeneralsCare/care.py:17` | function | `locate` | Locate Documents and check installed game files using the EA registry key.
-- `GeneralsCare/care.py:35` | function | `read` | Reject redirected, hard-linked, oversized or empty files and null bytes.
-- `GeneralsCare/care.py:47` | function | `edit` | Preview replacements of individual display and graphics values.
-- `GeneralsCare/care.py:68` | function | `backup` | Find the sole backup or reject multiple candidates.
-- `GeneralsCare/care.py:75` | function | `name_for` | Bind the backup name to original and edited content hashes.
-- `GeneralsCare/care.py:79` | function | `commit` | Verify staged settings and backup before replacing or restoring the original.
-- `GeneralsCare/care.py:104` | function | `window` | Build the game selector and settings preview.
-- `GeneralsCare/care.py:109` | function | `window.label` | Add wrapped text to the window.
-- `GeneralsCare/care.py:115` | function | `window.choice` | Create a read-only selector with its first option selected.
-- `GeneralsCare/care.py:136` | function | `window.refresh` | Recompute preview and enable only valid save or undo actions.
-- `GeneralsCare/care.py:159` | function | `window.reset` | Clear selections before refreshing game settings.
-- `GeneralsCare/care.py:164` | function | `window.confirm` | Request confirmation and report write results.
-
-## GeneralsCare/test_care.py
-
-- `GeneralsCare/test_care.py:7` | class | `CareTests` | Exercise settings edits and file safety in isolation.
-- `GeneralsCare/test_care.py:8` | method | `CareTests.test_roundtrip` | Verify edited bytes, backup and complete restoration.
-- `GeneralsCare/test_care.py:22` | method | `CareTests.test_conflicts` | Reject stale input and altered backups.
-- `GeneralsCare/test_care.py:40` | method | `CareTests.test_bad_keys` | Reject missing, invalid and duplicate resolutions.
-
 ## install.ps1
 
 - `install.ps1:27` | function | `Get-SdlcBytesHash` | Compute a SHA-256 digest for staged files and archive bytes in memory.
