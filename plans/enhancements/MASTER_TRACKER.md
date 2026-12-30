@@ -58,43 +58,4 @@ local verification, hosted CI, human acceptance and release.
 
 | Task | Reuse and evidence | State |
 | --- | --- | --- |
-| Generals Care | [Map checked](../../docs/CODE_MAP.md) and [standalone symbols](#standalone-generals-care) reviewed. No game editor or callers. Reuse Windows APIs and Python standard library. [Plan](MASTER_TRACKER.md#generals-care-plan) [Spec](MASTER_TRACKER.md#generals-care-scope) [Design reviewed](MASTER_TRACKER.md#generals-care-design) | Three tests passed. Hidden Tk previews and temporary round trips passed for both Steam configurations. Self-review only. Live writes and gameplay untested. |
-
-## Generals Care plan
-
-1. Trace the published 2.15 behavior and inspect the two local Steam installations without executing game or patcher code.
-2. Implement a standalone Windows settings editor with diagnostics, explicit preview, backup and restore. Keep game files and security settings untouched.
-3. Test on temporary files and inspect both live configurations read-only. Check the GUI without saving. Document evidence and remaining limits.
-
-Research on 2026-12-30 included [GenPatcher](https://legi.cc/genpatcher/) for broad repair coverage and [GenTool](https://gentool.net/) for in-game enhancements. Avoid both downloaded fixes and loading extra code into the game. Use [Windows replacement guidance](https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-replacefilew) to consider failure modes. Keep a separate original before replacing a file in its own directory.
-
-## Generals Care scope
-
-For each installed Steam game, report file presence and current display settings. Offer current desktop size or explicit lower sizes and an optional lighter graphics profile. Preview exact edits and ask before saving. Preserve unrelated bytes including network settings. Undo only if the saved result still matches. Refuse ambiguous keys, missing files and redirected file links. Do not fetch content, elevate, start games or modify installed files, registry or protection. Users close games before saving.
-
-## Generals Care design
-
-Python 3.12 on Windows. A Tk window calls a byte-oriented settings transformer and a local file service. Query the Windows Documents known folder and 32-bit EA install keys. Accept OneDrive cloud placeholders while rejecting symlinks and junctions. Keep one pending undo per game, using an exclusive backup with original and result hashes. Stage in a temporary subfolder and recheck before replace. Errors remain visible. No logs. Use gettext for interface text.
-
-## Plan and map review
-
-1. Evidence limits the analysis to reported behavior. No sample execution.
-2. The map and source show no game integration. The launcher and tests are the only new callers. Cloud reparse attributes on both live paths rule out blanket rejection. Refuse concurrent edits detected before replacement. Close games and wait for sync because there is no cross-process lock.
-3. Verify byte preservation, ambiguous input, undo conflicts, backup integrity, UI and read-only detection. Never exercise saves against live games.
-
-Decision: ready
-
-## Standalone Generals Care
-
-The standalone Windows tool sits outside the framework runtime.
-
-| Symbol | Location | Behavior |
-| --- | --- | --- |
-| `locate` | `GeneralsCare/care.py:17` | Resolve Windows Documents and verify both game files via the EA install key. |
-| `read` | `GeneralsCare/care.py:35` | Reject redirects, hard links and oversized or binary settings. |
-| `edit` | `GeneralsCare/care.py:47` | Preview requested value spans while preserving unrelated bytes. |
-| `backup` | `GeneralsCare/care.py:68` | Identify a single pending backup or report conflicts. |
-| `name_for` | `GeneralsCare/care.py:75` | Bind the backup filename to both versions of the settings. |
-| `commit` | `GeneralsCare/care.py:79` | Verify snapshots before replacing or restoring settings. |
-| `window` | `GeneralsCare/care.py:104` | Build labels and choices, refresh and reset previews, and confirm writes. |
-| `CareTests` | `GeneralsCare/test_care.py:7` | Check round trips, stale and altered files, and invalid keys on temporary inputs. |
+| Generals Care | [Map checked](../../docs/CODE_MAP.md) and standalone symbols reviewed. No game editor or callers. Reuse Windows APIs and Python standard library. [Plan](GeneralsCarePlan.md) [Spec](GeneralsCareSpec.md) [Design reviewed](GeneralsCareDesign.md) | Three tests passed. Hidden Tk previews and temporary round trips passed for both Steam configurations. Self-review only. Live writes and gameplay untested. |

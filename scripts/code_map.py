@@ -45,7 +45,7 @@ SCANNERS = {".py": python_symbols, ".ps1": shell_symbols, ".cjs": shell_symbols,
 
 
 def inventory(root):
-    for folder in (root, root / "scripts", root / "tests", root / "security"):
+    for folder in (root, root / "scripts", root / "tests", root / "security", root / "GeneralsCare"):
         paths = folder.iterdir() if folder == root else folder.rglob("*")
         for path in sorted(paths):
             if {"bin", "obj", "vendor"} & set(path.relative_to(root).parts):
