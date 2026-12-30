@@ -59,3 +59,4 @@ local verification, hosted CI, human acceptance and release.
 | Task | Reuse and evidence | State |
 | --- | --- | --- |
 | Generals Care | [Map checked](../../docs/CODE_MAP.md) and standalone symbols reviewed. No game editor or callers. Reuse Windows APIs and Python standard library. [Plan](GeneralsCarePlan.md) [Spec](GeneralsCareSpec.md) [Design reviewed](GeneralsCareDesign.md) | Three tests passed. Hidden Tk previews and temporary round trips passed for both Steam configurations. Self-review only. Live writes and gameplay untested. |
+| Zero Hour edition | [Map checked](../../docs/CODE_MAP.md) Reuse care.locate, read, edit, commit and backup validation. [Plan](GeneralsCarePlan.md) [Spec](GeneralsCareSpec.md) [Design reviewed](GeneralsCareDesign.md) | Self-review. Fixed translation shadowing found by tests. Six focused tests passed. Hidden GUI verified desktop and light previews, live settings unchanged. Live writes and gameplay untested. |

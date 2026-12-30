@@ -4,3 +4,7 @@ For each installed Steam game, report file presence and current display settings
 
 
 Verification must cover all standalone Python symbols in the existing map without including the editor in the framework runtime.
+
+## Zero Hour edition
+
+Open directly on Zero Hour, report installed files and local graphics wrappers without running them, and show desktop and game sizes. Require an explicit size for resolution repairs. Reject duplicates and unrelated files. Restore exact original bytes including malformed values. Permit keeping a backup under a new name to unlock further edits. Keep the original editor unchanged. Do not write on launch.

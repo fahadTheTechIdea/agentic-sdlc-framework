@@ -8,3 +8,11 @@ Research on 2026-12-30 included [GenPatcher](https://legi.cc/genpatcher/) for br
 
 
 4. Register the three linked documents in the framework resource list and include the standalone directory in the repository symbol inventory. Check the framework map and rerun focused tests.
+
+## Zero Hour edition
+
+1. Add a dedicated launcher under GeneralsCare/ZeroHour using the existing editor service. Inspect the registered install, settings and optional local wrappers.
+2. Preview desktop or lower resolution, repair a missing or invalid resolution in existing settings and offer lighter graphics. Confirm writes and allow verified restore or archive.
+3. Test malformed settings, undo, archive, and UI preview with temporary writes only. Maintain the shared symbol map.
+
+On 2026-12-30 compare [GenPatcher](https://legi.cc/genpatcher/) and [GenTool](https://www.gentool.net/). Keep repairs offline and delegate game content integrity to [Steam](https://help.steampowered.com/en/faqs/view/0C48-FCBD-DA71-93EB/).

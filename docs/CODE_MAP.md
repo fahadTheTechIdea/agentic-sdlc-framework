@@ -1,5 +1,19 @@
 # Class and function map
 
+## GeneralsCare/ZeroHour
+
+- `GeneralsCare/ZeroHour/zero_hour.py:14` | function | `prepare` | Validate Zero Hour settings and preview selected repairs.
+- `GeneralsCare/ZeroHour/zero_hour.py:45` | function | `archive` | Verify both versions and rename the backup without overwriting an archive.
+- `GeneralsCare/ZeroHour/zero_hour.py:56` | function | `build` | Assemble the dedicated Zero Hour window.
+- `GeneralsCare/ZeroHour/zero_hour.py:63` | function | `build.line` | Place a wrapped label in a grid row.
+- `GeneralsCare/ZeroHour/zero_hour.py:95` | function | `build.refresh` | Scan installed files and compute save or restore previews.
+- `GeneralsCare/ZeroHour/zero_hour.py:133` | function | `build.reset` | Reset display selections before scanning.
+- `GeneralsCare/ZeroHour/zero_hour.py:138` | function | `build.confirm` | Confirm and execute save, undo or archive.
+- `GeneralsCare/ZeroHour/test_zero_hour.py:7` | class | `ZeroHourTests` | Exercise resolution repairs and backup handling.
+- `GeneralsCare/ZeroHour/test_zero_hour.py:8` | method | `ZeroHourTests.test_repair_and_undo` | Restore original missing or invalid resolution bytes.
+- `GeneralsCare/ZeroHour/test_zero_hour.py:20` | method | `ZeroHourTests.test_unsafe_inputs` | Reject unfamiliar or ambiguous input.
+- `GeneralsCare/ZeroHour/test_zero_hour.py:26` | method | `ZeroHourTests.test_archive` | Verify retained bytes and reject stale or conflicting archives.
+
 ## GeneralsCare/care.py
 
 - `GeneralsCare/care.py:17` | function | `locate` | Locate Documents and check installed game files using the EA registry key.
