@@ -18,3 +18,7 @@ Distinguish local version indicators from integrity verification. Presets must o
 Switch between Generals and Zero Hour without crossing data folders, Steam IDs or backups. Flag unsupported resolutions and offer supported widescreen and diagnostic 4:3 profiles. Check a selected resolution again before writing. Keep live tests separate from disposable checks.
 
 The tool must never force a display change for LAN, graphics or input edits. All persistent changes require opt-in. A windowed launch preset may explicitly supply temporary size arguments. No live writes during testing.
+
+Report graphics device failures separately from display mismatches. Offer an opt-in initialization repair independent of the resolution selector and preserve the existing rollback chain. Permit map downloads from a fixed HTTPS catalog only, restrict extraction to vetted map data, stage before install and never replace existing maps. Test against Steam startup, existing backups and real ZIP layouts.
+
+Only allow explicit file quarantine within validated game roots, with collision checks and opt-in undo. Never touch root INIZH.big. Allow direct anti-aliasing repair with no resolution change. Install reviewed map packs via HTTPS or a verified local copy.

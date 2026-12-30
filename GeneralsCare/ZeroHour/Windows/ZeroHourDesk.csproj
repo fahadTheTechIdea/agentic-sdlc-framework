@@ -15,4 +15,7 @@
     <NuGetAudit>false</NuGetAudit>
     <Product>Zero Hour Repair Desk</Product>
   </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Probe/**/*.cs" />
+  </ItemGroup>
 </Project>

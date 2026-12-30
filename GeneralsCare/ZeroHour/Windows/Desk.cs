@@ -182,11 +182,15 @@ public sealed class Desk : Form
         ActionAt(p,new Button(),"Launch Steam game",30,276,180,()=>Play(null));
         ActionAt(p,new Button(),"Desktop shortcut",220,276,176,()=>Play(Environment.SpecialFolder.DesktopDirectory));
         ActionAt(p,new Button(),"Start menu shortcut",406,276,190,()=>Play(Environment.SpecialFolder.Programs));
-        TextAt(p,"Local skirmish maps",30,357,575,35,14,true);
-        TextAt(p,"Import one trusted .map into a new folder. A header check cannot prove safety. Maps requiring extra files are unsupported.",30,405,570,69);
-        ActionAt(p,new Button(),"Import map…",30,487,160,Import);
-        ActionAt(p,new Button(),"Open maps",202,487,150,()=>Open(Path.Combine(store.Folder,"Maps")));
-        ActionAt(p,new Button(),"Open replays",364,487,150,()=>Open(Path.Combine(store.Folder,"Replays")));
+        TextAt(p,"Zero Hour map packs   /   GenTool",30,338,575,34,14,true);
+        var packs=new ComboBox{DropDownStyle=ComboBoxStyle.DropDownList};
+        packs.Items.AddRange(Packs.Names); packs.SelectedIndex=0;
+        packs.SetBounds(30,386,280,36); p.Controls.Add(packs);
+        ActionAt(p,new Button(),"Download & install",325,378,248,()=>InstallPack(packs.SelectedIndex));
+        TextAt(p,"Verified local packs are used when available. Existing map folders are skipped. Select Zero Hour to install ranked packs.",30,433,566,66);
+        ActionAt(p,new Button(),"Import map…",30,510,160,Import);
+        ActionAt(p,new Button(),"Open maps",202,510,150,()=>Open(Path.Combine(store.Folder,"Maps")));
+        ActionAt(p,new Button(),"Open replays",364,510,150,()=>Open(Path.Combine(store.Folder,"Replays")));
 
         p=Page(nav,"05    Diagnostics","Diagnostics","Read-only checks. Presence does not prove integrity. Local overrides may belong to mods.");
         report.SetBounds(30,119,589,318); report.Multiline=true; report.ReadOnly=true;
@@ -202,11 +206,12 @@ public sealed class Desk : Form
         TextAt(p,"OFFICIAL GAME PATCH",30,117,570,25,10,true);
         patch.SetBounds(30,147,600,30); p.Controls.Add(patch);
         ActionAt(p,new Button(),"Steam repair guide",30,181,192,SteamHelp);
-        TextAt(p,"Steam checks the installed game files. Local version indicators alone cannot verify them.",239,179,365,60);
+        ActionAt(p,new Button(),"DLL repairs",234,181,166,FileRepairs);
+        ActionAt(p,new Button(),"Test 1024 × 768",414,181,190,()=>Profile("test"));
         TextAt(p,"DIRECTX 8.1 STARTUP",30,243,564,25,10,true);
         modeStatus.SetBounds(30,272,595,52); p.Controls.Add(modeStatus);
         ActionAt(p,new Button(),"Fit my display",30,330,182,()=>Profile("fit"));
-        ActionAt(p,new Button(),"Test 1024 × 768",224,330,183,()=>Profile("test"));
+        ActionAt(p,new Button(),"Repair AA",224,330,183,RepairAA);
         ActionAt(p,new Button(),"Windowed start",419,330,184,()=>Profile("window"));
         TextAt(p,"ENHANCEMENTS",30,396,560,25,10,true);
         ActionAt(p,new Button(),"Texture detail",30,427,182,()=>Profile("detail"));
@@ -322,7 +327,7 @@ public sealed class Desk : Form
             before=store.Current();
             string size=before==null?"Not created":Settings.ValueOf(before,"Resolution");
             bool supported=resolution.Items.IndexOf(size)>0;
-            modeStatus.Text="Saved: "+size.Replace(" "," × ")+(supported?"   •   Listed by Windows":"   •   Not listed by Windows")+"\r\nFit chooses a matching aspect ratio. Test also reduces graphics effects.";
+            modeStatus.Text="Saved: "+size.Replace(" "," × ")+(supported?"   •   Listed by Windows":"   •   Not listed by Windows")+"\r\nAnti-aliasing: "+Settings.ValueOf(before??"","AntiAliasing")+"    •    Repair AA leaves resolution unchanged.";
             summary.Text="Game   "+size+"       Desktop   "+Screen.PrimaryScreen!.Bounds.Width+" × "+Screen.PrimaryScreen!.Bounds.Height+"\r\n"+
                 (File.Exists(Path.Combine(game,"Generals.exe")) && File.Exists(Path.Combine(game,"Game.dat"))?"Game files found":"Missing game files • see Diagnostics");
             if (store.Backup()!=null)
@@ -401,6 +406,63 @@ public sealed class Desk : Form
         }
         string dir=Environment.GetFolderPath(folder.Value);
         if (Ask("Create a new shortcut in "+dir+"?\r\n"+Args())) MessageBox.Show(Launch.Shortcut(dir,Args()),"Shortcut created");
+    }
+
+    public void RepairAA()
+    {
+        string current=store.Current()??throw new IOException("Create Options.ini in Game settings first.");
+        string aa=Settings.ValueOf(current,"AntiAliasing");
+        if (aa=="0") { MessageBox.Show("Anti-aliasing is already off."); return; }
+        if (!Ask($"{gameChoice.Text}\r\nAntiAliasing: {aa} → 0\r\nResolution stays unchanged. If a backup is pending, it will be archived before saving a new backup.\r\n\r\nApply this Direct3D compatibility repair?")) return;
+        Machine.Closed();
+        store.RepairAA(current);
+        ResetChoices();
+        MessageBox.Show("Anti-aliasing disabled. Use Game settings to undo or Play & maps to launch.");
+    }
+
+    public void FileRepairs()
+    {
+        using var dialog=new Form{Text=gameChoice.Text+" • Reversible file repairs",Width=580,Height=405,
+            StartPosition=FormStartPosition.CenterParent,AutoScaleMode=AutoScaleMode.Dpi};
+        var list=new ListBox{Left=18,Top=90,Width=514,Height=175};
+        dialog.Controls.Add(list);
+        TextAt(dialog,"Only local game files are checked. Disabling d3d8.dll can disable GenTool. The tool renames the selected file and never replaces Windows DLLs.",18,15,516,68);
+        var items=Machine.Conflicts(zh);
+        foreach (var item in items)
+        {
+            string file=Path.Combine(game,item);
+            list.Items.Add((File.Exists(file)?"Present":File.Exists(file+".repair-disabled")?"Disabled":"Absent")+"     •     "+item);
+        }
+        list.SelectedIndex=0;
+        ActionAt(dialog,new Button(),"Disable",18,282,160,()=>ChangeFile(dialog,items[list.SelectedIndex],false));
+        ActionAt(dialog,new Button(),"Restore",198,282,160,()=>ChangeFile(dialog,items[list.SelectedIndex],true));
+        dialog.ShowDialog(this);
+    }
+
+    public void ChangeFile(Form dialog,string item,bool undo)
+    {
+        string path=Path.Combine(game,item);
+        if (!File.Exists(undo?path+".repair-disabled":path)) throw new IOException("No matching file to change.");
+        if (!Ask((undo?"Restore ":"Rename to .repair-disabled: ")+path+"?")) return;
+        Machine.Closed(); Machine.Isolate(game,zh,item,undo);
+        dialog.Close(); Scan();
+    }
+
+    public async void InstallPack(int id)
+    {
+        if (!zh) { MessageBox.Show("Select Zero Hour to install these maps."); return; }
+        if (!Ask("Install "+Packs.Names[id]+" from GenTool?\r\n"+store.Folder+@"\Maps"+"\r\nOnly new folders will be added. A missing local pack will be downloaded from www.gentool.net.")) return;
+        try
+        {
+            Machine.Closed();
+            Enabled=false; UseWaitCursor=true; badge.Text="Loading pack…";
+            byte[] data=await Packs.Get(id);
+            Machine.Closed(); badge.Text="Installing maps…";
+            int added=await Task.Run(()=>Packs.Install(data,id,store.Folder));
+            MessageBox.Show($"{added} new maps installed. Existing folders were skipped.\r\nIn Zero Hour select Skirmish → Unofficial Maps.");
+        }
+        catch(Exception ex) { MessageBox.Show(ex.Message,"Map installation stopped"); }
+        finally { Enabled=true; UseWaitCursor=false; Scan(); }
     }
 
     public void Import()

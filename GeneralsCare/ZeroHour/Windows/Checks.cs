@@ -24,6 +24,32 @@ public static class Checks
             files.Save(raw,edited);
             files.Finish(edited,true);
             if (files.Backup()!=null || files.Current()!=edited) throw new Exception("Archive");
+            string aa=Settings.Transform(edited,new(){["AntiAliasing"]="6"});
+            files.Save(edited,aa);
+            files.RepairAA(aa);
+            if (files.Current()!=aa.Replace("AntiAliasing = 6","AntiAliasing = 0")) throw new Exception("AA edit");
+            files.Finish(files.Current()!,false);
+            if (files.Current()!=aa) throw new Exception("AA restore");
+            File.WriteAllText(files.Ini,edited,System.Text.Encoding.Latin1);
+            foreach(string f in new[]{"Generals.exe","Game.dat","INIZH.big","dbghelp.dll"})
+                File.WriteAllText(Path.Combine(files.Folder,f),"test");
+            Machine.Isolate(files.Folder,true,"dbghelp.dll",false);
+            if (File.Exists(Path.Combine(files.Folder,"dbghelp.dll"))) throw new Exception("DLL still active");
+            Machine.Isolate(files.Folder,true,"dbghelp.dll",true);
+            if (!File.Exists(Path.Combine(files.Folder,"dbghelp.dll"))) throw new Exception("DLL restore");
+            if (Environment.GetEnvironmentVariable("ZH_CHECK_PACKS")=="1")
+            {
+                int[] expected={292,38,16,14};
+                for (int i=0;i<4;i++)
+                {
+                    byte[] bytes=Packs.Get(i).GetAwaiter().GetResult();
+                    string dir=Path.Combine(files.Folder,"pack"+i);
+                    if (Packs.Install(bytes,i,dir)!=expected[i] || Packs.Install(bytes,i,dir)!=0) throw new Exception("Pack extraction");
+                    bytes[0]^=1;
+                    try { Packs.Install(bytes,i,dir); throw new Exception("Modified ZIP accepted"); }
+                    catch(InvalidDataException) {}
+                }
+            }
             string map=Path.Combine(temp.FullName,"Test.map");
             Storage.WriteNew(map,"EAR\0test");
             if (!File.Exists(Path.Combine(files.ImportMap(map),"Test.map"))) throw new Exception("Import");

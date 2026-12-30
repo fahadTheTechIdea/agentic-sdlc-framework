@@ -2,6 +2,16 @@
 
 Open **Release/ZeroHourDesk.exe**. This is the Windows x64 build for the .NET 11 Desktop Runtime. It needs no Python, administrator account or installer. Keep the older Python edition closed while editing. No download, live game change or game launch happens on startup. The EXE is unsigned.
 
+## Direct3D repair and map downloads
+
+On 30 December 2026 the normal Steam launch and both windowed and shader-disabled tests produced an initialization exception even after the Zero Hour resolution was set to 1920 × 1200. The startup issue remains unconfirmed. The 32-bit probe could create a windowed hardware device with MSAA disabled and with 2, 4 or 8 samples. Types 3 and 6 were unavailable. Both games have nonzero AntiAliasing settings. The game's values may be indices, so this is a testable lead rather than proof.
+
+**Patches → Repair AA** changes only AntiAliasing to 0 after confirmation. The previous backup is archived first if valid. Restore original in Game settings reverses this edit. No resolution change is required. After applying, try an ordinary launch without additional switches. If there is another crash, compare the latest ReleaseCrashInfo.txt with the previous report.
+
+**Patches → DLL repairs** lists game-local overrides, including dbghelp.dll and d3d8.dll. Disabled files receive a .repair-disabled suffix. Restore reverses the rename. No global library changes or privilege escalation. Only the original Generals folder had BrowserEngine.dll, which is unrelated to DirectX. No matching local DLL was present in the inspected Zero Hour folder. The optional Zero Hour archive action is restricted to Data/INI/INIZH.big. It never targets the original game root archive.
+
+**Play & maps → Download & install** for Zero Hour supports [GenTool's ranked ZIPs](https://www.gentool.net/download/). The app checks Release/MapPacks beside the EXE first and downloads missing packs over HTTPS. A SHA-256 mismatch stops installation. Existing directories are skipped without merging. The 292-map pack overlaps the smaller packs. Each completed map remains installed if a later folder fails. Remove a custom map by moving its folder out of Maps while the game is closed. Use only trusted content. Checksums pin a reviewed version and cannot guarantee the safety of a game parser.
+
 ## DirectX 8.1 startup error
 
 The DirectX warning alone cannot identify the failing component. During the 30 December 2026 inspection the AMD Radeon 890M display advertised 14 32-bit modes. Generals requested 2560 × 1440 and Zero Hour requested 1920 × 1440. Neither was listed. Both 1920 × 1200 and 1024 × 768 were listed. The two latest crash notes were too short to identify the failing module. The Windows 32-bit d3d8.dll, d3d9.dll and d3dx9_43.dll files were present. Their presence cannot prove successful device initialization.
@@ -23,8 +33,8 @@ This comparison uses the [published fix list](https://legi.cc/genpatcher/) and [
 | Startup and display | Detect supported modes, choose optional profiles, create a missing Options.ini or repair its resolution, and stage a windowed test. Missing files receive a minimal set of keys. No high-resolution binary patch. |
 | Graphics and input | Anti-aliasing, heat, shadow volumes, shadow decals, texture detail, scroll speed, alternate mouse and double-click attack move. These settings do not replace decal assets or install hotkey packs. |
 | Launch and shortcuts | Normal, quick, windowed and static-menu Steam arguments. New per-user desktop and Start menu shortcuts. Existing shortcuts are preserved. No proxy launcher, background edge-scrolling hook or HD icon pack. |
-| Maps and replays | Import one trusted .map into a fresh Maps subfolder. Only recognized headers and simple filenames up to 64 MiB are accepted. No archives, scripts, automatic packs or dependency files. A header cannot establish map safety. Remove an imported map by moving its new folder out of Maps while the game is closed. |
-| OneDrive, paths and conflicts | Follow Windows Documents, report a second common Options.ini location, read-only attributes and possible overrides. No folder moves, registry repairs, read-only clearing, DLL renames, game archive deletion, localized font installation or EA/Origin-specific fixes. |
+| Maps and replays | Import one trusted .map into a fresh Maps subfolder. Only recognized headers and simple filenames up to 64 MiB are accepted. The separate pack installer accepts four pinned data archives. A header cannot establish map safety. Remove an imported map by moving its new folder out of Maps while the game is closed. |
+| OneDrive, paths and conflicts | Follow Windows Documents, report a second common Options.ini location, read-only attributes and possible overrides. No folder moves, registry repairs, read-only clearing, automatic DLL renames, game archive deletion, localized font installation or EA/Origin-specific fixes. |
 | LAN and multiplayer | Choose a local IPv4 address and SendDelay. No firewall or router changes, anti-cheat, server emulation, cross-version patch, VPN, GameRanger proxy or automatic matchmaking. |
 | Dependencies | Read-only checks and provider links. No automatic DirectX, VC++, media, graphics driver or security product changes. |
 | Third-party enhancements | Links to independent projects. No automatic GenTool, GenLauncher, DatGen, Control Bar, hotkey pack, online client or graphics wrapper installation. |
@@ -42,3 +52,5 @@ Close both games and wait for cloud sync. Save presents the complete change list
 ## Build and check
 
 From this Windows folder with the .NET 11 SDK and local Windows desktop packs, run `dotnet publish ZeroHourDesk.csproj -c Release -o ./Release`. The [single-file deployment](https://learn.microsoft.com/en-us/dotnet/core/deploying/single-file/) uses the installed Windows Desktop runtime. Run `Release\ZeroHourDesk.exe --self-test` and check its process exit code. Zero indicates the temporary fixtures and hidden UI checks completed. No Steam or game process is started by this test. The normal WinForms interface is English only.
+
+The standalone x86 graphics check uses the .NET Framework compiler with /platform:x86 on Probe/GraphicsProbe.cs. It reads system Direct3D 8 and does not load game DLLs. Set ZH_CHECK_PACKS=1 for full temporary installation and digest rejection tests with the published EXE.

@@ -142,6 +142,21 @@ public sealed class Storage(string directory)
         else File.Replace(copy,Ini,null);
     }
 
+    public void RepairAA(string before)
+    {
+        string after=Settings.Transform(before,new(){["AntiAliasing"]="0"});
+        if (after==before || Current()!=before) throw new IOException("Settings changed or already repaired.");
+        string? prior=Backup();
+        if (prior!=null) Finish(before,true);
+        try { Save(before,after); }
+        catch
+        {
+            if (prior!=null && Current()==before && Backup()==null)
+                File.Move(prior.Replace("Options.ini.care-","Options.ini.saved-"),prior);
+            throw;
+        }
+    }
+
     public string ImportMap(string source)
     {
         Check(source);
@@ -234,13 +249,27 @@ public static class Machine
         .Where(a=>a.Address.AddressFamily==AddressFamily.InterNetwork)
         .Select(a=>a.Address.ToString()).Distinct().ToArray();
 
+    public static string[] Conflicts(bool zh) =>
+        ["dbghelp.dll","d3d8.dll","d3d8x.dll","ddraw.dll","dxgi.dll",zh?@"Data\INI\INIZH.big":"BrowserEngine.dll"];
+
+    public static void Isolate(string folder,bool zh,string item,bool restore)
+    {
+        if (!Conflicts(zh).Contains(item) || !File.Exists(Path.Combine(folder,"Generals.exe")) ||
+            !File.Exists(Path.Combine(folder,"Game.dat")) || !File.Exists(Path.Combine(folder,zh?"INIZH.big":"INI.big")))
+            throw new IOException("Not a verified game folder or supported override.");
+        string live=Path.Combine(folder,item);
+        string off=live+".repair-disabled";
+        Storage.Check(live); Storage.Check(off);
+        File.Move(restore?off:live,restore?live:off);
+    }
+
     public static string Report(Storage store,string game,bool zh)
     {
         var s=new StringBuilder();
         s.AppendLine("GAME    "+game).AppendLine("DATA    "+store.Folder);
         foreach (string file in new[]{"Generals.exe","Game.dat",zh?"INIZH.big":"INI.big",zh?"MapsZH.big":"Maps.big","Steam_api.dll"})
             s.AppendLine((File.Exists(Path.Combine(game,file))?"Found     ":"Missing   ")+file);
-        foreach (string file in new[]{"dbghelp.dll",zh?@"Data\INI\INIZH.big":"BrowserEngine.dll","d3d8.dll","d3d8x.dll"})
+        foreach (string file in Conflicts(zh))
             if (File.Exists(Path.Combine(game,file))) s.AppendLine("Review    "+file+"  •  possible mod or conflicting override");
         s.AppendLine(File.Exists(store.Ini)?"Settings  "+File.GetAttributes(store.Ini):"Options.ini missing • choose a resolution to create it.");
         if (store.Folder.Contains("OneDrive",StringComparison.OrdinalIgnoreCase)) s.AppendLine("OneDrive • wait for sync before editing.");

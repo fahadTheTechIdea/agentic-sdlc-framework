@@ -56,23 +56,38 @@
 - `GeneralsCare/ZeroHour/Windows/Desk.cs:107` | method | `Desk.Page` | Create a content page and its navigation button.
 - `GeneralsCare/ZeroHour/Windows/Desk.cs:120` | method | `Desk.SelectPage` | Show a page and refresh status when required.
 - `GeneralsCare/ZeroHour/Windows/Desk.cs:132` | method | `Desk.Desk` | Construct the game selector, pages and initial scan.
-- `GeneralsCare/ZeroHour/Windows/Desk.cs:223` | method | `Desk.CheckProfiles` | Exercise startup and quick-launch profiles without launching Steam.
-- `GeneralsCare/ZeroHour/Windows/Desk.cs:239` | method | `Desk.SwitchGame` | Change install, data paths and application ID together.
-- `GeneralsCare/ZeroHour/Windows/Desk.cs:250` | method | `Desk.Visit` | Open a confirmed provider page in the default browser.
-- `GeneralsCare/ZeroHour/Windows/Desk.cs:256` | method | `Desk.SteamHelp` | Explain file verification and open the Steam library on request.
-- `GeneralsCare/ZeroHour/Windows/Desk.cs:262` | method | `Desk.Profile` | Stage display, input, graphics and launch choices.
-- `GeneralsCare/ZeroHour/Windows/Desk.cs:290` | method | `Desk.Open` | Validate and open a local directory.
-- `GeneralsCare/ZeroHour/Windows/Desk.cs:297` | method | `Desk.Scan` | Refresh version, install checks and available network adapters.
-- `GeneralsCare/ZeroHour/Windows/Desk.cs:314` | method | `Desk.Preview` | Compute pending settings changes or verify the undo state.
-- `GeneralsCare/ZeroHour/Windows/Desk.cs:358` | method | `Desk.ResetChoices` | Clear staged settings before a fresh scan.
-- `GeneralsCare/ZeroHour/Windows/Desk.cs:366` | method | `Desk.Save` | Confirm and commit settings after checking current display modes.
-- `GeneralsCare/ZeroHour/Windows/Desk.cs:375` | method | `Desk.Finish` | Restore original settings or archive a verified backup.
-- `GeneralsCare/ZeroHour/Windows/Desk.cs:383` | method | `Desk.Args` | Build the current Steam command arguments.
-- `GeneralsCare/ZeroHour/Windows/Desk.cs:384` | method | `Desk.ShowArgs` | Show the selected switches and disable irrelevant window controls.
-- `GeneralsCare/ZeroHour/Windows/Desk.cs:391` | method | `Desk.Play` | Launch via Steam or create a per-user shortcut after confirmation.
-- `GeneralsCare/ZeroHour/Windows/Desk.cs:406` | method | `Desk.Import` | Choose and confirm a single local map.
-- `GeneralsCare/ZeroHour/Windows/Desk.cs:415` | class | `Program` | Dispatch Windows startup or the executable checks.
-- `GeneralsCare/ZeroHour/Windows/Desk.cs:418` | method | `Program.Main` | Initialize WinForms and return an exit code for self-tests.
+- `GeneralsCare/ZeroHour/Windows/Desk.cs:228` | method | `Desk.CheckProfiles` | Exercise startup and quick-launch profiles without launching Steam.
+- `GeneralsCare/ZeroHour/Windows/Desk.cs:244` | method | `Desk.SwitchGame` | Change install, data paths and application ID together.
+- `GeneralsCare/ZeroHour/Windows/Desk.cs:255` | method | `Desk.Visit` | Open a confirmed provider page in the default browser.
+- `GeneralsCare/ZeroHour/Windows/Desk.cs:261` | method | `Desk.SteamHelp` | Explain file verification and open the Steam library on request.
+- `GeneralsCare/ZeroHour/Windows/Desk.cs:267` | method | `Desk.Profile` | Stage display, input, graphics and launch choices.
+- `GeneralsCare/ZeroHour/Windows/Desk.cs:295` | method | `Desk.Open` | Validate and open a local directory.
+- `GeneralsCare/ZeroHour/Windows/Desk.cs:302` | method | `Desk.Scan` | Refresh version, install checks and available network adapters.
+- `GeneralsCare/ZeroHour/Windows/Desk.cs:319` | method | `Desk.Preview` | Compute pending settings changes or verify the undo state.
+- `GeneralsCare/ZeroHour/Windows/Desk.cs:363` | method | `Desk.ResetChoices` | Clear staged settings before a fresh scan.
+- `GeneralsCare/ZeroHour/Windows/Desk.cs:371` | method | `Desk.Save` | Confirm and commit settings after checking current display modes.
+- `GeneralsCare/ZeroHour/Windows/Desk.cs:380` | method | `Desk.Finish` | Restore original settings or archive a verified backup.
+- `GeneralsCare/ZeroHour/Windows/Desk.cs:388` | method | `Desk.Args` | Build the current Steam command arguments.
+- `GeneralsCare/ZeroHour/Windows/Desk.cs:389` | method | `Desk.ShowArgs` | Show the selected switches and disable irrelevant window controls.
+- `GeneralsCare/ZeroHour/Windows/Desk.cs:396` | method | `Desk.Play` | Launch via Steam or create a per-user shortcut after confirmation.
+- `GeneralsCare/ZeroHour/Windows/Desk.cs:411` | method | `Desk.RepairAA` | Confirm an isolated anti-aliasing change with a recoverable backup.
+- `GeneralsCare/ZeroHour/Windows/Desk.cs:423` | method | `Desk.FileRepairs` | List absent, active and disabled local overrides for the selected game.
+- `GeneralsCare/ZeroHour/Windows/Desk.cs:442` | method | `Desk.ChangeFile` | Confirm a local rename and refresh findings.
+- `GeneralsCare/ZeroHour/Windows/Desk.cs:451` | method | `Desk.InstallPack` | Load the selected published pack and report newly installed folders.
+- `GeneralsCare/ZeroHour/Windows/Desk.cs:468` | method | `Desk.Import` | Choose and confirm a single local map.
+- `GeneralsCare/ZeroHour/Windows/Desk.cs:477` | class | `Program` | Dispatch Windows startup or the executable checks.
+- `GeneralsCare/ZeroHour/Windows/Desk.cs:480` | method | `Program.Main` | Initialize WinForms and return an exit code for self-tests.
+
+## GeneralsCare/ZeroHour/Windows/Packs.cs
+
+- `GeneralsCare/ZeroHour/Windows/Packs.cs:5` | class | `Packs` | Manage four reviewed GenTool map archives.
+- `GeneralsCare/ZeroHour/Windows/Packs.cs:14` | method | `Packs.Filename` | Resolve an archive name using the fixed catalog.
+- `GeneralsCare/ZeroHour/Windows/Packs.cs:30` | method | `Packs.Install` | Verify archive digest, constrain data files and publish new map folders only.
+
+## GeneralsCare/ZeroHour/Windows/Probe/GraphicsProbe.cs
+
+- `GeneralsCare/ZeroHour/Windows/Probe/GraphicsProbe.cs:5` | class | `GraphicsProbe` | Check 32-bit Direct3D 8 device support in an isolated process.
+- `GeneralsCare/ZeroHour/Windows/Probe/GraphicsProbe.cs:15` | method | `GraphicsProbe.Main` | Test windowed sample support and create hardware devices for supported sample types.
 
 ## GeneralsCare/ZeroHour/Windows/Services.cs
 
@@ -88,10 +103,12 @@
 - `GeneralsCare/ZeroHour/Windows/Services.cs:86` | method | `Storage.WriteNew` | Create an exclusive file and flush its contents.
 - `GeneralsCare/ZeroHour/Windows/Services.cs:94` | method | `Storage.Save` | Check for stale data and stage a reversible replacement.
 - `GeneralsCare/ZeroHour/Windows/Services.cs:131` | method | `Storage.Finish` | Verify backup and current hashes before restoration or archival.
-- `GeneralsCare/ZeroHour/Windows/Services.cs:145` | method | `Storage.ImportMap` | Check a map header and stage a new directory without replacing maps.
-- `GeneralsCare/ZeroHour/Windows/Services.cs:180` | class | `Machine` | Inspect Windows, local adapters, supported display modes and Steam installations.
-- `GeneralsCare/ZeroHour/Windows/Services.cs:183` | method | `Machine.DataFor` | Resolve redirected Documents for each game.
-- `GeneralsCare/ZeroHour/Windows/Services.cs:186` | method | `Machine.Install` | Read the registered installation or standard Steam library path.
-- `GeneralsCare/ZeroHour/Windows/Services.cs:196` | method | `Machine.Patch` | Compare registry version and patch archives to target indicators.
-- `GeneralsCare/ZeroHour/Windows/Services.cs:225` | method | `Machine.Closed` | Block writes while game processes are active.
-- `GeneralsCare/ZeroHour/Windows/Services.cs:237` | method | `Machine.Report` | Report game files, local overrides and runtime indicators.
+- `GeneralsCare/ZeroHour/Windows/Services.cs:145` | method | `Storage.RepairAA` | Archive a verified pending backup and save only the AntiAliasing change.
+- `GeneralsCare/ZeroHour/Windows/Services.cs:160` | method | `Storage.ImportMap` | Check a map header and stage a new directory without replacing maps.
+- `GeneralsCare/ZeroHour/Windows/Services.cs:195` | class | `Machine` | Inspect Windows, local adapters, supported display modes and Steam installations.
+- `GeneralsCare/ZeroHour/Windows/Services.cs:198` | method | `Machine.DataFor` | Resolve redirected Documents for each game.
+- `GeneralsCare/ZeroHour/Windows/Services.cs:201` | method | `Machine.Install` | Read the registered installation or standard Steam library path.
+- `GeneralsCare/ZeroHour/Windows/Services.cs:211` | method | `Machine.Patch` | Compare registry version and patch archives to target indicators.
+- `GeneralsCare/ZeroHour/Windows/Services.cs:240` | method | `Machine.Closed` | Block writes while game processes are active.
+- `GeneralsCare/ZeroHour/Windows/Services.cs:255` | method | `Machine.Isolate` | Rename or restore one allowlisted game-local compatibility file without overwriting.
+- `GeneralsCare/ZeroHour/Windows/Services.cs:266` | method | `Machine.Report` | Report game files, local overrides and runtime indicators.

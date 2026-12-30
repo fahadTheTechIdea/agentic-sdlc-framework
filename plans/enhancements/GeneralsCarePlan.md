@@ -30,3 +30,7 @@ Research 2026-12-30 used [GenPatcher](https://legi.cc/genpatcher/) for repair ca
 5. Address both DirectX startup errors by comparing each game with EnumDisplaySettingsW. Stage only supported modes. Test both selections and retain separate backups. Only apply live changes with permission.
 
 6. Keep resolution optional. Separate one-session windowed diagnostic launch from persistent settings. Add researched runtime and multiplayer guidance, including service retirement. Exercise unrelated edits with unsupported current modes.
+
+7. Reproduce the Steam initialization exception, run an x86 D3D8 device check, test reversible graphics and startup repairs without automatic resolution changes, and verify startup against crash logs. Add real GenTool map downloads with data-only installation, collision checks and temporary round trips. Research on 2026-12-30 compared [GenTool downloads](https://www.gentool.net/download/) and [C&C Labs](https://www.cnclabs.com/maps/generals/zerohour-maps.aspx?page=4&players=2). Prefer bounded verified packs over arbitrary links.
+
+8. Match the GenPatcher file actions to observed Steam roots. Quarantine exact local overrides with reversible renames, never Windows files. Distinguish BrowserEngine.dll from a DirectX override.
