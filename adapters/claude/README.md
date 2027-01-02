@@ -1,7 +1,7 @@
 # Claude Code adapter
 
 Use the [full installation](../../docs/ADOPTION.md#full-installation-on-windows-linux-and-macos)
-for automatic startup, all 11 skills, 16 shared rules and five
+for automatic startup, all 12 skills, 16 shared rules and five
 [local hooks](../../docs/ENFORCEMENT.md). Restart after installation and review
 the commands in `/hooks`. Describe the task in ordinary language, even
 "fix this". The explicit shortcut `/sdlc-orch` is optional. Check the loaded

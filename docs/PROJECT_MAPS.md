@@ -79,6 +79,6 @@ PROJECT with the project directory. The first command checks without writing.
 The second synchronizes a generated map. Normal use requires neither command.
 
 ```sh
-python -I -S -B KIT/scripts/project_map.py PROJECT --check
-python -I -S -B KIT/scripts/project_map.py PROJECT
+python -I -S -B "KIT/scripts/project_map.py" "PROJECT" --check
+python -I -S -B "KIT/scripts/project_map.py" "PROJECT"
 ```

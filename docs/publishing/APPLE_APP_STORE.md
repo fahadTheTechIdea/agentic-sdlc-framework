@@ -67,7 +67,7 @@ requires the same signature treatment. Recheck the list for the actual submissio
 
 ## Platform and engine consequences
 
-Godot, Unity, MAUI, Flutter, React Native and native apps must prove that their
+Godot, MAUI, Flutter, React Native and native apps must prove that their
 selected export/native-library chain produces an acceptable archive and supports
 the requested device/toolchain. C# versus GDScript is not an exemption from store
 policy. macOS adds its own signing/sandbox/distribution checks; alternative

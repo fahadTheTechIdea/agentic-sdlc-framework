@@ -133,6 +133,20 @@ class AgentEvalTests(unittest.TestCase):
         self.assertTrue(any("symlink refused" in x for x in result["failures"]))
         self.assertIsNone(result["execution"])
 
+    def test_portable_fixture_paths(self):
+        case = self.cases["bugfix"]
+        path = self.base / "cases.json"
+        for names in (("/outside.py",), ("C:/tools/file",), ("~/settings",), ("a//b",), ("dir/NUL.txt",),
+                      ("dir/file.",), ("dir", "dir/file"), ("Src/a", "src/b"), ("caf\u00e9", "cafe\u0301")):
+            case["files"] = {"first.txt": "first", **dict.fromkeys(names, "invalid")}
+            case.update(editable=[], test_exit=None)
+            path.write_text(json.dumps({"schema_version": 1, "cases": [case]}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "fixture path"):
+                load_cases(path)
+            with self.assertRaisesRegex(ValueError, "fixture path"):
+                prepare(case, self.workspace)
+            self.assertFalse(self.workspace.exists())
+
     def test_invalid_case_inventory_rejected(self):
         for mutation in ("duplicate", "path_escape", "editable_test", "invalid_status"):
             data = {"schema_version": 1, "cases": [copy.deepcopy(self.cases["bugfix"])]}

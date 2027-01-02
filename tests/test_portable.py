@@ -2,6 +2,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -41,6 +42,27 @@ class PortableTests(unittest.TestCase):
                 self.assertIn(marker, content)
             for dependency in ("/SKILL.md", "skills/", "superpowers", "scripts/", "framework.json"):
                 self.assertNotIn(dependency, content)
+
+    def test_custom_host_directories(self):
+        home = self.home.resolve()
+        codex = home / "Codex Settings"
+        claude = home / "Claude caf\u00e9"
+        env = dict(os.environ, HOME=str(home), USERPROFILE=str(home), CODEX_HOME=str(codex),
+                   CLAUDE_CONFIG_DIR=str(claude), PYTHONUTF8="1")
+        for action in ("install", "install", "doctor", "uninstall"):
+            subprocess.run([sys.executable, str(ROOT / "scripts/install_orch.py"), action, "--write"],
+                           env=env, capture_output=True, check=True)
+            for folder in (codex, claude):
+                self.assertEqual((folder / "skills/sdlc-orch/SKILL.md").is_file(), action != "uninstall")
+        self.assertFalse((home / ".codex").exists() or (home / ".claude").exists())
+        if os.name == "nt":
+            self.assertEqual(installer.profile_key(codex), installer.profile_key(Path("\\\\?\\" + str(codex))))
+        for path in ("relative", str(home.parent), str(codex), str(home / "other/../Codex Settings")):
+            with self.assertRaises(ValueError):
+                installer.register(ROOT, home, True, locations={"codex": codex, "claude": path})
+            self.assertFalse((codex / "skills/sdlc-orch/SKILL.md").exists())
+        self.assertEqual(installer.register(ROOT, home, hosts=("claude",), locations={"codex": "relative"}),
+                         [home / ".claude/skills/sdlc-orch/SKILL.md"])
 
     def test_codex_discovery_directory(self):
         path, = self.install()

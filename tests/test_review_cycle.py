@@ -467,31 +467,32 @@ class TemplateAndCliTests(unittest.TestCase):
 
     def test_cli_runs_the_whole_flow(self):
         with tempfile.TemporaryDirectory() as temp:
-            folder, script = Path(temp) / "CHG-9", str(ROOT / "scripts/review_cycle.py")
+            folder, script = ".sdlc/review/CHG-9", str(ROOT / "scripts/review_cycle.py")
 
             def run(*args):
-                return subprocess.run([sys.executable, script, *args], capture_output=True, text=True)
+                return subprocess.run([sys.executable, script, *args], cwd=temp, capture_output=True, text=True)
 
-            result = run("init", str(folder), "--change", "CHG-9", "--criteria", "spec.md", "--lanes", "code,security",
+            result = run("init", folder, "--change", "CHG-9", "--criteria", "spec.md", "--lanes", "code,security",
                          "--builder", "builder", "--accountable", "owner", "--accountable-name", "Owner")
             self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((Path(temp) / folder / "cycle.json").is_file())
             for lane in ("code", "security"):
                 path = Path(temp) / f"{lane}.json"
                 path.write_text(json.dumps(report(lane)), encoding="utf-8")
-                result = run("report", str(folder), "--file", str(path))
+                result = run("report", folder, "--file", path.name)
                 self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("awaiting_approver", result.stdout)
-            result = run("status", str(folder), "--json")
+            result = run("status", folder, "--json")
             self.assertEqual(json.loads(result.stdout)["state"], "awaiting_approver")
-            blocked = run("deliver-check", str(folder), "--revision", REV1)
+            blocked = run("deliver-check", folder, "--revision", REV1)
             self.assertEqual(blocked.returncode, 1)
             self.assertIn("awaiting_approver", blocked.stderr)
             approved = Path(temp) / "approval.json"
             approved.write_text(json.dumps(approval()), encoding="utf-8")
-            self.assertEqual(run("recommend", str(folder), "--file", str(approved)).returncode, 0)
-            self.assertEqual(run("deliver-check", str(folder), "--revision", REV1).returncode, 0)
-            self.assertEqual(run("deliver-check", str(folder), "--revision", REV2).returncode, 1)
-            repeat = run("report", str(folder), "--file", str(Path(temp) / "code.json"))
+            self.assertEqual(run("recommend", folder, "--file", approved.name).returncode, 0)
+            self.assertEqual(run("deliver-check", folder, "--revision", REV1).returncode, 0)
+            self.assertEqual(run("deliver-check", folder, "--revision", REV2).returncode, 1)
+            repeat = run("report", folder, "--file", str(Path(temp) / "code.json"))
             self.assertEqual(repeat.returncode, 1)
             self.assertIn("ERROR:", repeat.stderr)
             self.assertNotIn("Traceback", repeat.stderr)

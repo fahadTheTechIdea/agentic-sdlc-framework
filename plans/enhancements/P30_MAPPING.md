@@ -24,3 +24,5 @@ one-line descriptions, without requiring an editor service.
 3. Verify malformed input, map ownership, descriptions, portable packaging,
    local upgrades and both host event paths. Record results and limits in the
    master tracker. No remote operations.
+4. Repair shared tracker links across all skills. Verify encoded Unicode, spaces, parentheses, fragments, traversal rejection and reuse of existing maps on both hosts.
+5. Verify both project-map CLI error paths. Keep stderr diagnostics and exit status 1 while chaining the originating failure.

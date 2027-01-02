@@ -1,5 +1,6 @@
 """Real project map inventory, synchronization and host integration."""
 import shutil
+import subprocess
 from pathlib import Path
 import sys
 import tempfile
@@ -8,7 +9,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from project_map import InvalidSources, synchronize
 from sdlc_guard import process
-from sdlc_policy import snapshot
+from sdlc_policy import linked_document, planning_check, snapshot, source_checks
 
 
 class ProjectMapTests(unittest.TestCase):
@@ -115,6 +116,20 @@ class ProjectMapTests(unittest.TestCase):
             self.assertIn('shell_edit', self.mapping.read_text())
             self.mapping.unlink()
 
+    def test_map_cli_failures(self):
+        root = Path(__file__).resolve().parents[1]
+        (self.root / 'broken.py').write_text('def broken(')
+        for folder, diagnostic in ((self.root, 'Mapping incomplete. Correct syntax in broken.py'),
+                                   (self.root / 'missing', 'Mapping incomplete: FileNotFoundError')):
+            result = subprocess.run([sys.executable, '-B', str(root / 'scripts/project_map.py'), str(folder)],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(result.stderr, diagnostic + '\n')
+            self.assertEqual(result.stdout, '')
+        self.assertFalse(self.mapping.exists())
+        self.assertNotIn('review constant return from an exception handler',
+                         source_checks(root, ['scripts/project_map.py']))
+
     def test_repair_scope(self):
         source = self.root / 'bad.py'
         store = self.root / '.sdlc/guard-v1'
@@ -133,6 +148,23 @@ class ProjectMapTests(unittest.TestCase):
             source.write_text('def repaired(): pass\n')
             process(dict(edit, hook_event_name='PostToolUse'), store, host)
             self.assertIn('repaired', self.mapping.read_text())
+
+    def test_portable_tracker_links(self):
+        tracker = self.root / 'MASTER_TRACKER.md'
+        folder = self.root / 'Game Art' / 'caf\u00e9 (1)'
+        folder.mkdir(parents=True)
+        (folder / 'Plan #1.md').write_text('Review the map')
+        (self.root / 'app.py').write_text('def load(): pass\n')
+        tracker.write_text('[Map checked](Game%20Art/caf%C3%A9%20%281%29/CODE_MAP.md#classes) '
+                           '[Plan](<Game Art/caf\u00e9 (1)/Plan %231.md>)', encoding='utf8')
+        target = synchronize(self.root, snapshot(self.root))
+        self.assertEqual(target, folder / 'CODE_MAP.md')
+        self.assertEqual(planning_check(self.root, {}, snapshot(self.root), True), (target, None))
+        self.assertEqual(synchronize(self.root, snapshot(self.root)), target)
+        self.assertFalse((self.root / 'Game%20Art').exists())
+        for link in ('%2e%2e/CODE_MAP.md', 'C%3A/a/CODE_MAP.md', 'a%5Cb/CODE_MAP.md',
+                     '%2Ftmp/CODE_MAP.md', 'bad%FF/CODE_MAP.md', 'bad%00/CODE_MAP.md'):
+            self.assertIsNone(linked_document(self.root, tracker, link, pending_map=True), link)
 
     def test_tracker_destination(self):
         (self.root / 'app.py').write_text('def load(): pass\n')
@@ -157,12 +189,14 @@ class ProjectMapTests(unittest.TestCase):
     def test_custom_tracker_hook(self):
         event = dict(session_id='work', cwd=str(self.root), hook_event_name='UserPromptSubmit', prompt='fix this')
         store = self.root / '.sdlc/guard-v1'
-        process(event, store, 'codex')
-        (self.root / 'Progress.md').write_text('<!-- sdlc:master -->\nT1 single-step [Map checked](ref/CODE_MAP.md)')
-        process(dict(event, hook_event_name='PostToolUse', tool_name='apply_patch',
-                     tool_input={'patch': '*** Add File: Progress.md'}), store, 'codex')
-        self.assertTrue((self.root / 'ref/CODE_MAP.md').is_file())
-        self.assertFalse(self.mapping.exists())
+        for host, link in (('codex', 'Game%20Art%20(1)/CODE_MAP.md'), ('claude', r'Game Art (1)\CODE_MAP.md')):
+            process(event, store, host)
+            (self.root / 'Progress.md').write_text(f'<!-- sdlc:master -->\n{host} single-step [Map checked]({link})')
+            result = process(dict(event, hook_event_name='PostToolUse', tool_name='apply_patch',
+                                  tool_input={'patch': '*** Update File: Progress.md'}), store, host)
+            self.assertNotIn('systemMessage', result)
+            self.assertTrue((self.root / 'Game Art (1)/CODE_MAP.md').is_file())
+            self.assertFalse(self.mapping.exists())
 
     def test_empty_description(self):
         (self.root / 'app.py').write_text('def load(): pass\n')

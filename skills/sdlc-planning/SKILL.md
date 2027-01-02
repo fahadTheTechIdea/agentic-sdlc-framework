@@ -27,7 +27,7 @@ and at least one responsible executor. Identify which approvals are actually
 required and which authorization already exists.
 
 Apply documentation maintenance in `core/ENGINEERING_STANDARDS.md`. Reuse the
-existing feature/phase document; include replacing/removing obsolete documents and
+existing feature or phase document. Include deleting obsolete documents and guidelines and
 repairing references in the same plan. Keep unresolved tasks when consolidating;
 create a plan only where one is required and no existing plan owns the work.
 

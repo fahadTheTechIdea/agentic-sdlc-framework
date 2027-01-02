@@ -2,7 +2,7 @@
 import argparse
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 import shlex
 import sys
@@ -25,26 +25,64 @@ def guard_command(value):
     return '/scripts/sdlc_guard.py' in value.replace('\\', '/').casefold()
 
 
+def hook_argument(value, windows):
+    """Serialize one literal argument for the host shell without evaluating it."""
+    if not windows:
+        return shlex.quote(value)
+    require(not re.search(r"""["$\x60%!\r\n\u2018-\u201f]""", value), 'Unsupported Windows hook path')
+    return "'" + value.replace("'", "''") + "'"
+
+
+def render_command(host, kit, interpreter, shell, *, machine=False):
+    """Render a launcher using the supplied platform paths without accessing them."""
+    paths = [interpreter, kit / 'scripts/sdlc_guard.py', kit.parent.parent / 'guard-v1']
+    require(all(p.is_absolute() and '..' not in p.parts for p in paths), 'Absolute paths required')
+    args = [paths[0].as_posix(), '-I', '-S', '-B', paths[1].as_posix(), '--host', host]
+    if not machine:
+        args.extend(['--data', paths[2].as_posix()])
+    arguments = ' '.join(hook_argument(arg, bool(shell)) for arg in args)
+    if not shell:
+        return arguments
+    return shell + ' -NoProfile -NonInteractive -Command "& ' + arguments + '"'
+
+
 def command(host, kit, runtime=None, *, user_runtime=None):
-    """Build a command using only installed absolute paths, independent of project files."""
-    paths = [Path(runtime or user_runtime or sys.executable), kit / 'scripts/sdlc_guard.py', kit.parent.parent / 'guard-v1']
-    require(all(p.is_absolute() for p in paths), 'Absolute paths required')
-    args = [paths[0].as_posix(), '-I', '-S', '-B', paths[1].as_posix(), '--host', host, '--data', paths[2].as_posix()]
-    if runtime:
-        args = args[:-2]  # Resolve guard data under the invoking account.
-    if os.name != 'nt':
-        return shlex.join(args)
-    require(not any(re.search(r"""["'$\x60%!\r\n]""", arg) for arg in args), 'Unsupported Windows hook path')
-    shell = system_shell()
-    return shell + ' -NoProfile -NonInteractive -Command "& ' + ' '.join(
-        "'" + arg + "'" for arg in args) + '"'
+    """Build a command using only this installation's absolute paths."""
+    return render_command(host, kit, Path(runtime or user_runtime or sys.executable),
+                          system_shell() if os.name == 'nt' else None, machine=runtime is not None)
+
+
+def prior_user_kit(host, prior):
+    """Identify a generated user command by exact reconstruction, never by execution."""
+    error = 'Preserve modified guard command'
+    launcher = re.match(r'((?:[A-Za-z]:/[\w./-]+/(?:System32|SysWOW64)/WindowsPowerShell/v1\.0/)?powershell\.exe) '
+                        r'-NoProfile -NonInteractive -Command "& ', prior, re.I)
+    if launcher:
+        shell = launcher[1]
+        tokens = [value.replace("''", "'") for value in re.findall(r"'((?:[^']|'')*)'", prior[launcher.end():])]
+        native = PureWindowsPath
+    else:
+        shell = None
+        tokens = shlex.split(prior)
+        native = PurePosixPath
+    require(len(tokens) == 9, error)
+    interpreter, script = native(tokens[0]), native(tokens[4])
+    require(interpreter == Path(sys.executable) or
+            re.fullmatch(r'python(?:3(?:\.\d+)?t?)?(?:\.exe)?', interpreter.name, re.I), error)
+    kit = script.parent.parent
+    require(kit.parent.name == 'framework' and re.fullmatch('[a-fA-F0-9]{16}', kit.name), error)
+    require(render_command(host, kit, interpreter, shell) == prior, error)
+    return kit
 
 
 def merge(config, host, kit, managed=False, user_runtime=None):
     """Preserve unrelated settings and replace only our unmodified command groups."""
     require(isinstance(config, dict), 'Invalid host settings')
-    hooks = config.setdefault('hooks', {})
+    hooks = config.get('hooks', {})
     require(isinstance(hooks, dict), 'Invalid hook settings')
+    hooks = hooks.copy()
+    previous = []
+    moved = False
     for event, groups in hooks.items():
         if event not in EVENTS:
             require(not any(guard_command(h.get('command', '')) for group in groups for h in group['hooks']),
@@ -64,26 +102,22 @@ def merge(config, host, kit, managed=False, user_runtime=None):
             require(len(handlers) == 1 and set(group) == {'hooks'}, 'Preserve modified guard group')
             entry = matches[0]
             prior = entry['command']
-            match = re.search(r'/framework/([A-Fa-f0-9]{16})/scripts/sdlc_guard.py', prior)
-            # Accept only a complete previous user command, never execute it.
-            previous = None
-            if os.name == 'nt':
-                executable = re.search(r"& '([^']+/python\.exe)' '-I' '-S' '-B'", prior, re.I)
-                if executable:
-                    previous = Path(executable[1])
-            elif managed:
-                tokens = shlex.split(prior)
-                if tokens and re.fullmatch(r'python3?(?:\.\d+)?', Path(tokens[0]).name):
-                    previous = Path(tokens[0])
-            if os.name == 'nt' and prior.startswith('powershell.exe '):
-                # Normalize only the exact legacy launcher for migration.
-                prior = system_shell() + prior[len('powershell.exe'):]
-            require(match and command(host, kit.parent / match[1], user_runtime=previous) == prior and
-                    entry == {'type': 'command', 'command': entry['command'], 'timeout': 15},
+            require(entry == {'type': 'command', 'command': prior, 'timeout': 15},
                     'Preserve modified guard command')
+            origin = prior_user_kit(host, prior)
+            if origin.parent != kit.parent:
+                require(origin.parent.parent.name == '.sdlc' and kit.parent.parent.name == '.sdlc',
+                        'Preserve modified guard command')
+                moved = True
+            previous.append((event, prior))
         hooks[event] = kept
         if not (managed and host == 'codex'):
             hooks[event] += [{'hooks': [{'type': 'command', 'command': current, 'timeout': 15}]}]
+    require(len({value for _, value in previous}) <= 1, 'Preserve mixed guard commands')
+    if moved:
+        require(len(previous) == len(EVENTS) and {event for event, _ in previous} == set(EVENTS),
+                'Preserve incomplete relocated hooks')
+    config['hooks'] = hooks
     return config
 
 
@@ -126,7 +160,7 @@ def main():
     except (OSError, TypeError, AttributeError, ValueError) as exc:
         print('Cannot merge hook settings. Original preserved. Check JSON and managed entries. '
               + type(exc).__name__, file=sys.stderr)
-        return 1
+        raise SystemExit(1) from exc
 
 
 if __name__ == '__main__':

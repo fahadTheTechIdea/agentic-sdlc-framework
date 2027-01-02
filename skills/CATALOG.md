@@ -19,7 +19,9 @@ installed. Use the local procedures if an extract is unavailable.
 
 ## Host entries
 
-- [sdlc-godot](sdlc-godot/SKILL.md) covers Godot 4.7 games, apps, reusable scenes, Resources, animation and multilingual UI.
+- [sdlc-blender](sdlc-blender/SKILL.md) covers reference modeling, pose snapshots, iterative visual review, optimization and engine delivery.
+
+- [sdlc-godot](sdlc-godot/SKILL.md) covers Godot 4.7 games, event-driven gameplay, collision signals, apps, reusable scenes, Resources, animation and multilingual UI.
 
 - [sdlc-beep-identity](sdlc-beep-identity/SKILL.md) covers Beep IdentityServer registration, sign-in, sign-out and deletion by platform.
 

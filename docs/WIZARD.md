@@ -2,14 +2,17 @@
 
 Python 3.11+; no package installation or browser server required. The same engine
 works from Codex, Claude, a terminal, or noninteractive commands. The initial
-catalog contains 20 decision profiles derived from the existing blueprints.
+catalog contains 17 decision profiles derived from the existing blueprints.
 It collects decisions, not proof of current versions, working applications or
 store eligibility. Broader inventory-only technologies still need their own trees.
 
 ## Godot 4.7
 
 Apply the [Godot procedure](../skills/sdlc-godot/SKILL.md) throughout.
-For either existing game profile, record component ownership and signals in
+For both game profiles, apply [event-driven gameplay](../skills/sdlc-godot/SKILL.md#event-driven-gameplay).
+Record which tasks genuinely need continuous updates in G02 and the native
+event source, receiver, transition and cleanup for each mechanic in G05.
+Record component ownership and signals in
 interface decisions, Resource lifetimes in persistence, AnimationTree or clip
 ownership in the art pipeline, and locale switching and RTL in accessibility.
 For a non-game application use the shared application decisions below with
@@ -18,7 +21,7 @@ The skill also works without starting the wizard.
 
 ## Shared decisions for applications and games
 
-The full framework routes ordinary software requests automatically. All 20
+The full framework routes ordinary software requests automatically. All 17
 profiles include the [Beep registration decision](BEEP_REGISTRATION.md) at
 L05. Use the current project and saved answers. Do not require users to run
 the wizard to request a feature or fix.
@@ -42,12 +45,13 @@ A completed decision is not proof that runtime storage stays within limits.
 ## Start and resume
 
 Run from the framework root (source checkout, installed snapshot, or the project's
-`.agentic-framework` root). Replace the path with an existing application folder:
+`.agentic-framework` root). The examples assume a sibling folder named `MyGame`.
+Use `..` for the active project when running from its pinned framework.
 
 ```text
 python scripts/project_wizard.py profiles
-python scripts/project_wizard.py start "C:\Projects\MyGame" --profile godot.csharp.game
-python scripts/project_wizard.py start "C:\Projects\MyGame" --write --interactive
+python scripts/project_wizard.py start "../MyGame" --profile godot.csharp.game
+python scripts/project_wizard.py start "../MyGame" --write --interactive
 ```
 
 The first start previews without writing. The interactive command asks for a
@@ -57,8 +61,8 @@ manifests; it does not read their contents, infer versions or replace a stack.
 Use `--name` for the project name and `--state` for a different state path.
 
 ```text
-python scripts/project_wizard.py run "C:\Projects\MyGame\.sdlc\wizard.json"
-python scripts/project_wizard.py show "C:\Projects\MyGame\.sdlc\wizard.json"
+python scripts/project_wizard.py run "../MyGame/.sdlc/wizard.json"
+python scripts/project_wizard.py show "../MyGame/.sdlc/wizard.json"
 ```
 
 Each accepted answer is saved before the next prompt. Use `:back` to revisit an
@@ -131,6 +135,13 @@ require actual verification under
 decision tree, not an exhaustive compatibility rules engine or an auto-updater.
 
 ## Persistence and reporting
+
+The wizard records `.` for the active project. Resolve inventory entries from
+that project and blueprint references from the installed or pinned framework
+directory containing `framework.json`. A session can live in a separate folder.
+Opening an older session replaces its machine-specific root in memory. Only
+the next authorized save updates the file. User-entered answers and evidence
+are preserved, so check them for private paths before sharing.
 
 State writes use a same-directory temporary file, flush/fsync, exclusive creation
 for new files, and atomic replacement for updates. An exclusive cooperative lock

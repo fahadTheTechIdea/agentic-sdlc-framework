@@ -2,7 +2,7 @@
 import hashlib
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import shutil
 import subprocess
 import sys
@@ -12,7 +12,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from configure_hooks import EVENTS, merge, refresh
+from configure_hooks import EVENTS, hook_argument, merge, refresh, render_command
 from managed_bootstrap import extract_release
 from managed_hooks import active, deploy, policy_path, publish, release, require_windows_runtime, verify_start
 
@@ -26,9 +26,24 @@ class ManagedTests(unittest.TestCase):
         self.path = self.base / 'hooks.json'
         self.runtime = Path(sys.executable).resolve()
 
+    def test_hook_path_quoting(self):
+        import shlex
+        for name in ("/Users/O'Brien/Game Art", "/home/dev/O'Brien/\u0645\u0644\u0641", "/opt/Work (2)/tools"):
+            self.assertEqual(shlex.split(hook_argument(name, False)), [name])
+        self.assertEqual(hook_argument("C:/O'Brien/Art", True), "'C:/O''Brien/Art'")
+        for bad in ('C:/bad"quote', 'C:/bad\nline', 'C:/bad$var', 'C:/bad\u2019quote'):
+            with self.assertRaises(ValueError):
+                hook_argument(bad, True)
+
     def test_managed_startup(self):
+        self.base = self.base / "O'Brien"
+        self.base.mkdir()
         key = deploy(self.base, 'install', ROOT, self.runtime)
+        self.assertEqual(active(self.base), key)
         kit = self.base / 'agentic-sdlc' / key
+        validation = subprocess.run([sys.executable, '-B', str(kit / 'scripts/validate_framework.py')],
+                                    cwd=self.base, capture_output=True, text=True, timeout=60)
+        self.assertEqual(validation.returncode, 0, validation.stdout + validation.stderr)
         verify_start('codex', kit, self.runtime)
         config = merge({}, 'claude', kit, True, self.runtime)
         settings = self.base / 'settings.json'
@@ -62,6 +77,32 @@ class ManagedTests(unittest.TestCase):
         archive.write_bytes(b'changed')
         with self.assertRaises(ValueError):
             extract_release(archive, digest, self.base / 'reject')
+
+    def test_relocated_hook_paths(self):
+        kit = self.base / '.sdlc/framework/1234567890abcdef'
+        for profile, runtime, shell in (
+            (PureWindowsPath("D:/Old O'Brien"), PureWindowsPath("D:/Old Python/python.exe"),
+             "C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"),
+            (PurePosixPath("/home/O'Brien"), PurePosixPath("/usr/bin/python3"), None),
+            (PurePosixPath("/Users/caf\u00e9 dev"), PurePosixPath("/opt/homebrew/bin/python3.13"), None),
+        ):
+            for host in ('codex', 'claude'):
+                prior = render_command(host, profile / '.sdlc/framework/0123456789abcdef', runtime, shell)
+                config = {'hooks': {event: [{'hooks': [{'type': 'command', 'command': prior, 'timeout': 15}]}]
+                                    for event in EVENTS}}
+                for changed in (prior + ' --extra', prior.replace('guard-v1', 'elsewhere'),
+                                prior.replace(runtime.name, 'other'), prior.replace('0123456789abcdef', 'a' * 16)):
+                    config['hooks']['Stop'][0]['hooks'][0]['command'] = changed
+                    before = json.dumps(config)
+                    with self.assertRaises(ValueError):
+                        merge(config, host, kit)
+                    self.assertEqual(json.dumps(config), before)
+                stop = config['hooks'].pop('Stop')
+                with self.assertRaisesRegex(ValueError, 'incomplete'):
+                    merge(config, host, kit)
+                stop[0]['hooks'][0]['command'] = prior
+                config['hooks']['Stop'] = stop
+                self.assertEqual(merge(config, host, kit), merge({}, host, kit))
 
     def test_paths_and_migration(self):
         self.assertEqual(policy_path('linux'), Path('/etc/codex'))
@@ -98,7 +139,7 @@ class ManagedTests(unittest.TestCase):
     @unittest.skipUnless(os.name == 'nt', 'Windows runtime migration')
     def test_windows_command_upgrade(self):
         kit = self.base / 'framework/0123456789ABCDEF'
-        old = self.base / 'Vendor App/python.exe'
+        old = self.base / "O'Brien/Vendor App/python.exe"
         new = self.base / 'AgenticSDLC-Python-3.14.8-amd64/python.exe'
         with self.assertRaisesRegex(ValueError, 'dedicated framework runtime'):
             require_windows_runtime(old)

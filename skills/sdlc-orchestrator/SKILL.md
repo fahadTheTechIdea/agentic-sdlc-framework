@@ -173,7 +173,7 @@ artifacts in the project's existing locations.
    contracts, tests, branch and uncommitted work. Do not assume a new project.
    Before creating feature/fix/plan documents, apply the documentation maintenance
    section of `core/ENGINEERING_STANDARDS.md`: find the active owner, update it,
-   replace/remove obsolete guidance and reconcile references within scope.
+   delete obsolete documents and guidelines and reconcile references within scope.
 3. Classify the request using `workflows/DELIVERY.md`: research/plan only, small
    edit, feature, bug, adoption, new project, or incident. Capture acceptance
    criteria, constraints, authorization and unknowns. Scale documentation to risk.
@@ -217,6 +217,8 @@ artifacts in the project's existing locations.
 | Unclear requirements, a feature specification or SDD | `skills/sdlc-specification/SKILL.md` |
 | Boundaries, SOLID tradeoffs, architecture decision | `skills/sdlc-architecture/SKILL.md` |
 | Ownership, phase sequencing and risk | `skills/sdlc-planning/SKILL.md` |
+| 3D materials, lighting, geometry, grooming or animation | Apply both relevant skill procedures within tool limits. Evaluate all 12 [graphics techniques](../../docs/GRAPHICS_TECHNIQUES.md) and automatically implement applicable effects during authorized visual changes, even without named effects. |
+| Blender assets, .blend, bpy, Geometry Nodes, reference-to-3D or pose refinement | Apply `skills/sdlc-blender/SKILL.md` with the receiving engine guidance. |
 | Godot games, apps, plugins, project.godot, GDScript, scenes or Resources | Automatically use `skills/sdlc-godot/SKILL.md` for planning through verification, including short fixes. |
 | Authentication, registration, account management, callbacks or identity across clients | `skills/sdlc-beep-identity/SKILL.md` and the existing wizard decisions |
 | Implementation or regression fix | `skills/sdlc-implementation/SKILL.md` |

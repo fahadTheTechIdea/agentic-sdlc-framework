@@ -11,7 +11,8 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from sdlc_policy import godot_project, source_path, specialist_skills, RULES, SIGNALS, route, signals, landmarks, planning_check, push_risk, requested_operations, snapshot, source_checks, test_status, tool_policy
+from install_orch import comparison_path
+from sdlc_policy import GRAPHICS_GOALS, ASSET_PAYLOADS, asset_path_key, GODOT_UID_REVIEW, MODEL_REVIEW, TEXTURE_IMPORTS, TEXTURE_REVIEW, godot_project, source_path, specialist_skills, RULES, SIGNALS, route, signals, landmarks, planning_check, push_risk, requested_operations, snapshot, source_checks, test_status, tool_policy
 from project_map import HEADER, SUPPORTED, InvalidSources, map_destination, synchronize
 from wizard_core import atomic_write, digest, read_json, safe_destination
 
@@ -37,8 +38,10 @@ def instructions(plan):
     missing = [s for s in selected if not (ROOT / 'skills' / s / 'SKILL.md').is_file()]
     if missing or len(selected) != len(plan['skills']):
         raise ValueError('Missing registered skill')
-    message = (f"SDLC {manifest['version']}." ' Use the project pin when present, otherwise the installed framework at '
-               + ROOT.as_posix() + '. Read core/GLOBAL_INSTRUCTIONS.md, the personal instructions and '
+    message = (f"SDLC {manifest['version']}." ' Use the project pin when present, otherwise follow '
+               'skills/sdlc-orch/SKILL.md under the host configuration directory. '
+               'Resolve framework references relative to the directory containing framework.json. '
+               'Read core/GLOBAL_INSTRUCTIONS.md, the personal instructions and '
                'skills/<name>/SKILL.md for these routes: ' + ', '.join(selected) + '. '
                f'Apply all {len(RULES)} rules: ' + ', '.join(RULES) + '. '
                'Inspect project evidence and actual targets before edits. '
@@ -80,10 +83,42 @@ def instructions(plan):
         message += 'Carry requirements and design through implementation, verification and review in this task. '
     elif plan['intent'] == 'resume':
         message += 'Reconcile the saved plan and unresolved checks before resuming. No prior permissions transfer. '
+    for topic in ('blender', 'godot'):
+        if topic in plan.get('excluded_assets', ()):
+            message += f'Keep {topic.title()} out of scope. Leave its files and settings unchanged. '
+    if {'blender', 'godot', 'model_map'}.intersection(plan['areas']):
+        message += ('For model work follow templates/MODEL_MAP.md. Search the shared catalog before creation. '
+                    'Reuse it or inventory models in docs/MODEL_MAP.md on authorized changes. '
+                    'Keep stable IDs, sources, exports and consumers current. Report read-only gaps without writes. ')
+    if {'blender', 'godot'}.intersection(plan['areas']):
+        message += ('Automatically evaluate all 12 techniques in docs/GRAPHICS_TECHNIQUES.md against the '
+                    'actual scene and target budget, even for "fix this": ' + ', '.join(GRAPHICS_GOALS) + '. ')
+        limits = [name for name in GRAPHICS_GOALS if name in plan.get('excluded_graphics', ())]
+        if limits:
+            message += 'Do not apply: ' + ', '.join(limits) + '. '
+        goals = [name for name in GRAPHICS_GOALS if name in plan.get('graphics', ()) and name not in limits]
+        if goals:
+            message += 'Prioritize after inspecting the scene: ' + ', '.join(goals) + '. '
+        if plan['intent'] in ('create', 'feature', 'fix', 'resume') and not plan.get('no_writes'):
+            message += ('Within authorized visual changes automatically apply every relevant supported effect '
+                        'without asking. Reuse existing settings, honor exclusions and verify appearance and '
+                        'frame cost. Skip unrelated effects. ')
+        else:
+            message += 'For planning, review or inspection describe relevant effects only. '
+    if 'blender' in plan['areas']:
+        message += ('Apply skills/sdlc-blender/SKILL.md. Preserve editable sources, verify asset budgets, '
+                    'rig and material contracts, and stay within the requested handoff scope. '
+                    'For modeling or visual review follow skills/sdlc-blender/VISUAL_REFINEMENT.md. '
+                    'Compare fixed pose snapshots with references and the accepted revision. '
+                    'Record each round and retest regressions. Respect read-only scope. ')
     if 'godot' in plan['areas']:
         message += ('Apply skills/sdlc-godot/SKILL.md to the owning project. Check scene components, '
                     'Resource lifetime, AnimationTree where used, multilingual UI and export targets. '
-                    'Review GDScript map coverage manually. ')
+                    'Review GDScript map coverage manually. For games require event-driven gameplay. '
+                    'Reuse Godot built-ins and collision signals. Never poll for discrete events. '
+                    'Run movement and forces in the physics step. Apply impulses once. '
+                    'For one C# signal use a self-removing event handler or await ToSignal. '
+                    'Justify continuous ticks and remove superseded scans and connections. ')
     for area, file in {'identity': 'docs/BEEP_REGISTRATION.md', 'security': 'docs/ASPNET_SECURITY.md',
                        'publishing': 'core/PUBLISHING_REQUIREMENTS.md', 'operations': 'core/LOGGING_AUDIT_NOTIFICATIONS.md',
                        'localization': 'core/ENGINEERING_STANDARDS.md', 'game': 'docs/WIZARD.md'}.items():
@@ -101,13 +136,48 @@ def save(path, value, expected):
     atomic_write(path, data, expected)
 
 
-def history(path):
-    """Read only previously selected skill names and areas, never instructions or permissions."""
+def graphics_decision(data):
+    """Retain only canonical effect labels for one scene, never permissions or prompt text."""
+    return {key: [name for name in GRAPHICS_GOALS if name in data.get(key, ())]
+            for key in ('graphics', 'excluded_graphics')}
+
+
+def history(path, previous=None, recent=None):
+    """Refresh only the matching session's effects, preserving its own workflow and authority."""
     if not path.exists():
-        return None
+        return previous
     data = read_json(path)
+    now = time.time()
+    if recent is None:
+        recent = {}
+    for item in data.get('recent_graphics', [])[-16:]:
+        key = item.get('task')
+        stamp = item.get('updated')
+        if (isinstance(key, str) and re.fullmatch('[a-f0-9]{32}', key)
+                and isinstance(stamp, (int, float)) and 0 <= now - stamp <= 30 * 86400):
+            recent[key] = dict(task=key, updated=stamp,
+                               tools=[t for t in ('blender', 'godot') if t in item.get('tools', ())],
+                               **graphics_decision(item))
+    task = data.get('graphics_task')
+    if not isinstance(task, str) or not re.fullmatch('[a-f0-9]{32}', task):
+        task = None
+    elif 0 <= now - (modified := path.stat().st_mtime) <= 30 * 86400:
+        recent.pop(task, None)
+        recent[task] = dict(task=task, updated=modified,
+                            tools=[t for t in ('blender', 'godot') if t in data['areas']],
+                            **graphics_decision(data))
+    if previous:
+        decision = recent.get(previous.get('graphics_task'))
+        if not decision:
+            return previous
+        areas = set(previous['areas'])
+        if not areas.intersection(('blender', 'godot')):
+            areas.update(set(decision['tools']) - set(previous.get('excluded_assets', ())))
+        return dict(previous, areas=sorted(areas), **graphics_decision(decision))
     names = read_json(ROOT / 'framework.json')['skills']
-    return {'no_writes': data.get('no_writes') is True, 'design_review': data.get('design_review') is True, 'written_plan': data.get('written_plan') is True, 'intent': data.get('intent'), 'research': data.get('research') is True, 'areas': [x for x in SIGNALS if x in data['areas']],
+    return {'graphics_task': task, **graphics_decision(data),
+            'no_writes': data.get('no_writes') is True, 'design_review': data.get('design_review') is True, 'written_plan': data.get('written_plan') is True, 'intent': data.get('intent'), 'research': data.get('research') is True, 'areas': [x for x in SIGNALS if x in data['areas']],
+            'excluded_assets': [x for x in ('blender', 'godot') if x in data.get('excluded_assets', ())],
             'skills': [x for x in names if x in data['skills']]}
 
 
@@ -158,8 +228,10 @@ def evaluate(root, state, current, response=None):
         mapping, issue = planning_check(root, state['baseline'], current, state['plan'].get('written_plan'), state['plan'].get('design_review'))
         if issue:
             issues.append(issue)
-    findings = source_checks(root, changed[:80], mapping) if changed else []
-    manual = [item for item in findings if item.startswith('review non-Python')]
+    shared = set(state['baseline'].get('shared_textures', ())) | set(current.get('shared_textures', ()))
+    findings = source_checks(root, changed[:80], mapping, inventory=old.keys() | new.keys(),
+                             shared_textures=shared) if changed else []
+    manual = [item for item in findings if item in (MODEL_REVIEW, GODOT_UID_REVIEW, TEXTURE_REVIEW) or item.startswith('review non-Python')]
     issues.extend(item for item in findings if item not in manual)
     if state.get('overflow'):
         issues.append('test evidence limit reached')
@@ -185,6 +257,18 @@ def evaluate(root, state, current, response=None):
         statuses[RULES[2]] = 'project map synchronized'
         if manual:
             manual = ['review non-Python error handling and generated descriptions']
+    model_scope = MODEL_REVIEW in findings or bool({'model_map', 'blender', 'godot'}.intersection(state['plan']['areas']))
+    if current.get('missing_models') and model_scope:
+        manual.append('check Godot model import settings with no exact source match')
+    asset_scope = model_scope or TEXTURE_REVIEW in findings
+    if current.get('nonportable_assets') and asset_scope:
+        manual.append('check Windows-incompatible asset names, reserved devices, trailing dots or spaces')
+    if current.get('asset_path_conflicts') and asset_scope:
+        manual.append('resolve case or Unicode spelling conflicts in model and texture paths')
+    if current.get('missing_textures') and (TEXTURE_REVIEW in findings or 'godot' in state['plan']['areas']):
+        manual.append('check Godot texture import settings with missing source images')
+    if current.get('gltf_incomplete') and model_scope:
+        manual.append('verify unresolved glTF dependencies and inventory limits')
     statuses[RULES[10]] = 'stale' if 'source changed after local checks' in issues else state['test']
     statuses[RULES[12]] = 'blocked attempt' if state.get('blocked') else 'review_required'
     if changed or state['edited']:
@@ -202,6 +286,22 @@ def evaluate(root, state, current, response=None):
             'status': 'incomplete' if issues else 'review_required'}
 
 
+def project_key(root):
+    """Use the same resolved project identity for live events, inspection and reports."""
+    return state_key(os.path.normcase(str(comparison_path(root))))
+
+
+def relative_asset_target(target, workspace, root):
+    """Relate a normalized native edit path to the reported or resolved project root."""
+    target = comparison_path(target)
+    for base in (comparison_path(workspace), comparison_path(root)):
+        if target.is_relative_to(base):
+            relative = target.relative_to(base)
+            if '..' not in relative.parts:
+                return relative
+    return None
+
+
 def process(event, data, host):
     kind = event['hook_event_name']
     if kind not in EVENTS or not event.get('session_id'):
@@ -210,20 +310,21 @@ def process(event, data, host):
     if not root.is_dir():
         raise ValueError('Invalid project')
     data = safe_destination(data)
-    project = state_key(os.path.normcase(str(root)))
+    project = project_key(root)
     path = safe_destination(data / (project + '-' + state_key(host + ':' + event['session_id']) + '.json'))
     memory = safe_destination(data / (project + '-project.json'))
     report_path = safe_destination(data / (project + '-' + host + '.json'))
     if kind == 'SessionStart':
+        active = {}
         if path.exists():
             expected = digest(path)
             active = read_json(path)
             if active.get('requested'):
                 active['requested'] = []
                 save(path, active, expected)
-        prior = history(memory)
+        prior = history(memory, active.get('last_plan'))
         note = ''
-        if prior:
+        if prior and memory.exists():
             saved = read_json(memory)
             known = [x for x in ('domain', 'logic', 'data', 'test', 'identity', 'engine')
                      if x in saved.get('layers', [])]
@@ -241,16 +342,35 @@ def process(event, data, host):
             save(path, active, expected)
             return context(kind, instructions(active['plan']))
         before = snapshot(root)
-        previous = active.get('last_plan') or history(memory)
+        recent = {}
+        memory_digest = digest(memory) if memory.exists() else None
+        previous = history(memory, active.get('last_plan'), recent)
         plan = route(prompt, before['areas'], previous)
+        if {'blender', 'godot'}.intersection(plan['areas']) or plan['graphics'] or plan['excluded_graphics']:
+            task = previous.get('graphics_task') if plan['graphics_continuation'] else None
+            plan['graphics_task'] = task or os.urandom(16).hex()
         state = dict(host=host, plan=plan, baseline=before, edited=False, test='not_run', checked_at={},
                      turn=event.get('turn_id'), requested=requested_operations(prompt), reminded=False)
-        state.update(issued=time.time(), tests={}, last_plan=previous if plan['intent'] == 'inspect' else plan)
+        record = plan
+        if plan['intent'] == 'inspect':
+            record = None
+            if plan.get('excluded_graphics') and plan['no_writes']:
+                base = previous if plan['graphics_continuation'] else plan
+                record = dict(base, graphics_task=plan.get('graphics_task'), graphics=plan['graphics'],
+                              excluded_graphics=plan['excluded_graphics'])
+        state.update(issued=time.time(), tests={}, last_plan=record or previous)
         save(path, state, expected)
         layers = landmarks(before['files'])
-        if plan['intent'] != 'inspect':
-            save(memory, dict(session=path.stem, intent=plan['intent'], no_writes=plan['no_writes'], design_review=plan['design_review'], written_plan=plan['written_plan'], research=plan['research'], skills=plan['skills'], areas=plan['areas'], markers=before['markers'], layers=layers),
-                 digest(memory) if memory.exists() else None)
+        if record:
+            task = record.get('graphics_task')
+            recent.pop(task, None)
+            saved_tasks = list(recent.values())[-15 if task else -16:]
+            save(memory, dict(session=path.stem, graphics_task=task, recent_graphics=saved_tasks,
+                              **graphics_decision(record), intent=record['intent'],
+                              no_writes=record['no_writes'], design_review=record['design_review'],
+                              written_plan=record['written_plan'], research=record['research'], skills=record['skills'],
+                              areas=record['areas'], excluded_assets=record['excluded_assets'], markers=before['markers'], layers=layers),
+                 memory_digest)
         # Bound the user-local cache. Only remove obsolete files in this namespace.
         files = sorted((p for p in data.glob('*.json') if re.fullmatch(
             r'[a-f0-9]{32}-(?:project|codex|claude|[a-f0-9]{32})\.json', p.name) and p.is_file()
@@ -281,6 +401,32 @@ def process(event, data, host):
         target = str(inputs.get('file_path', '')) if isinstance(inputs, dict) else ''
         paths = ([target] if target else []) + re.findall(
             r'^\*\*\* (?:Add File|Update File|Delete File|Move to): ([^\r\n]+)', command, re.M)
+    tracked_edit = edit and (not paths or any(source_path(p) for p in paths))
+    inventory = None
+    payload_edit = texture_edit = False
+    targets = set()
+    if edit and state:
+        workspace = Path(os.path.abspath(event['cwd']))
+        for name in paths:
+            target = relative_asset_target(Path(os.path.abspath(workspace / name)), workspace, root)
+            if target is None:
+                continue
+            if target.name.lower().endswith(TEXTURE_IMPORTS):
+                target = target.with_suffix('')
+            if target.suffix.lower() in ASSET_PAYLOADS:
+                targets.add(target)
+    if targets:
+        inventory = snapshot(root, payload_targets=targets)
+        baseline = state['baseline']['files']
+        pending = {asset_path_key(target.as_posix()) for target in targets}
+        texture_sources = {name[:-len('.import')] for name in baseline if name.lower().endswith(TEXTURE_IMPORTS)}
+        texture_edit = inventory.get('texture_match') is True or any(
+            asset_path_key(name) in pending for name in texture_sources)
+        shared = set(state['baseline'].get('shared_textures', ()))
+        payload_edit = inventory.get('payload_match') is True or any(
+            asset_path_key(name) in pending and (name in shared or name not in texture_sources)
+            for name in baseline if name.lower().endswith(tuple(ASSET_PAYLOADS)))
+        tracked_edit |= payload_edit or texture_edit
     if kind == 'PreToolUse':
         policy = tool_policy(tool, command, state['plan']['scope'] if state else 'focused')
         if (edit or policy == 'resource') and (not state or state['plan'].get('no_writes')):
@@ -321,9 +467,15 @@ def process(event, data, host):
                     return {'hookSpecificOutput': {'hookEventName': kind, 'permissionDecision': 'deny',
                             'permissionDecisionReason': 'Read-only scope excludes source edits.'}}
                 return context(kind, 'Only write explicitly requested plan or review artifacts.')
-            extra = signals(' '.join(paths)) - set(state['plan']['areas'])
-            if state and (not paths or any(source_path(p) for p in paths)):
-                inventory = snapshot(root)
+            topics = signals(' '.join(paths))
+            if payload_edit:
+                topics.add('model_map')
+            if texture_edit:
+                topics.add('godot')
+            extra = topics - set(state['plan']['areas']) - set(state['plan'].get('excluded_assets', ()))
+            if state and tracked_edit:
+                if inventory is None:
+                    inventory = snapshot(root)
                 issue = automatic_map(root, state, inventory, paths)
                 if issue and not state.get('map_pending'):
                     state['map_pending'] = True
@@ -334,8 +486,8 @@ def process(event, data, host):
                 if not issue:
                     _, issue = planning_check(root, state['baseline'], inventory, state['plan'].get('written_plan'), state['plan'].get('design_review'))
                 if issue:
-                    if 'godot' in extra:
-                        issue = 'Apply skills/sdlc-godot/SKILL.md before this edit. ' + issue
+                    for skill in specialist_skills(extra):
+                        issue = f'Apply skills/{skill}/SKILL.md before this edit. ' + issue
                     return {'hookSpecificOutput': {'hookEventName': kind, 'permissionDecision': 'deny',
                             'permissionDecisionReason': issue}}
             if extra:
@@ -345,13 +497,16 @@ def process(event, data, host):
                 if 'identity' in extra:
                     current['skills'].append('sdlc-review-cycle')
                 current['skills'] = list(dict.fromkeys(current['skills']))
+                if extra & {'blender', 'godot'} and not current.get('graphics_task'):
+                    current['graphics_task'] = os.urandom(16).hex()
                 state['last_plan'] = current
                 save(path, state, expected)
                 if memory.exists():
                     prior_digest = digest(memory)
                     saved = read_json(memory)
                     if saved.get('session') == path.stem:
-                        saved.update(skills=current['skills'], areas=current['areas'])
+                        saved.update(skills=current['skills'], areas=current['areas'],
+                                     graphics_task=current.get('graphics_task'))
                         save(memory, saved, prior_digest)
                 return context(kind, instructions(current))
             return context(kind, 'Check the environment, search the map, actual source and callers before adding code. '
@@ -362,11 +517,10 @@ def process(event, data, host):
     if kind == 'PostToolUse':
         status = test_status(command, event.get('tool_response')) if tool.lower() in (
             'bash', 'powershell', 'shell', 'exec_command', 'shell_command', 'terminal') else None
-        if edit:
-            if not paths or any(source_path(p) for p in paths):
-                state['edited'] = True
-                if state['test'] == 'observed':
-                    state['test'] = 'not_run'
+        if tracked_edit:
+            state['edited'] = True
+            if state['test'] == 'observed':
+                state['test'] = 'not_run'
         if status:
             tests = state.setdefault('tests', {})
             key = state_key(command.strip())
@@ -380,7 +534,8 @@ def process(event, data, host):
                 if key in tests:
                     state.setdefault('checked_at', {})[key] = state_key(json.dumps(snapshot(root)['files'], sort_keys=True))
         if edit:
-            inventory = snapshot(root)
+            if inventory is None:
+                inventory = snapshot(root)
             trackers = {root / name for name in inventory.get('trackers', [])}
             touched_tracker = any(Path(os.path.abspath(root / p)) in trackers for p in paths)
         if edit and (state['edited'] or touched_tracker):
@@ -420,16 +575,15 @@ def main():
     parser.add_argument('--inspect', help='Preview a request against current directory without writing')
     parser.add_argument('--report', action='store_true', help='Read latest recorded assessment in this project')
     args = parser.parse_args()
-    event = {}
     try:
         if args.inspect:
             info = snapshot(Path.cwd())
-            key = state_key(os.path.normcase(str(Path.cwd().resolve())))
+            key = project_key(Path.cwd().resolve())
             previous = history(safe_destination(args.data / (key + '-project.json')))
             print(json.dumps(route(args.inspect, info['areas'], previous), indent=2))
             return 0
         if args.report:
-            key = state_key(os.path.normcase(str(Path.cwd().resolve())))
+            key = project_key(Path.cwd().resolve())
             report = read_json(safe_destination(args.data / (key + '-' + args.host + '.json')))
             print(json.dumps(report, indent=2))
             return int(bool(report['open']))
@@ -438,7 +592,7 @@ def main():
         return 0
     except (OSError, ValueError, TypeError, KeyError, AttributeError, RecursionError) as error:
         print('SDLC guard failed: ' + type(error).__name__ + '. Check installation and local state.', file=sys.stderr)
-        return 2
+        raise SystemExit(2) from error
 
 
 if __name__ == '__main__':

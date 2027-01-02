@@ -24,7 +24,10 @@ existing implementation and public contracts unless an accepted decision changes
 them. Verify unfamiliar APIs from installed source or authoritative versioned docs.
 
 Apply documentation maintenance in `core/ENGINEERING_STANDARDS.md` to this slice.
-Update existing feature/fix/usage documents and replace/remove obsolete guidance
+Check callers and public contracts. Delete superseded code, obsolete registrations,
+unused dependencies and stale tests in the same change. Retain regression coverage.
+
+Update existing feature/fix/usage documents and delete obsolete documents and guidelines
 with repaired references. A new implementation note alone does not reconcile the
 old documents; retain unique required history and still-supported behavior.
 

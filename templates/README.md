@@ -4,6 +4,7 @@ Adapt these to the project's existing conventions; do not create duplicate
 artifact systems. Text in angle brackets is a template prompt, not an observed
 fact. Remove unresolved placeholders from completed project artifacts.
 
+- [Project model map](MODEL_MAP.md) tracks Blender and Godot models, revisions and consumers.
 - [Specification](SPECIFICATION.md): outcomes and acceptance criteria.
 - [SDD](SDD.md): Software Design Description and pre-code review for every new project and capability.
 - [RACI](RACI.md) and [machine-readable starter](RACI.json): ownership.

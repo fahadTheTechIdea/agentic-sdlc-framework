@@ -3,9 +3,11 @@ import argparse
 from hashlib import sha256
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import re
 import tempfile
+import sys
+import unicodedata
 
 HOSTS = {"codex": ".codex", "claude": ".claude"}
 
@@ -61,14 +63,46 @@ def read(path):
     return path.read_bytes() if path.exists() else None
 
 
-def register(root, home, write=False, hosts=("codex", "claude"), action="install"):
+def comparison_path(path):
+    """Unify extended drive and UNC aliases for comparison only, preserving native I/O paths."""
+    if not isinstance(path, PureWindowsPath) or not path.is_absolute():
+        return path
+    drive = path.drive
+    if not drive.startswith('\\\\?\\'):
+        return path
+    if re.fullmatch('[a-zA-Z]:', drive[4:]):
+        return PureWindowsPath(str(path)[4:])
+    if drive[4:8].upper() == 'UNC\\' and len(drive[8:].split('\\')) == 2:
+        return PureWindowsPath('\\\\' + str(path)[8:])
+    return path
+
+
+def profile_key(base):
+    """Compare resolved host roots without changing the paths used for writes."""
+    path = str(comparison_path(base.resolve()))
+    if sys.platform == "darwin":
+        return unicodedata.normalize("NFC", path.casefold())
+    return os.path.normcase(path)
+
+
+def register(root, home, write=False, hosts=("codex", "claude"), action="install", *, locations=None):
     root, home = root.resolve(), home.resolve()
     changes = {}
     pending = []
+    destinations = set()
     if action == "install":
         body, version = standalone(root)
     for host in hosts:
-        path = home / HOSTS[host] / "skills/sdlc-orch/SKILL.md"
+        base = home / HOSTS[host]
+        if locations and host in locations:
+            base = Path(locations[host])
+            if not base.is_absolute() or not base.resolve().is_relative_to(home):
+                raise ValueError(f"Custom {host} directory must be an absolute path under your home directory")
+        path = base / "skills/sdlc-orch/SKILL.md"
+        key = profile_key(base)
+        if key in destinations:
+            raise ValueError("Codex and Claude require separate skill directories")
+        destinations.add(key)
         if host == "codex" and action == "install":
             legacy = home / ".agents/skills/sdlc-orch"
             if legacy.exists() or legacy.is_symlink():
@@ -155,12 +189,10 @@ def main():
             path = preference(home)
             print("Personal settings:", "available" if path.is_file() else "absent")
         hosts = HOSTS if args.host == "both" else [args.host]
-        if "codex" in hosts and os.environ.get("CODEX_HOME"):
-            codex = Path(os.environ["CODEX_HOME"])
-            if not codex.is_absolute() or not codex.resolve().is_relative_to(home.resolve()):
-                parser.error("Custom CODEX_HOME must be an absolute path under your home directory")
-            HOSTS["codex"] = str(codex)
-        paths = register(Path(__file__).resolve().parents[1], home, args.write, hosts, args.action)
+        variables = {"codex": "CODEX_HOME", "claude": "CLAUDE_CONFIG_DIR"}
+        locations = {host: os.environ[key] for host, key in variables.items() if os.environ.get(key)}
+        paths = register(Path(__file__).resolve().parents[1], home, args.write, hosts, args.action,
+                         locations=locations)
     except (OSError, ValueError, KeyError, TypeError) as error:
         parser.error(str(error))
     for path in paths:

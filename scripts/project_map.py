@@ -193,15 +193,17 @@ def render(root, files, saved, verify):
 
 def map_destination(root, inventory, baseline=None):
     """Use current tracker links and discovered files to resolve one authoritative map."""
-    from sdlc_policy import tracker_rows, linked_document
+    from sdlc_policy import tracker_rows, tracker_links, linked_document
     require(not inventory['partial'], 'Incomplete inventory. Map left unchanged')
     found = {root / name for name in inventory.get('maps', [])}
     previous = set((baseline or {}).get('row_keys', []))
     recent, existing, planned = set(), set(), set()
     unresolved = False
     for tracker, key, row in tracker_rows(root, inventory.get('trackers', [])):
-        for link in re.findall(r'\[Map checked\]\(([^)]+)\)', row, re.I):
-            path = linked_document(root, tracker, link.strip('<>'), pending_map=True)
+        for label, link in tracker_links(row):
+            if label != 'map checked':
+                continue
+            path = linked_document(root, tracker, link, pending_map=True)
             if baseline is not None and key not in previous:
                 require(path is not None, 'Correct the current tracker map link')
                 recent.add(path)
@@ -258,10 +260,10 @@ def main():
         return 0
     except InvalidSources as exc:
         print('Mapping incomplete. Correct syntax in', ', '.join(exc.args), file=sys.stderr)
-        return 1
+        raise SystemExit(1) from exc
     except (OSError, ValueError, SyntaxError, RecursionError, subprocess.SubprocessError) as exc:
         print('Mapping incomplete:', str(exc) if type(exc) is ValueError else type(exc).__name__, file=sys.stderr)
-        return 1
+        raise SystemExit(1) from exc
 
 
 if __name__ == '__main__':

@@ -268,7 +268,7 @@ index 0000000..7a36f76
 +
 +```text
 +python scripts/agent_eval.py list
-+python scripts/agent_eval.py prepare --case bugfix --workspace C:/Temp/sdlc-eval-bugfix
++python scripts/agent_eval.py prepare --case bugfix --workspace ../sdlc-eval-bugfix
 +```
 +
 +The prepare command prints the task prompt and refuses an existing destination.
@@ -290,7 +290,7 @@ index 0000000..7a36f76
 +can be recorded but is not automatically scored. Then run from a trusted terminal:
 +
 +```text
-+python scripts/agent_eval.py grade --case bugfix --workspace C:/Temp/sdlc-eval-bugfix --report C:/Temp/sdlc-eval-bugfix-result.json
++python scripts/agent_eval.py grade --case bugfix --workspace ../sdlc-eval-bugfix --report ../sdlc-eval-bugfix-result.json
 +```
 +
 +**The grader executes candidate Python code. It is not a sandbox.** Run only reviewed

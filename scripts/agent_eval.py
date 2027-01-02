@@ -9,12 +9,12 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SUITE = ROOT / "evals/cases.json"
+sys.path.insert(0, str(ROOT / "scripts"))
+from sdlc_policy import validate_portable_paths
 
 
 def relative_path(value):
-    if (not isinstance(value, str) or not value or "\\" in value or ":" in value
-            or Path(value).is_absolute() or any(p in ("..", ".") for p in value.split("/"))):
-        raise ValueError(f"invalid fixture path: {value!r}")
+    validate_portable_paths([value], label="fixture")
     return value
 
 
@@ -37,8 +37,8 @@ def load_cases(path=SUITE):
         files = case.get("files")
         if not isinstance(files, dict) or not files:
             raise ValueError("case requires fixture files")
-        for key, content in files.items():
-            relative_path(key)
+        validate_portable_paths(files, label="fixture")
+        for content in files.values():
             if not isinstance(content, str):
                 raise ValueError("fixture content must be text")
         editable = case.get("editable")
@@ -62,6 +62,7 @@ def load_cases(path=SUITE):
 
 def prepare(case, destination):
     """Never overlay an existing directory or symlink."""
+    validate_portable_paths(case["files"], label="fixture")
     destination = Path(destination).absolute()
     if destination.exists() or destination.is_symlink():
         raise ValueError("destination already exists; choose a fresh disposable directory")
@@ -175,7 +176,7 @@ def main():
         return int(result["automated_outcome"] != "passed")
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
-        return 2
+        raise SystemExit(2) from exc
 
 
 if __name__ == "__main__":

@@ -41,6 +41,40 @@ def redirected(path):
                 path.lstat().st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
 
+def portable_asset_path(name):
+    """Check decoded relative path components against Windows restrictions on every host."""
+    for part in name.split('/'):
+        if not part or part.endswith((' ', '.')) or re.search(r'[<>:"\\|?*\x00-\x1f]', part):
+            return False
+        stem = part.partition('.')[0].rstrip(' ').upper()
+        if re.fullmatch(r'CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(?:COM|LPT)[1-9\u00b9\u00b2\u00b3]', stem):
+            return False
+    return True
+
+
+def inside_file(root, relative, *, document_link=False):
+    """Walk exact components before resolving in-tree navigation in document links."""
+    if not nonempty(relative) or relative.startswith('~'):
+        raise ValueError(f'invalid relative path: {relative!r}')
+    base = target = root.resolve()
+    for part in relative.split('/'):
+        require(target.is_dir(), f'expected a directory in path: {relative}')
+        if document_link and part == '.':
+            continue
+        if part == '..':
+            require(document_link and target != base, f'path outside root: {relative}')
+            target = target.parent
+            continue
+        require(portable_asset_path(part), f'invalid relative path: {relative!r}')
+        if part not in os.listdir(target):
+            raise ValueError(f'missing file or spelling mismatch: {relative}')
+        target = target / part
+        if redirected(target):
+            raise ValueError(f'redirected reference refused: {relative}')
+    require(target.is_file(), f'expected a file: {relative}')
+    return target
+
+
 def zoned_timestamp(value):
     require(isinstance(value, str), 'Timestamp must be text')
     try:
@@ -154,11 +188,7 @@ def load_catalog(path):
                     f'{pid}: invalid conflict node')
             require(nodes[rule['node']]['type'] == 'multi' and nonempty(rule.get('contains')) and
                     nonempty(rule.get('reason')), f'{pid}: invalid conflict condition')
-        blueprint = Path(p['blueprint'])
-        framework = Path(path).resolve().parent.parent
-        require(not blueprint.is_absolute() and '\\' not in p['blueprint'] and ':' not in p['blueprint'] and
-                (framework / blueprint).resolve().is_relative_to(framework) and
-                (framework / blueprint).is_file(), f'{pid}: missing/escaping blueprint')
+        inside_file(Path(path).resolve().parent.parent, p['blueprint'])
     return data
 
 
@@ -252,7 +282,7 @@ def inventory(root):
             if scanned > 4000 or len(found) >= 100:
                 return {'paths': found, 'truncated': True, 'scope': 'path-only; no version or stack inferred'}
             path = Path(parent, name)
-            if (name in names or path.suffix in ('.csproj', '.sln', '.uproject')) and not path.is_symlink():
+            if (name in names or path.suffix in ('.csproj', '.sln', '.blend')) and not path.is_symlink():
                 found.append(path.relative_to(root).as_posix())
     return {'paths': found, 'truncated': False, 'scope': 'path-only; no version or stack inferred'}
 
@@ -260,7 +290,7 @@ def inventory(root):
 def new_session(catalog, root, name, mode, pid):
     root = Path(root).resolve()
     require(root.is_dir(), 'Project folder must already exist')
-    state = {'schema_version': 1, 'name': name, 'project_root': str(root), 'mode': mode,
+    state = {'schema_version': 1, 'name': name, 'project_root': '.', 'mode': mode,
              'created_at': stamp(), 'inventory': inventory(root) if mode == 'existing' else {'paths': [], 'truncated': False, 'scope': 'new project; no inventory'},
              'deliverables': {}, 'history': []}
     add_deliverable(state, catalog, 'main', pid)
@@ -349,7 +379,9 @@ def questions(state, catalog):
 
 
 def summary(state, catalog):
-    lines = [f"# Project decisions: {state['name']}", '', f"Mode: {state['mode']}; project: {state['project_root']}", '',
+    lines = [f"# Project decisions: {state['name']}", '', f"Mode: {state['mode']}", '',
+             'Inventory paths are relative to the active project (.).',
+             'Blueprint paths are relative to the framework directory containing framework.json.', '',
              'Decision collection only. Technology compatibility, application checks and store gates remain not_run.', '']
     lines.extend([
         '## Execution rules', '',
@@ -430,7 +462,7 @@ def safe_destination(path):
 def save_session(path, state, catalog, expected=None):
     """Atomic state file; cooperative lock and digest detect competing wizard writes."""
     validate_session(state, catalog)
-    body = (json.dumps(state, indent=2, ensure_ascii=False) + '\n').encode('utf-8')
+    body = (json.dumps(dict(state, project_root='.'), indent=2, ensure_ascii=False) + '\n').encode('utf-8')
     return atomic_write(path, body, expected)
 
 
@@ -477,4 +509,6 @@ def load_session(path, catalog):
     # Hash before/after parsing so a concurrent edit cannot be adopted as our baseline.
     result = validate_session(read_json(path), catalog)
     require(path.read_bytes() == raw, 'Session changed while loading; retry')
+    # Keep old absolute roots out of previews and subsequent exports without changing the source file.
+    result['project_root'] = '.'
     return result, hashlib.sha256(raw).hexdigest()

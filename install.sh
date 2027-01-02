@@ -22,9 +22,10 @@ while [ "$#" -gt 0 ]; do
         *) fail "Usage: sh install.sh [--managed] [--target both|codex|claude] [--archive local.tar.gz] [--profile-root /absolute/path]" ;;
     esac
 done
+platform=$(uname -s)
 if [ "$scope" = managed ]; then
     [ "$target" != claude ] && [ -z "$profile_root" ] || fail "Managed mode requires Codex and the current profile"
-    case "$(uname -s)" in Linux|Darwin) ;; *) fail "Use install.ps1 on Windows" ;; esac
+    case "$platform" in Linux|Darwin) ;; *) fail "Use install.ps1 on Windows" ;; esac
     machine_python=${SDLC_MACHINE_PYTHON:-/usr/bin/python3}
     case "$machine_python" in /usr/bin/python3|/usr/local/bin/python3|/Library/Frameworks/Python.framework/Versions/*/bin/python3) ;; *) fail "Select an admin-owned system Python" ;; esac
     [ -x "$machine_python" ] || fail "Machine Python is missing"
@@ -40,12 +41,24 @@ if [ -n "$profile_root" ]; then
     claude=$profile_root/.claude
 else
     store=$HOME/.sdlc
-    codex=${CODEX_HOME:-"$HOME/.codex"}
-    claude=${CLAUDE_CONFIG_DIR:-"$HOME/.claude"}
+    codex=$HOME/.codex
+    claude=$HOME/.claude
+    if [ "$target" != claude ]; then codex=${CODEX_HOME:-"$codex"}; fi
+    if [ "$target" != codex ]; then claude=${CLAUDE_CONFIG_DIR:-"$claude"}; fi
 fi
+native_path() {
+    # MSYS skips implicit conversion for some quoted paths, including apostrophes.
+    case "$platform" in
+        MINGW*|MSYS*) cygpath -am "$1" ;;
+        *) printf '%s' "$1" ;;
+    esac
+}
 host_path() {
     case "$1" in codex) printf '%s' "$codex" ;; claude) printf '%s' "$claude" ;; esac
 }
+for host in $hosts; do
+    directory "$(host_path "$host")"
+done
 directory "$store"
 directory "$store/framework"
 directory "$store/managed"
@@ -55,7 +68,7 @@ lock="$store/.install-lock"
 locked=no
 committing=no
 profile_update() {
-    "${SDLC_PYTHON:-python3}" -I -S -B "$src/scripts/profile_install.py" "$1" "$work" "$target" "$codex" "$claude"
+    "${SDLC_PYTHON:-python3}" -I -S -B "$native_src/scripts/profile_install.py" "$1" "$native_work" "$target" "$native_codex" "$native_claude"
 }
 cleanup() {
     status=$?
@@ -87,9 +100,15 @@ fi
 hash=${hash%% *}
 case "$hash" in *[!0-9a-fA-F]*|'') fail "Invalid archive checksum" ;; esac
 [ "${#hash}" -eq 64 ] || fail "Invalid archive checksum"
-root="$store/framework/$(printf '%.16s' "$hash")"
+location="framework/$(printf '%.16s' "$hash")"
+root="$store/$location"
 directory "$root"
 src="$work/source"
+native_work=$(native_path "$work")
+native_root=$(native_path "$root")
+native_src="$native_work/source"
+native_codex=$(native_path "$codex")
+native_claude=$(native_path "$claude")
 mkdir "$src"
 tar -xzf "$archive" --strip-components=1 -C "$src"
 [ -z "$(find "$src" -type l -print)" ] || fail "Archive contains unexpected links"
@@ -126,14 +145,13 @@ for name in $skills; do
     cat >> "$work/new/$name" <<EOF
 
 Work in the user's active project. Follow its instructions and current scope.
-Use the project's pinned .agentic-framework if present. Otherwise use this complete installed framework:
-$root
+Use the project's pinned .agentic-framework if present. Otherwise resolve the following release relative to the installation directory (~/.sdlc, or .sdlc under the selected profile root):
+$location
 Read skills/$procedure/SKILL.md from that framework root. Resolve framework resources there. Keep project artifacts in the active project. Do not import repository maintenance rules.
 EOF
 done
 for host in $hosts; do
     base=$(host_path "$host")
-    directory "$base"
     directory "$base/skills"
     directory "$store/managed/$host"
     mkdir -p "$work/done/$host" "$work/old/$host"
@@ -145,7 +163,7 @@ for host in $hosts; do
         [ -f "$file" ] || fail "Expected a JSON settings file"
         cp "$file" "$work/old/$host/config"
     fi
-    "${SDLC_PYTHON:-python3}" -I -S -B "$src/scripts/configure_hooks.py" "$host" "$root" "$work/old/$host/config" "$work/$host-hooks" --scope "$scope"
+    "${SDLC_PYTHON:-python3}" -I -S -B "$native_src/scripts/configure_hooks.py" "$host" "$native_root" "$native_work/old/$host/config" "$native_work/$host-hooks" --scope "$scope"
     guide=CLAUDE.md
     if [ "$host" = codex ]; then
         guide=AGENTS.md
@@ -190,10 +208,12 @@ for host in $hosts; do
         fi
     done
 done
-"${SDLC_PYTHON:-python3}" -I -S -B "$src/scripts/managed_hooks.py" check-profile --installed "$root"
+set -- check-profile --installed "$native_root"
+if [ "$target" = both ]; then set -- "$@" --host-roots "$native_codex" "$native_claude"; fi
+"${SDLC_PYTHON:-python3}" -I -S -B "$native_src/scripts/managed_hooks.py" "$@"
 if [ ! -d "$root" ]; then
     mv "$src" "$root"
-    src=$root
+    native_src=$native_root
 fi
 committing=yes
 profile_update commit
@@ -206,7 +226,7 @@ if [ "$scope" = managed ]; then
     if [ "$target" = both ]; then set -- "$@" --claude-settings "$claude/settings.json"; fi
     "${SDLC_PYTHON:-python3}" -I -S -B "$root/scripts/managed_hooks.py" "$@" || fail "Installed, but hook activation could not be verified. Inspect /hooks."
 fi
-printf 'Installed %s skills per selected host (%s). Framework: %s\n' "$count" "$target" "$root"
+printf 'Installed %s skills per selected host (%s). Framework: %s\n' "$count" "$target" "$native_root"
 echo 'Automatic maps included. C# uses the .NET SDK 8+, JS/TS uses Node.js 18+, Python uses the installed Python runtime.'
 echo 'Restart the assistant. Check /hooks for policy restrictions. Only user hooks require individual trust.'
 )

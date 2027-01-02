@@ -1,7 +1,7 @@
 # Technology-specific decision tree model
 
 Status: shared design, with an initial [terminal runtime/catalog](../../../docs/WIZARD.md)
-implemented for 19 profiles. Version-range resolution and automatic migration
+implemented for 17 profiles. Version-range resolution and automatic migration
 remain unimplemented.
 Parent: [P8](../P8_LAYERED_WIZARD.md); shared rules: [layer contract](LAYER_CONTRACT.md).
 

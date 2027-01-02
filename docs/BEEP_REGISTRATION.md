@@ -71,7 +71,9 @@ logs or command arguments.
 
 ## Optional terminal interface
 
-Use the existing wizard session. Without --write the identity command
+Run the commands below from the selected framework directory containing
+`framework.json`. Replace the example state and JSON arguments with quoted
+paths to files in the active project. Use the existing wizard session. Without --write the identity command
 previews only. The normal interactive wizard also opens these questions
 at the identity step. Agents can supply a reviewed public JSON file via
 --input instead of --interactive. A write replaces that deliverable's

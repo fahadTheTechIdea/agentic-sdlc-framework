@@ -50,8 +50,8 @@ they do not automatically authorize a rewrite, dependency upgrade or migration.
    can be N/A with a reason; reporting and security obligations remain applicable.
 4. For mobile, use the [mobile map](../plans/enhancements/wizard/MOBILE.md): native
    iOS/Android, MAUI, Flutter and React Native remain distinct. For games, use
-   [game groups](../plans/enhancements/wizard/GAMES.md) and the selected Godot C#,
-   Godot GDScript, Unity, Unreal or custom host blueprint. Separate targets and
+   [game groups](../plans/enhancements/wizard/GAMES.md) and the selected Godot C#
+   or Godot GDScript blueprint. Separate targets and
    languages; do not infer export compatibility from an engine name.
 5. Apply [technology verification](../core/TECHNOLOGY_FRESHNESS.md) to affected
    choices. Store delivery additionally uses [publishing policy](../core/PUBLISHING_REQUIREMENTS.md)

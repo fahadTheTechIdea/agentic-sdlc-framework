@@ -1,0 +1,4 @@
+interface:
+  display_name: "Blender game assets"
+  short_description: "Model from references and refine game assets with pose reviews"
+  default_prompt: "Use $sdlc-blender to inspect the game asset pipeline and verify the requested change."

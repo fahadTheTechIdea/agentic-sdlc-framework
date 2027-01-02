@@ -1,5 +1,14 @@
 # Machine-wide Codex hooks
 
+## Profile and runtime paths
+
+Both host configurations support spaces, Unicode and straight apostrophes
+in installation paths. Keep paths absolute. The installer quotes individual
+arguments for the host shell and verifies existing hook commands before
+replacing them. On Windows avoid shell expansion characters such as dollar
+signs, percent signs, backticks and exclamation marks, and avoid typographic
+quotation marks. The installer rejects these paths before writing hooks.
+
 Use managed mode only when authorized to deploy reviewed software for every
 Codex account on the computer. Review the installer and archive before
 approving elevation. The helper runs with administrative privileges.
@@ -12,7 +21,7 @@ still apply. Claude Code keeps its own user settings.
 
 ## Install or upgrade
 
-From a normal user shell with a reviewed 1.7.0 release, run one command.
+From a normal user shell with a reviewed 1.8.0 release, run one command.
 
 Windows managed setup includes a versioned, private copy of
 [CPython 3.14.8](https://www.python.org/downloads/release/python-3148/).
@@ -26,7 +35,7 @@ For an offline x64 installation, save the official runtime ZIP next to
 the framework archive and the matching installer. Use the arm64 or win32
 ZIP on those architectures.
 
-    ./install.ps1 -Managed -Archive ./agentic-sdlc-1.7.0.zip -RuntimeArchive ./python-3.14.8-embed-amd64.zip
+    ./install.ps1 -Managed -Archive ./agentic-sdlc-1.8.0.zip -RuntimeArchive ./python-3.14.8-embed-amd64.zip
 
 Rerun managed setup to migrate from 1.6.0. It replaces recognized hook
 commands without running the previous interpreter. A new release inherits
@@ -37,7 +46,7 @@ Claude and remains installed after Codex policy removal.
 
 Linux and macOS require sudo and administrator-owned Python 3.11+.
 
-    sh install.sh --managed --archive ./agentic-sdlc-1.7.0.tar.gz
+    sh install.sh --managed --archive ./agentic-sdlc-1.8.0.tar.gz
 
 On Unix the machine interpreter defaults to /usr/bin/python3. Both hosts use that interpreter in managed mode. To use the official
 macOS framework build, prefix the command with
@@ -74,6 +83,11 @@ ordinary profile refreshes keep Claude hooks on the verified private runtime.
 The standard installer itself still requires Python on PATH.
 
 The protected receipt records a digest of the private Windows runtime tree.
+The installer checks the spelling of each release file and parent directory
+against the manifest before copying files and before testing host startup.
+Use the same capitalization on Windows, Linux and macOS. If a name differs,
+restore the exact release contents before retrying.
+
 Status, verification and rollback check for changed, missing or added files.
 If a check fails, inspect the runtime before proceeding. Removal still works
 when the original runtime is missing, using a trusted administrator interpreter.

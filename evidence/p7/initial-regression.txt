@@ -53,7 +53,7 @@ test_unzoned_timestamp_is_rejected (test_framework.RecordTests.test_unzoned_time
 FAIL: test_all_adapters_install_and_validate (test_framework.AdoptionTests.test_all_adapters_install_and_validate) (adapter='codex')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\f_ald\Documents\Codex\2026-10-19\referenced-chatgpt-conversation-this-is-an\work\agentic-sdlc-framework\tests\test_framework.py", line 231, in test_all_adapters_install_and_validate
+  File "tests/test_framework.py", line 231, in test_all_adapters_install_and_validate
     self.assertEqual(validate(target / ".agentic-framework"), [])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: ['evidence\\p7\\VERIFICATION.md: broken or[83 chars]son'] != []
@@ -70,7 +70,7 @@ First extra element 0:
 FAIL: test_all_adapters_install_and_validate (test_framework.AdoptionTests.test_all_adapters_install_and_validate) (adapter='claude')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\f_ald\Documents\Codex\2026-10-19\referenced-chatgpt-conversation-this-is-an\work\agentic-sdlc-framework\tests\test_framework.py", line 231, in test_all_adapters_install_and_validate
+  File "tests/test_framework.py", line 231, in test_all_adapters_install_and_validate
     self.assertEqual(validate(target / ".agentic-framework"), [])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: ['evidence\\p7\\VERIFICATION.md: broken or[83 chars]son'] != []
@@ -87,7 +87,7 @@ First extra element 0:
 FAIL: test_all_adapters_install_and_validate (test_framework.AdoptionTests.test_all_adapters_install_and_validate) (adapter='generic')
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\f_ald\Documents\Codex\2026-10-19\referenced-chatgpt-conversation-this-is-an\work\agentic-sdlc-framework\tests\test_framework.py", line 231, in test_all_adapters_install_and_validate
+  File "tests/test_framework.py", line 231, in test_all_adapters_install_and_validate
     self.assertEqual(validate(target / ".agentic-framework"), [])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: ['evidence\\p7\\VERIFICATION.md: broken or[83 chars]son'] != []
@@ -104,7 +104,7 @@ First extra element 0:
 FAIL: test_preserves_existing_instructions_and_installs_valid_snapshot (test_framework.AdoptionTests.test_preserves_existing_instructions_and_installs_valid_snapshot)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\f_ald\Documents\Codex\2026-10-19\referenced-chatgpt-conversation-this-is-an\work\agentic-sdlc-framework\tests\test_framework.py", line 216, in test_preserves_existing_instructions_and_installs_valid_snapshot
+  File "tests/test_framework.py", line 216, in test_preserves_existing_instructions_and_installs_valid_snapshot
     self.assertEqual(validate(self.target / ".agentic-framework"), [])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: ['evidence\\p7\\VERIFICATION.md: broken or[83 chars]son'] != []
@@ -121,7 +121,7 @@ First extra element 0:
 FAIL: test_baseline_is_consistent (test_framework.FrameworkTests.test_baseline_is_consistent)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\f_ald\Documents\Codex\2026-10-19\referenced-chatgpt-conversation-this-is-an\work\agentic-sdlc-framework\tests\test_framework.py", line 27, in test_baseline_is_consistent
+  File "tests/test_framework.py", line 27, in test_baseline_is_consistent
     self.assertEqual(validate(self.root), [])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: ['evidence\\p7\\VERIFICATION.md: broken or[83 chars]son'] != []
@@ -138,7 +138,7 @@ First extra element 0:
 FAIL: test_encoded_link_and_code_example (test_framework.FrameworkTests.test_encoded_link_and_code_example)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "C:\Users\f_ald\Documents\Codex\2026-10-19\referenced-chatgpt-conversation-this-is-an\work\agentic-sdlc-framework\tests\test_framework.py", line 48, in test_encoded_link_and_code_example
+  File "tests/test_framework.py", line 48, in test_encoded_link_and_code_example
     self.assertEqual(validate(self.root), [])
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: Lists differ: ['evidence\\p7\\VERIFICATION.md: broken or[83 chars]son'] != []

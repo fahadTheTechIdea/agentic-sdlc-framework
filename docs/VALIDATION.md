@@ -2,18 +2,50 @@
 
 Run the three commands in README. Python 3.11+ and its standard library suffice.
 The manifest `framework.json` pins the baseline version, required files and
-canonical skill list. Validator failures exit 1 with readable diagnostics;
+canonical skill list. Use forward slashes and exact spelling relative to the
+installation root. Manifest and profile archive checks reject empty or dot
+components, Windows device names, file and directory conflicts, and names
+that collide under case folding or Unicode normalization. The root file
+`receipt.json` is reserved for machine installation metadata.
+Validator failures exit 1 with readable diagnostics;
 successful structural checks exit 0.
 
 Checks include required nonempty files, version agreement, registered skills,
 simple `name`/`description` frontmatter, generated adapter parity and local
-Markdown inline links. Supported local links are `[label](relative/path)` and
-`[label](<relative path>)`, including URL-encoded paths; anchors are ignored.
-Reference-style links, HTML links, remote availability and heading anchor
-correctness are outside this lightweight checker. Links in fenced code are
-ignored, as are inline-code examples. Local links must stay inside the framework root.
+Markdown links and images. The validator accepts inline destinations such
+as `[label](relative/path)`, quoted titles, angle brackets around paths with
+spaces and single-line reference definitions such as `[id]: ../README.md`.
+It checks URL-encoded paths and ignores fragments. Each directory in a link
+must exist with the exact spelling before a parent step can leave it.
+Document links may navigate between folders inside the installation.
+Manifest entries, wizard blueprints and evidence outputs require direct
+relative names without empty or dot components. In installed Markdown,
+Python command examples that invoke framework scripts are checked against
+the release inventory, including inline and fenced examples. Use `scripts/`
+from the framework root or `"KIT/scripts/..."` from an active project. It does not check HTML,
+multiline definitions, undefined reference labels, remote availability or
+heading anchors. Links in fenced code are ignored. In core documents and canonical skill guides, inline code that
+names a framework file is checked against the managed release inventory.
+Application class and model maps remain project outputs. A local link in
+a managed document must also resolve within the packaged file list, even
+when a matching file exists elsewhere in the source checkout.
 
-Optional records:
+Resolve local links from the document containing the link. Manifest entries
+and wizard blueprints start at the framework directory containing
+`framework.json`. Evidence outputs start at the directory containing the
+record. Use forward slashes and match the spelling of each folder and file
+exactly, including case. Drive paths, file URIs, network shares, home-folder
+shortcuts and redirected files fail validation. Relative links such as
+`../README.md` are valid when their destination stays inside the installation.
+HTTP, HTTPS and mail links are external and are never fetched by this check.
+
+## Optional records
+
+Relative `--evidence` and `--raci` arguments start at the selected framework
+root, which defaults to the installation containing the validator. Use
+`--root` to select another installation or project pin. For a project record
+outside that root, pass its absolute path at invocation time. The validator
+does not save that path or search the caller's working directory.
 
 ```text
 python scripts/validate_framework.py --evidence templates/EVIDENCE.json --raci templates/RACI.json

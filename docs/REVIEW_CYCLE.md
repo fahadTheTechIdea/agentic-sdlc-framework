@@ -32,18 +32,20 @@ and where this framework deliberately differs.
 
 ## Run it
 
-From the framework root (the project's `.agentic-framework` when adopted):
+Run from the active project root in Codex or Claude. Replace `KIT` with
+`.agentic-framework` for a project pin or the selected installation directory
+containing `framework.json`. Keep the quotes around the script path. Use
+`python3` where that is the Python 3.11+ launcher. Keep the record, criteria
+and input files in the project so a framework upgrade leaves them intact.
+Replace REVISION with the reviewed commit or patch digest.
 
 ```text
-python scripts/review_cycle.py init .sdlc/review/CHG-7 --change "CHG-7 Password reset" \
-    --criteria specs/reset.md --lanes code,security --builder builder \
-    --accountable owner --accountable-name "Project owner"
-python scripts/review_cycle.py report .sdlc/review/CHG-7 --file security-round-1.json
-python scripts/review_cycle.py recommend .sdlc/review/CHG-7 --file approval-round-2.json
-python scripts/review_cycle.py decide .sdlc/review/CHG-7 --by owner --decision approve \
-    --origin terminal --rationale "Accepted the remaining risk"
-python scripts/review_cycle.py status .sdlc/review/CHG-7 --json
-python scripts/review_cycle.py deliver-check .sdlc/review/CHG-7 --revision <commit-or-digest>
+python "KIT/scripts/review_cycle.py" init .sdlc/review/CHG-7 --change "CHG-7 Password reset" --criteria specs/reset.md --lanes code,security --builder builder --accountable owner --accountable-name "Project owner"
+python "KIT/scripts/review_cycle.py" report .sdlc/review/CHG-7 --file security-round-1.json
+python "KIT/scripts/review_cycle.py" recommend .sdlc/review/CHG-7 --file approval-round-2.json
+python "KIT/scripts/review_cycle.py" decide .sdlc/review/CHG-7 --by owner --decision approve --origin terminal --rationale "Accepted the remaining risk"
+python "KIT/scripts/review_cycle.py" status .sdlc/review/CHG-7 --json
+python "KIT/scripts/review_cycle.py" deliver-check .sdlc/review/CHG-7 --revision REVISION
 ```
 
 `deliver-check` exits 0 only when the state is `ready_to_deliver` or `human_approved`

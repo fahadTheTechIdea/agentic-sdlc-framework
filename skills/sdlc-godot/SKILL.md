@@ -1,9 +1,20 @@
 ---
 name: sdlc-godot
-description: Plan, build, fix and review Godot 4 games and applications in GDScript or C#, including components, scenes, Resources, AnimationTree, multilingual UI and exports.
+description: Plan, build, fix and review Godot 4 games and applications in GDScript or C#, including event-driven gameplay, collision signals, components, scenes, Resources, AnimationTree, multilingual UI and exports.
 ---
 
 # Godot games and applications
+
+On every visual task, including “fix this”, inspect the scene and evaluate all
+12 rows of the [graphics technique guide](../../docs/GRAPHICS_TECHNIQUES.md).
+Automatically apply each relevant supported effect during authorized creation
+or repair without waiting for the user to mention it. Reuse existing settings,
+verify the result and cost, and preserve explicit limits across host changes.
+Recheck all twelve for scene edits even when priority hints are empty. Plans and reviews
+do not authorize asset edits.
+Use the runtime and import checks for this tool. Verify capability before proposing an effect.
+
+For model work, consult the [shared model map](../../templates/MODEL_MAP.md) before creating or changing assets. Reuse the project catalog or initialize `docs/MODEL_MAP.md` from existing assets on the first authorized change. Reconcile affected models, exports and consumers before handoff. Report gaps without writing during read-only work.
 
 Apply the [shared rules](../../core/GLOBAL_INSTRUCTIONS.md) automatically. Use this procedure for Godot projects, including a short follow-up, a scene edit or a tool built with Control nodes. Use only the sections relevant to the change. No additional skill download or Godot plugin is required.
 
@@ -47,6 +58,36 @@ Follow the request scope. For a short fix, identify the failing target before ed
 
 See [scene ownership](https://docs.godotengine.org/en/4.7/tutorials/best_practices/scene_organization.html) and [feature folders](https://docs.godotengine.org/en/4.7/tutorials/best_practices/project_organization.html).
 
+## Blender handoff
+
+For inspection-only work, report findings inline without writing scenes, import settings, model maps or review records. For Godot-only work, inspect the imported scene and settings within Godot. Treat a referenced .blend file as read-only. If reimport would invoke Blender outside the requested scope, inspect the existing import and report the pending step. Report any required source correction separately. When Blender source work is in scope, also apply [sdlc-blender](../sdlc-blender/SKILL.md).
+Compare the exported rig, clip names, units, pivots and collision with their
+Godot consumers. Keep scene overrides separate from regenerated content.
+Use explicit GLB for portable handoff or preserve an established direct
+.blend workflow on machines equipped with Blender.
+
+For [imported textures](https://docs.godotengine.org/en/4.7/tutorials/assets_pipeline/importing_images.html), check the source and its adjacent .import settings together. Identify whether the consumer needs UI pixels, color, normal data, packed channels or HDR. Inspect compression, mipmaps, alpha and channel handling for that use. Reimport and check the actual material or Control at its target scale. Before changing a shared preset, identify other consumers. For an image referenced by a glTF model, review both the model binding and the texture import settings even when only the .import file changed. Include any UI that reuses the texture. Restore missing sources or remove obsolete references after confirming ownership. Keep generated caches untouched.
+
+Build `res://` paths from the folder containing project.godot, even in a nested checkout. Use forward slashes and exact filename spelling. Keep native drive, UNC and Unix paths outside packaged resources. Verify imports after moving the checkout and check exported builds for missing resources. Follow the portable path examples in the shared model map.
+
+For each model .import file, remove only the final .import suffix when checking the source path. Match directory and filename spelling exactly. If the source moved, confirm its identity in the model map before moving settings or retiring obsolete files. Verify affected scenes after reimport.
+
+For split glTF assets, verify each external buffer and image from the destination project. If a dependency only resolves after stripping a trailing slash or decoding a separator, flag the export for repair before reimport. Compare each path segment with the exported filename and Godot import path, including case and Unicode spelling. After a rename, reimport and check affected material bindings and scene references. Recheck affected scenes after a shared texture changes even if the mesh file is unchanged. Keep missing dependency checks open until the receiving project resolves the files and the affected import has been verified.
+
+Preserve existing [script and shader UID files](https://godotengine.org/article/uid-changes-coming-to-godot-4-4/) when moving or renaming sources outside the editor. Move each sidecar with its owner, such as actor.gd and actor.gd.uid. Check C# and shader sidecars when present. Never reuse an existing UID for a distinct copy. Check dependent scenes and resources for missing or duplicate references before handoff.
+
+Treat a model's .import file as Godot importer configuration. Keep it paired with the source during a move. Compare settings before and after reimport and verify scene overrides. Never edit generated .godot caches to repair an import.
+
+For a facial or other morph regression, check the imported mesh, blend shape names, animation track paths and instance weights against the model map. Compare neutral and active states after reimport. For a joint handoff use the [shape key checks](../sdlc-blender/ASSET_CHECKS.md#shape-keys-and-blend-shapes).
+
+For a cross-tool import regression, follow the [source-to-engine comparison](../sdlc-blender/ASSET_CHECKS.md#tracing-an-import-defect).
+Use matching poses, units and camera framing. Check the imported animation
+library and track paths before changing AnimationTree transitions. If the clip
+plays correctly on its own, inspect state transitions, blend parameters, bone
+filters and root-motion consumption. Verify the same behavior after reimport
+and with a second instance. Preserve the source asset when the defect is in
+the consuming scene. For a review, inspect available evidence without writes.
+
 ## Resources and persistence
 
 Treat a loaded .tres definition as shared by default. Store base stats, clip references, effects or tool presets there. Keep cooldown, health, selection and undo history per actor or document. For mutable scene-owned resources set resource_local_to_scene before PackedScene instantiation or explicitly construct an independent instance. Check nested arrays, dictionaries and referenced subresources for sharing. Test two instances after editing a nested value. Emit changed for meaningful custom Resource changes when observers depend on it.
@@ -55,9 +96,54 @@ Use res:// for packaged content and user:// for writable data. Validate type, si
 
 See [Resources](https://docs.godotengine.org/en/4.7/tutorials/scripting/resources.html) and [duplication semantics](https://docs.godotengine.org/en/4.7/classes/class_resource.html).
 
+## Event-driven gameplay
+
+Apply this rule to plans, new mechanics, fixes and reviews. Before adding code, identify the existing Godot node, signal, action, resource or service that owns the behavior. Inspect inherited scenes and editor connections as well as scripts. Reuse the engine mechanism and the project's existing components. Do not build a second collision system, input dispatcher, scheduler, event bus or animation clock for behavior Godot already supplies. Document the concrete gap and smallest extension if a built-in cannot meet a requirement.
+
+For each mechanic, record the event source → receiver → Logic command → resulting fact → affected views in the existing plan or tracker. Name the connection lifetime and any work that must run continuously. Keep Godot types in the scene adapter. Logic validates commands and owns state. Emit typed facts only after a real transition. Initialize late subscribers from current state once, then react to changes.
+
+| Need | Native mechanism and ownership |
+| --- | --- |
+| Pickup, door, checkpoint, vision or damage zone | Use [Area2D](https://docs.godotengine.org/en/4.7/classes/class_area2d.html) or [Area3D](https://docs.godotengine.org/en/4.7/classes/class_area3d.html). Choose body_entered/body_exited for physics bodies and area_entered/area_exited for other areas. Use shape signals only for per-shape semantics. |
+| Character impacts, landing or stomping | Use the result of the existing physics movement. After move_and_slide(), inspect relevant slide contacts and normals. Turn floor-state changes into one landing or departure event. Do not add a second movement call or a timer to detect contact. |
+| Rigid-body contacts | For [RigidBody2D](https://docs.godotengine.org/en/4.7/classes/class_rigidbody2d.html) and [RigidBody3D](https://docs.godotengine.org/en/4.7/classes/class_rigidbody3d.html), enable contact_monitor and budget max_contacts_reported for expected simultaneous contacts when contact signals are needed. |
+| Jump, interact, pause or UI action | Use InputMap and an unconsumed input event for a press. Filter key repeats. Use Control signals for UI. Queue physics commands for the next physics step and consume once. |
+| Health, inventory, score, objective or AI target | Signal a committed change to interested listeners. Bind the HUD once. Maintain nearby candidates on sensor enter/exit and removal. Evaluate on the relevant change. Use a native ray or shape query when a decision actually needs visibility or geometry. |
+| Delay, cooldown, spawn cadence or damage over time | Use [Timer.timeout](https://docs.godotengine.org/en/4.7/classes/class_timer.html) or a scene-tree timer for an actual deadline. Define pause, time scale and cancellation. Use a stoppable Timer for cancellable work. |
+| Clip completion or motion | Use an appropriate completion signal for a finishing clip. Handle loops and interruptions explicitly. Drive continuous blend parameters from the movement owner. |
+
+**Reject event polling.** Never use a repeating one-second timer, a per-frame overlap list, a scene-wide group scan or a wait loop to discover a discrete event. A short crossing can occur between samples. Keep continuous movement, held direction, physics integration and rendering on the appropriate engine callback. Explain why each remaining tick is necessary. Disable idle work. Do not convert engine physics into a chain of timers.
+
+**Example — damage zone.** Enter adds an eligible actor once. Apply immediate damage only if the design calls for it. A timed tick applies damage to tracked occupants while they remain inside. Use individual deadlines if each actor needs a full interval from entry. Exit or despawn removes the actor. Stop an empty zone's timer. A pickup instead claims itself once before notifying listeners and defers unsafe collision changes. Never award twice from two shapes or two callbacks in the same step.
+
+**Wire a signal.** Trace the emitter, receiving instance and existing editor or code binding before connecting anything. Reuse the current handler if it owns the event. Verify one invocation per intended transition after a scene reload.
+
+**Diagnose missing or duplicate events.** Check enabled shapes, the detector's mask against the target's layer, monitoring on the detector and monitorable on a target area. Check spawn order and physics synchronization before reading initial overlaps. Fix wiring instead of adding a periodic scan. Defer unsafe changes such as disabling a shape inside a physics callback. Connect once in the editor or code. Pair subscriptions with the lifetime that owns them. In GDScript use a named callable such as body_entered.connect(_on_body_entered). In C# pair BodyEntered += OnBodyEntered with BodyEntered -= OnBodyEntered for repeatable lifetimes. Retain delegates for captured lambdas and explicitly detach custom C# events. Reset subscriptions and transient state when pooling or re-entering.
+
+**Review existing code.** Trace _process, _physics_process, _Process, _PhysicsProcess, timeout handlers, waits and overlap queries in the affected path. Replace discrete-event scans and delete their obsolete timers, callbacks, scene connections and guidance. Keep genuine continuous work. Check the map and references after removal. Report the selected built-ins, remaining ticks and local evidence.
+
+**Focused acceptance.** Exercise quick entry and exit between old scan intervals, sustained overlap, re-entry, two actors, multiple shapes, excluded layers, despawn inside, pause/resume and scene reload where relevant. Verify exactly one intended transition per actor, no stale callback, no idle scan and no effect after disposal. Compare different render rates for movement changes. Use real affected components and state what remains unverified.
+
+Sources include [signals](https://docs.godotengine.org/en/4.7/getting_started/step_by_step/signals.html), [C# connection lifetimes](https://docs.godotengine.org/en/4.7/tutorials/scripting/c_sharp/c_sharp_signals.html), [input events and continuous input](https://docs.godotengine.org/en/4.7/tutorials/inputs/input_examples.html), [2D hit detection](https://docs.godotengine.org/en/4.7/getting_started/first_2d_game/03.coding_the_player.html) and [3D motion contacts](https://docs.godotengine.org/en/4.7/getting_started/first_3d_game/06.jump_and_squash.html).
+
+### Physics ownership and one-shot signals
+
+- Run character movement in `_PhysicsProcess` or `_physics_process`. Queue movement commands from signals, input and asynchronous continuations. Consume each once in the physics step. Give one component ownership of movement.
+- Apply sustained rigid-body forces each physics step while active. For persistent constant forces, set them once and clear them when done. Apply an impulse once per impact without multiplying by delta. Use `_IntegrateForces` or `_integrate_forces` for direct physics-state changes. See [2D](https://docs.godotengine.org/en/4.7/classes/class_rigidbody2d.html) and [3D](https://docs.godotengine.org/en/4.7/classes/class_rigidbody3d.html) force integration.
+- In C#, use a named event handler for a filtered or cancellable wait. A plain `+=` subscription repeats. Detach with `-=` before processing the first qualifying event and on cancellation or teardown. Retain the same delegate for removal.
+- For one guaranteed emission, use `await ToSignal` with the emitter's signal constant. Arm the wait before an action that can emit immediately. Keep one wait per operation and check owner lifetime and operation identity after resuming. Never start waits every frame or repeatedly await physics frames to check a flag.
+
+For example, inside an existing async Task method, wait for the next entry when any body qualifies and the area will outlive the wait.
+
+```csharp
+await ToSignal(zone, Area3D.SignalName.BodyEntered);
+```
+
+The GDScript equivalent is `await zone.body_entered`. For recurring events use a lifetime-bound connection. Test a second emission, cancellation before emission, re-entry and an impact at different render rates. Verify one impulse per accepted impact.
+
 ## Games and animation
 
-- Map devices to actions in InputMap. Let menus consume input before gameplay. Use _unhandled_input for discrete gameplay actions and gate polled input when a modal owns focus. Run movement and collisions in _physics_process. Pass velocity in units per second to CharacterBody.move_and_slide(). Apply delta once to acceleration. Keep presentation in the appropriate render or physics callback. Set pause behavior explicitly for gameplay, HUD and menus.
+- Map devices to actions in InputMap. Let menus consume input before gameplay. Use _unhandled_input for discrete gameplay actions and gate held input when a modal owns focus. Integrate character movement in _physics_process. Pass velocity in units per second to CharacterBody.move_and_slide(). Apply delta once to acceleration. Keep presentation in the appropriate render or physics callback. Set pause behavior explicitly for gameplay, HUD and menus.
 - Choose AnimationPlayer for direct clips and AnimationTree for coordinated blends, layers or transitions. Supply clips through the linked AnimationPlayer, enable the tree and control playback through the tree while it owns the pose. Use one animation presenter per actor. Do not mutate shared AnimationNode definitions for per-actor settings.
 - For a state-machine root, author Start → Grounded, Grounded ↔ Airborne and explicit interruption edges. For a Grounded BlendSpace1D with points Idle at 0 and Run at 1, feed normalized horizontal speed. Use actual graph parameter names. For example, in the existing presenter bind playback once, request travel on a state change and update speed each physics tick. Assume an active tree, a started machine, nonnegative speed and a validated positive maximum speed.
 

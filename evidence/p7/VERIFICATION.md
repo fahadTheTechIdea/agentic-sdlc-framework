@@ -1,5 +1,12 @@
 # P7 assurance verification
 
+Portability note. Archived command lines and traceback filenames have been
+redacted to remove local interpreter, user and checkout paths. The marker
+`<skill-creator>` denotes the external validator installation used at the time.
+The archived patch uses sibling paths for its temporary workspace examples.
+These are sanitized records. Test outcomes, timestamps and original source
+fingerprints are unchanged.
+
 Scope: nine researched framework recommendations, routing/templates, safe adoption
 of the added evaluation files and an executable six-case outcome grader.
 Review: self-review only. No independent reviewer, live model evaluation or

@@ -1,4 +1,4 @@
 interface:
   display_name: "Godot games and apps"
-  short_description: "Design and verify Godot scenes, resources, animation and multilingual UI"
+  short_description: "Use native Godot events, scenes, resources, animation and multilingual UI"
   default_prompt: "Use $sdlc-godot to inspect this Godot project and apply its existing design to the requested change."

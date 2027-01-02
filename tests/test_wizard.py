@@ -53,6 +53,7 @@ class WizardTests(unittest.TestCase):
         self.bad_catalog(lambda d: d['profiles'][0]['nodes'][5].update(when={'node': 'missing', 'equals': 'x'}))
         self.bad_catalog(lambda d: d['profiles'][0].update(conflicts=[{'node': 'missing'}]))
         self.bad_catalog(lambda d: d['profiles'][0].update(blueprint='../outside.md'))
+        self.bad_catalog(lambda d: d['profiles'][0].update(blueprint='plans/enhancements/wizard/tree_catalog.md'))
 
     def test_shared_defaults_cover_every_profile(self):
         for p in self.catalog['profiles']:
@@ -165,7 +166,9 @@ class WizardTests(unittest.TestCase):
             validate_session(self.state, self.catalog)
 
     def test_profiles_have_distinct_questions_and_all_game_groups(self):
-        self.assertEqual(len(self.catalog['profiles']), 20)
+        self.assertEqual(len(self.catalog['profiles']), 17)
+        self.assertEqual({p['id'] for p in self.catalog['profiles'] if p['family'] == 'game'},
+                         {'godot.csharp.game', 'godot.gdscript.game'})
         server = profile(self.catalog, 'dotnet.aspnet.api')
         self.assertIn('L05.dotnet.aspnet.api.scheme', [n['id'] for n in server['nodes']])
         blazor = profile(self.catalog, 'dotnet.blazor.web')
@@ -241,6 +244,10 @@ class WizardTests(unittest.TestCase):
         self.assertEqual(layer_statuses(self.state, self.catalog, 'main')['L02'], 'in_progress')
 
     def test_godot_csharp_web_conflict_and_language_switch(self):
+        for pid in ('godot.csharp.game', 'godot.gdscript.game'):
+            game = profile(self.catalog, pid)
+            self.assertIn('collision signals', next(n['question'] for n in game['nodes'] if n['id'] == game['roots']['G05']))
+            self.assertIn('continuous physics', next(n['question'] for n in game['nodes'] if n['id'] == game['roots']['G02']))
         switch_profile(self.state, self.catalog, 'main', 'godot.csharp.game')
         answer_node(self.state, self.catalog, 'main', 'L01.godot.csharp.game.targets', ['web'])
         self.assertTrue(conflicts(self.state, self.catalog))
@@ -248,6 +255,23 @@ class WizardTests(unittest.TestCase):
         switch_profile(self.state, self.catalog, 'main', 'godot.gdscript.game')
         self.assertEqual(conflicts(self.state, self.catalog), [])
         self.assertTrue(self.state['history'][-1]['previous']['answers'])
+
+    def test_portable_session_references(self):
+        self.assertEqual(self.state['project_root'], '.')
+        self.answer('variant', 'web_app', origin='observed', source='src/ui.py:7')
+        self.path.parent.mkdir()
+        for previous in (r'C:\People\dev\game', r'\\server\share\game', '/home/dev/game', '/Users/dev/game'):
+            legacy = dict(self.state, project_root=previous)
+            self.path.write_text(json.dumps(legacy), encoding='utf-8')
+            original = self.path.read_bytes()
+            resumed, baseline = load_session(self.path, self.catalog)
+            self.assertEqual(resumed, self.state)
+            self.assertEqual(self.path.read_bytes(), original)
+            self.assertEqual(baseline, digest(self.path))
+            self.assertNotIn(previous, summary(legacy, self.catalog))
+            self.assertIn('framework.json', summary(resumed, self.catalog))
+            save_session(self.path, resumed, self.catalog, baseline)
+            self.assertEqual(json.loads(self.path.read_bytes()), self.state)
 
     def test_saved_resume_preserves_state_and_rejects_collision(self):
         self.answer('variant', 'web_app', origin='observed', source='actual-file:7')
@@ -351,6 +375,8 @@ class WizardTests(unittest.TestCase):
         self.assertFalse(self.path.exists())
         state = new_session(self.catalog, self.root, 'Existing', 'existing', 'dotnet.maui.mobile')
         self.assertEqual(state['inventory']['paths'], ['global.json'])
+        self.assertEqual(state['project_root'], '.')
+        self.assertNotIn(str(self.root.resolve()), result.stdout)
         self.assertNotIn('private config', json.dumps(state))
         self.assertNotIn('secret payload', json.dumps(state))
 

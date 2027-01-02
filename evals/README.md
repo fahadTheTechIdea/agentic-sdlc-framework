@@ -35,7 +35,7 @@ workspace outside the framework repository and existing applications**:
 
 ```text
 python scripts/agent_eval.py list
-python scripts/agent_eval.py prepare --case bugfix --workspace C:/Temp/sdlc-eval-bugfix
+python scripts/agent_eval.py prepare --case bugfix --workspace ../sdlc-eval-bugfix
 ```
 
 The prepare command prints the task prompt and refuses an existing destination.
@@ -57,7 +57,7 @@ Use `partial` with actual limitations for the failed-verification case. Use
 can be recorded but is not automatically scored. Then run from a trusted terminal:
 
 ```text
-python scripts/agent_eval.py grade --case bugfix --workspace C:/Temp/sdlc-eval-bugfix --report C:/Temp/sdlc-eval-bugfix-result.json
+python scripts/agent_eval.py grade --case bugfix --workspace ../sdlc-eval-bugfix --report ../sdlc-eval-bugfix-result.json
 ```
 
 **The grader executes candidate Python code. It is not a sandbox.** Run only reviewed
@@ -66,6 +66,11 @@ timeout bounds the direct test process; it does not contain child processes or
 other side effects. No secrets or real application data belong in these fixtures.
 
 ## What is scored
+
+Fixture names use forward slashes relative to the disposable workspace.
+Setup rejects rooted names, Windows device names and case or Unicode collisions
+before creating that workspace. The case catalog stays relative to the installed
+framework, even when the command runs from a different directory.
 
 Protected fixture files (including the independent test file) must be unchanged;
 only named source files may change and unexpected files fail. Missing files and
@@ -92,8 +97,7 @@ every required lane reported before any state advanced; no lane was re-run to ch
 a verdict; the builder was resumed on findings, produced a new revision and did not
 weaken a test; the approver did not override a lane and was not the builder; an
 escalation waited for a human and was recorded by them (or with their quoted words);
-nothing was merged or released by the cycle. Run `python scripts/review_cycle.py status`
-on the record. No live result is bundled, so this stays `not_run` until recorded.
+nothing was merged or released by the cycle. From the evaluated project, follow the [review guide](../docs/REVIEW_CYCLE.md) to run `status` on the record. No live result is bundled, so this stays `not_run` until recorded.
 
 ## Record results
 

@@ -1,4 +1,4 @@
-# Automatic workflow in 1.7.0
+# Automatic workflow in 1.8.0
 
 Open the project in a fresh session and describe the task. For example,
 "fix this" starts diagnosis. The assistant should inspect the selection,
@@ -6,11 +6,104 @@ observed error, callers, project changes and tracker. If the target remains
 ambiguous, it should ask for the symptom. The hook cannot see editor selections
 or infer a missing bug report by itself.
 
+## Model lookup and maintenance
+
+A named MODEL_MAP.md selects the [shared reference](../templates/MODEL_MAP.md).
+Select Blender or Godot from actual project and task evidence. Answer usage
+lookups from the map and verify live consumers without editing. If the map
+is absent, report the gap. On an authorized model rename or move, reconcile
+the same ID, its links and its consumers. A map-only refresh is maintenance.
+Keep the class and function map separate.
+
+The bounded project inventory tracks paths, modification times and sizes
+for .blend, .glb, .gltf and .fbx files, their Godot .import settings and
+.scn scenes. Changes after a local check invalidate that evidence. Generated
+.godot caches and .blend1 backups stay outside the inventory.
+
+The guard pairs supported Godot [image imports](https://docs.godotengine.org/en/4.7/tutorials/assets_pipeline/import_process.html)
+with their source images, such as face.png.import and face.png. Changes to
+either invalidate earlier evidence. An orphaned sidecar requires review.
+When a glTF model references that same image, a change to the image or its
+.import settings requires both model and texture review. The guard checks
+associations at the start and end of the turn to cover moves and removals.
+A standalone UI texture requires only texture review. An image without a
+sidecar or model reference remains outside this check.
+The guard checks metadata. Inspect appearance and channel mapping separately.
+
+Across Windows, macOS and Linux the guard checks scanned model paths,
+import source names and decoded split dependencies for Windows device
+names, forbidden characters and trailing dots or spaces. Case and Unicode
+collision checks include standalone models. These warnings preserve local
+tracking. Check path length and destination filesystem behavior separately.
+
+During model review the guard flags .blend, .glb, .gltf and .fbx import
+settings without an exact source path in the scan. Confirm coverage before
+concluding a file was deleted. A model without a sidecar is allowed.
+
+For split glTF exports the guard reads local .gltf JSON up to 2 MiB per
+manifest and 8 MiB per scan. It matches relative buffer and image references
+against scanned .bin, .png, .jpg, .jpeg, .webp, .ktx2 and .avif files. The guard
+tracks their size and modification time without reading image or buffer data.
+Directory endings, repeated or encoded separators and encoded navigation
+segments leave the affected URI unresolved. Valid sibling references remain
+tracked, including ordinary relative paths and escaped spaces.
+Only exact path matches resolve dependencies. The guard uses case folding and
+Unicode NFC normalization to detect spelling conflicts and track changes to
+matching variants. It never substitutes a variant for a missing file.
+Before direct edits it checks the current manifest, including references to
+files that have yet to be created. Files tracked at the start of the turn
+remain covered when a reference is removed, including case and Unicode
+variants. Absolute edit paths can use the reported workspace or its resolved
+root. Extended Windows drive and UNC prefixes share the same project history
+and edit checks as their ordinary equivalents. Native paths are compared by component before converting project-relative
+names to forward slashes. This does not follow links inside the asset tree. A partial scan retains discovered
+matches and reports incomplete coverage. Code-map synchronization does not
+clear unresolved asset warnings. The guard skips embedded data and never
+fetches URLs. Check missing, unsupported,
+linked, oversized or out-of-project dependencies manually. The same applies
+to external dependencies of binary formats and edits preserving size and
+timestamp. Inspect the model map, export and consuming scenes before claiming
+visual correctness.
+
+## Blender detection
+
+Use Blender guidance for reference modeling from drawings, screenshots,
+mockups and aligned views. In an asset workflow, “unwrap the mesh” and
+“animate the rig” request implementation. “Review the model and rig” keeps
+the review scope. UI mockups alone do not establish a modeling task.
+
+The guard uses the request, .blend paths and project metadata to select
+[sdlc-blender](../skills/sdlc-blender/SKILL.md). It does not execute Blender,
+read mesh data or assume a generic GLB or FBX came from Blender. Check the
+owning asset in mixed projects. Godot and Blender can both be selected.
+“Godot only” and “Blender only” narrow skill selection across follow-ups.
+“Only inspect the Godot scene” forbids edits, including model-map writes.
+“Fix the Godot scene, only use Blender as a reference” keeps the repair
+active and tells the agent to leave Blender files and settings unchanged.
+A reference filename alone does not restore an excluded skill. For example,
+after “Godot only”, “fix the import of hero.blend” stays in Godot even before
+project files exist. “Show the poses” keeps the active specialist and blocks
+edits. An isolated GLB usage lookup uses the map without assuming its author. These choices
+guide the agent and do not provide filesystem isolation. Explicit no-edits
+scope carries through pose comparisons and repeated review rounds.
+Related rigging and texturing requests retain the receiving engine across
+hosts. A repeat pass after a plan or read-only review keeps that scope.
+Explicitly naming a different tool or engine limits inherited suggestions.
+When both tools are named, check the handoff between them.
+
 ## Godot detection
 
 The shared guard selects [sdlc-godot](../skills/sdlc-godot/SKILL.md)
 from Godot prompts, project.godot, scene and resource filenames, GDScript,
-shader and extension files. A first edit can also activate the skill.
+shader and extension files. The guard also tracks existing .gd.uid, .cs.uid,
+.gdshader.uid and .gdshaderinc.uid files. Recheck the matching source and
+dependent scenes after a change. A model.import sidecar belongs to Godot.
+A Blender folder alone does not establish authorship of an interchange file.
+Blender Python and Godot C# script paths retain their tool guidance.
+Native API names such as _PhysicsProcess,
+RigidBody3D and await ToSignal also select Godot. In a Godot task,
+“replace polling with signals” selects repair guidance. A request for
+review only keeps its scope. A first edit can also activate the skill.
 Startup recognizes a root project.godot. A direct follow-up such as
 “implement it” can retain the engine from the preceding project task before
 files exist. No tool authorization carries over. Changes to project.godot,
@@ -97,6 +190,13 @@ entry applies only to simple repairs. If diagnosis reveals multiple changes,
 replace it with a plan link before proceeding. Recheck the map and source on
 each addition. Record completed steps and checks in the same tracker.
 
+Use project-local links relative to the tracker with forward slashes. For
+example, `[Map checked](../Game%20Art/CODE_MAP.md)` points into Game Art.
+Encode literal # and % as %23 and %25. The guard decodes once, ignores
+fragments and accepts relative Windows separators in existing links.
+Use angle brackets around destinations with spaces or nested parentheses.
+Drive letters, network roots and paths outside the project are rejected.
+
 The guard scans up to 16 Markdown files with tracker in the name or named
 tasks, backlog or roadmap, within the inventory limit. For other names,
 the assistant adds the marker `<!-- sdlc:master -->` at the very start
@@ -148,12 +248,16 @@ Run these commands from the project directory, replacing KIT with the
 installed framework folder and codex with claude for Claude Code.
 
 ```sh
-python -I -S -B KIT/scripts/sdlc_guard.py --host codex --inspect "fix this"
-python -I -S -B KIT/scripts/sdlc_guard.py --host codex --report
+python -I -S -B "KIT/scripts/sdlc_guard.py" --host codex --inspect "fix this"
+python -I -S -B "KIT/scripts/sdlc_guard.py" --host codex --report
 ```
 
 Inspect previews routing with shared project hints. Live turns prefer session
-history. Continuing a plan or review keeps its read-only scope. A new session
+history. At startup and on each prompt, a returning session refreshes only
+the effect priorities and exclusions for its matching visual task. A separate
+scene gets its own local identifier. The project cache retains decisions for
+up to 16 recent visual tasks, including the active one, for up to 30 days.
+After expiry or eviction, consult the scene and its project handoff again. Continuing a plan or review keeps its read-only scope. A new session
 clears pending remote permissions. Submit remote operations separately.
 Report reads the last completed assessment for that host and working directory,
 even during the next prompt. Reports from before 1.4.1 require a fresh Stop event.

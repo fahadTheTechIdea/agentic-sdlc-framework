@@ -35,8 +35,7 @@ shared evidence instead of copying independently maintained version lists.
 | L08 delivery | Build/test/CI tools, dependency checks, store requirements and actual acceptance evidence |
 
 For games, verify the engine, language/runtime, renderer, export templates, native
-plugins, assets and actual target together. C#, GDScript, Unity scripting and
-Unreal C++/Blueprints have different constraints. The owner's Godot/C# preference
+plugins, assets and actual target together. Godot C# and GDScript have different constraints. The owner's Godot/C# preference
 is a starting preference, not export evidence. Keep each target independently qualified.
 
 ## Source and evidence rules

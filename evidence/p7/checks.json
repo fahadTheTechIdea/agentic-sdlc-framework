@@ -9,7 +9,7 @@
       "timestamp": "2026-10-19T06:51:26.761910+00:00",
       "environment": "Windows-11-10.0.26200-SP0; Python 3.14.3",
       "scope": "Dirty framework tree; source-files.json SHA256 6ddf72010894fff91fa4d88d7097409bda09ad95fe3288b9292f5fa5b55dd79f; source-diff.patch; evidence/p7 excluded from source digest.",
-      "command": "C:\\Python314\\python.exe scripts/validate_framework.py",
+      "command": "python scripts/validate_framework.py",
       "exit_code": 0,
       "output": "structure.txt",
       "limitations": [
@@ -24,7 +24,7 @@
       "timestamp": "2026-10-19T06:51:27.247082+00:00",
       "environment": "Windows-11-10.0.26200-SP0; Python 3.14.3",
       "scope": "Dirty framework tree; source-files.json SHA256 6ddf72010894fff91fa4d88d7097409bda09ad95fe3288b9292f5fa5b55dd79f; source-diff.patch; evidence/p7 excluded from source digest.",
-      "command": "C:\\Python314\\python.exe scripts/sync_adapters.py --check",
+      "command": "python scripts/sync_adapters.py --check",
       "exit_code": 0,
       "output": "adapters.txt",
       "limitations": [
@@ -39,7 +39,7 @@
       "timestamp": "2026-10-19T06:51:27.417561+00:00",
       "environment": "Windows-11-10.0.26200-SP0; Python 3.14.3",
       "scope": "Dirty framework tree; source-files.json SHA256 6ddf72010894fff91fa4d88d7097409bda09ad95fe3288b9292f5fa5b55dd79f; source-diff.patch; evidence/p7 excluded from source digest.",
-      "command": "C:\\Python314\\python.exe -m unittest discover -s tests -v",
+      "command": "python -m unittest discover -s tests -v",
       "exit_code": 0,
       "output": "regression.txt",
       "limitations": [
@@ -54,7 +54,7 @@
       "timestamp": "2026-10-19T06:51:35.182826+00:00",
       "environment": "Windows-11-10.0.26200-SP0; Python 3.14.3",
       "scope": "Dirty framework tree; source-files.json SHA256 6ddf72010894fff91fa4d88d7097409bda09ad95fe3288b9292f5fa5b55dd79f; source-diff.patch; evidence/p7 excluded from source digest.",
-      "command": "C:\\Python314\\python.exe scripts/agent_eval.py list",
+      "command": "python scripts/agent_eval.py list",
       "exit_code": 0,
       "output": "case-inventory.txt",
       "limitations": [
@@ -84,7 +84,7 @@
       "timestamp": "2026-10-19T06:51:35.451861+00:00",
       "environment": "Windows-11-10.0.26200-SP0; Python 3.14.3",
       "scope": "Dirty framework tree; source-files.json SHA256 6ddf72010894fff91fa4d88d7097409bda09ad95fe3288b9292f5fa5b55dd79f; source-diff.patch; evidence/p7 excluded from source digest.",
-      "command": "C:\\Python314\\python.exe C:\\Users\\f_ald\\.codex\\skills\\.system\\skill-creator\\scripts\\quick_validate.py C:\\Users\\f_ald\\Documents\\Codex\\2026-10-19\\referenced-chatgpt-conversation-this-is-an\\work\\agentic-sdlc-framework\\skills\\sdlc-orch",
+      "command": "python <skill-creator>/scripts/quick_validate.py skills/sdlc-orch",
       "exit_code": 0,
       "output": "sdlc-orch.txt",
       "limitations": [
@@ -99,7 +99,7 @@
       "timestamp": "2026-10-19T06:51:35.584373+00:00",
       "environment": "Windows-11-10.0.26200-SP0; Python 3.14.3",
       "scope": "Dirty framework tree; source-files.json SHA256 6ddf72010894fff91fa4d88d7097409bda09ad95fe3288b9292f5fa5b55dd79f; source-diff.patch; evidence/p7 excluded from source digest.",
-      "command": "C:\\Python314\\python.exe C:\\Users\\f_ald\\.codex\\skills\\.system\\skill-creator\\scripts\\quick_validate.py C:\\Users\\f_ald\\Documents\\Codex\\2026-10-19\\referenced-chatgpt-conversation-this-is-an\\work\\agentic-sdlc-framework\\skills\\sdlc-orchestrator",
+      "command": "python <skill-creator>/scripts/quick_validate.py skills/sdlc-orchestrator",
       "exit_code": 0,
       "output": "sdlc-orchestrator.txt",
       "limitations": [
@@ -114,7 +114,7 @@
       "timestamp": "2026-10-19T06:51:35.717370+00:00",
       "environment": "Windows-11-10.0.26200-SP0; Python 3.14.3",
       "scope": "Dirty framework tree; source-files.json SHA256 6ddf72010894fff91fa4d88d7097409bda09ad95fe3288b9292f5fa5b55dd79f; source-diff.patch; evidence/p7 excluded from source digest.",
-      "command": "C:\\Python314\\python.exe C:\\Users\\f_ald\\.codex\\skills\\.system\\skill-creator\\scripts\\quick_validate.py C:\\Users\\f_ald\\Documents\\Codex\\2026-10-19\\referenced-chatgpt-conversation-this-is-an\\work\\agentic-sdlc-framework\\skills\\sdlc-specification",
+      "command": "python <skill-creator>/scripts/quick_validate.py skills/sdlc-specification",
       "exit_code": 0,
       "output": "sdlc-specification.txt",
       "limitations": [
@@ -129,7 +129,7 @@
       "timestamp": "2026-10-19T06:51:35.847594+00:00",
       "environment": "Windows-11-10.0.26200-SP0; Python 3.14.3",
       "scope": "Dirty framework tree; source-files.json SHA256 6ddf72010894fff91fa4d88d7097409bda09ad95fe3288b9292f5fa5b55dd79f; source-diff.patch; evidence/p7 excluded from source digest.",
-      "command": "C:\\Python314\\python.exe C:\\Users\\f_ald\\.codex\\skills\\.system\\skill-creator\\scripts\\quick_validate.py C:\\Users\\f_ald\\Documents\\Codex\\2026-10-19\\referenced-chatgpt-conversation-this-is-an\\work\\agentic-sdlc-framework\\skills\\sdlc-architecture",
+      "command": "python <skill-creator>/scripts/quick_validate.py skills/sdlc-architecture",
       "exit_code": 0,
       "output": "sdlc-architecture.txt",
       "limitations": [
@@ -144,7 +144,7 @@
       "timestamp": "2026-10-19T06:51:35.978113+00:00",
       "environment": "Windows-11-10.0.26200-SP0; Python 3.14.3",
       "scope": "Dirty framework tree; source-files.json SHA256 6ddf72010894fff91fa4d88d7097409bda09ad95fe3288b9292f5fa5b55dd79f; source-diff.patch; evidence/p7 excluded from source digest.",
-      "command": "C:\\Python314\\python.exe C:\\Users\\f_ald\\.codex\\skills\\.system\\skill-creator\\scripts\\quick_validate.py C:\\Users\\f_ald\\Documents\\Codex\\2026-10-19\\referenced-chatgpt-conversation-this-is-an\\work\\agentic-sdlc-framework\\skills\\sdlc-planning",
+      "command": "python <skill-creator>/scripts/quick_validate.py skills/sdlc-planning",
       "exit_code": 0,
       "output": "sdlc-planning.txt",
       "limitations": [
@@ -159,7 +159,7 @@
       "timestamp": "2026-10-19T06:51:36.113128+00:00",
       "environment": "Windows-11-10.0.26200-SP0; Python 3.14.3",
       "scope": "Dirty framework tree; source-files.json SHA256 6ddf72010894fff91fa4d88d7097409bda09ad95fe3288b9292f5fa5b55dd79f; source-diff.patch; evidence/p7 excluded from source digest.",
-      "command": "C:\\Python314\\python.exe C:\\Users\\f_ald\\.codex\\skills\\.system\\skill-creator\\scripts\\quick_validate.py C:\\Users\\f_ald\\Documents\\Codex\\2026-10-19\\referenced-chatgpt-conversation-this-is-an\\work\\agentic-sdlc-framework\\skills\\sdlc-implementation",
+      "command": "python <skill-creator>/scripts/quick_validate.py skills/sdlc-implementation",
       "exit_code": 0,
       "output": "sdlc-implementation.txt",
       "limitations": [
@@ -174,7 +174,7 @@
       "timestamp": "2026-10-19T06:51:36.241452+00:00",
       "environment": "Windows-11-10.0.26200-SP0; Python 3.14.3",
       "scope": "Dirty framework tree; source-files.json SHA256 6ddf72010894fff91fa4d88d7097409bda09ad95fe3288b9292f5fa5b55dd79f; source-diff.patch; evidence/p7 excluded from source digest.",
-      "command": "C:\\Python314\\python.exe C:\\Users\\f_ald\\.codex\\skills\\.system\\skill-creator\\scripts\\quick_validate.py C:\\Users\\f_ald\\Documents\\Codex\\2026-10-19\\referenced-chatgpt-conversation-this-is-an\\work\\agentic-sdlc-framework\\skills\\sdlc-verification",
+      "command": "python <skill-creator>/scripts/quick_validate.py skills/sdlc-verification",
       "exit_code": 0,
       "output": "sdlc-verification.txt",
       "limitations": [
@@ -189,7 +189,7 @@
       "timestamp": "2026-10-19T06:51:36.371737+00:00",
       "environment": "Windows-11-10.0.26200-SP0; Python 3.14.3",
       "scope": "Dirty framework tree; source-files.json SHA256 6ddf72010894fff91fa4d88d7097409bda09ad95fe3288b9292f5fa5b55dd79f; source-diff.patch; evidence/p7 excluded from source digest.",
-      "command": "C:\\Python314\\python.exe C:\\Users\\f_ald\\.codex\\skills\\.system\\skill-creator\\scripts\\quick_validate.py C:\\Users\\f_ald\\Documents\\Codex\\2026-10-19\\referenced-chatgpt-conversation-this-is-an\\work\\agentic-sdlc-framework\\skills\\sdlc-handoff",
+      "command": "python <skill-creator>/scripts/quick_validate.py skills/sdlc-handoff",
       "exit_code": 0,
       "output": "sdlc-handoff.txt",
       "limitations": [

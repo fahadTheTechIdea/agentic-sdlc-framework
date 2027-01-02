@@ -17,9 +17,10 @@ import uuid
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
-from configure_hooks import command, EVENTS, guard_command, system_shell
+from configure_hooks import command, EVENTS, guard_command, hook_argument, system_shell
 from sdlc_guard import RULES
-from wizard_core import read_json, redirected, require, safe_destination
+from sdlc_policy import validate_portable_paths
+from wizard_core import inside_file, read_json, redirected, require, safe_destination
 
 
 def policy_path(platform, common=None):
@@ -122,26 +123,21 @@ foreach ($path in ($env:SDLC_PATHS | ConvertFrom-Json)) {
 
 
 def release_files(source):
-    manifest = read_json(source / 'framework.json')
+    manifest = read_json(inside_file(source, 'framework.json'))
     files = {'framework.json', 'VERSION', *manifest['required_files']}
     files.update('skills/' + name + '/SKILL.md' for name in manifest['skills'])
     require({'scripts/sdlc_guard.py', 'scripts/sdlc_policy.py', 'scripts/wizard_core.py',
              'scripts/project_map.py', 'core/GLOBAL_INSTRUCTIONS.md', 'skills/CATALOG.md'} <= files
-            and manifest['skills'] and manifest['version'] == (source / 'VERSION').read_text().strip(),
+            and manifest['skills'] and manifest['version'] == inside_file(source, 'VERSION').read_text().strip(),
             'Incomplete machine payload')
-    require(all(isinstance(name, str) and not Path(name).anchor and '..' not in Path(name).parts
-                and ':' not in name and '\\' not in name and name != 'receipt.json' for name in files),
-            'Invalid release file list')
+    validate_portable_paths(files, label='release', reserved=('receipt.json',))
     return sorted(files)
 
 
 def payload(source):
     result = {}
     for name in release_files(source):
-        path = source / name
-        require(path.resolve().is_relative_to(source.resolve()) and not redirected(path)
-                and path.is_file() and path.relative_to(source).as_posix() == name
-                and '..' not in path.parts and ':' not in name, 'Invalid release path')
+        path = inside_file(source, name)
         result[name] = hashlib.sha256(path.read_bytes()).hexdigest()
     return hashlib.sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()
 
@@ -182,11 +178,16 @@ def check_entries(kit, expected=None, source=None):
     return found
 
 
-def check_profile(source, installed):
+def check_profile(source, installed, host_roots=()):
     """Validate the staged archive and any existing user copy before profile changes."""
+    if host_roots:
+        from install_orch import profile_key
+        keys = {profile_key(safe_destination(base)) for base in host_roots}
+        require(len(keys) == len(host_roots), 'Codex and Claude require separate skill directories')
     installed = safe_destination(installed)
-    files = check_entries(source)
     required = set(release_files(source))
+    files = check_entries(source)
+    validate_portable_paths(files, label='release', reserved=('receipt.json',))
     require(required <= files, f'Incomplete framework archive: {sorted(required - files)}')
     if installed.exists():
         require(installed.is_dir(), f'Expected a framework directory: {installed}')
@@ -217,12 +218,14 @@ def active(directory, *, runnable=True):
     config = read_json(path)
     hooks = config.get('hooks', {})
     require(isinstance(hooks, dict), 'Invalid policy')
+    marker = hook_argument((directory / 'agentic-sdlc').as_posix() + '/', os.name == 'nt')
+    if marker.startswith("'"):
+        marker = marker[1:-1]
     found = []
     for event, groups in hooks.items():
         for group in groups:
             for handler in group['hooks']:
                 value = handler.get('command', '').replace('\\', '/')
-                marker = (directory / 'agentic-sdlc').as_posix() + '/'
                 if guard_command(value) or marker.casefold() in value.casefold():
                     match = re.search(re.escape(marker) + '([a-f0-9]{64})/', value)
                     require(match, 'Conflict with existing system guard')
@@ -261,7 +264,7 @@ def stage(directory, source, runtime, prior, old, original):
             for name in release_files(source):
                 file = dest / name
                 file.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(source / name, file)
+                shutil.copyfile(inside_file(source, name), file)
             (dest / 'receipt.json').write_text(json.dumps(receipt), encoding='utf8')
             verify_tree(dest)
             require(payload(dest) == receipt['digest'], 'Release changed during copy')
@@ -420,7 +423,11 @@ def verify_start(host, kit, runtime, settings=None):
                 and all(item == group for _, item in found), 'Unexpected Claude framework hooks')
     else:
         expected = command(host, kit, runtime)
-    require(all((kit / name).is_file() for name in release_files(kit)), 'Incomplete hook installation')
+    try:
+        for name in release_files(kit):
+            inside_file(kit, name)
+    except ValueError as exc:
+        raise ValueError(f'Incomplete hook installation: {exc}') from exc
     with tempfile.TemporaryDirectory() as project:
         event = dict(hook_event_name='SessionStart', session_id=uuid.uuid4().hex, cwd=project)
         result = subprocess.run(expected if os.name == 'nt' else shlex.split(expected),
@@ -431,7 +438,9 @@ def verify_start(host, kit, runtime, settings=None):
     message = output['additionalContext']
     version = (kit / 'VERSION').read_text().strip()
     require(output['hookEventName'] == 'SessionStart' and message.startswith(f'SDLC {version}.')
-            and kit.resolve().as_posix() in message and all(rule in message for rule in RULES),
+            and 'skills/sdlc-orch/SKILL.md' in message and 'framework.json' in message
+            and kit.resolve().as_posix() not in message and str(kit.resolve()) not in message
+            and all(rule in message for rule in RULES),
             f'Unexpected {host} guard context')
 
 
@@ -462,10 +471,11 @@ def main():
     parser.add_argument('--python', type=Path)
     parser.add_argument('--claude-settings', type=Path)
     parser.add_argument('--installed', type=Path)
+    parser.add_argument('--host-roots', nargs=2, type=Path, default=())
     args = parser.parse_args()
     if args.action == 'check-profile':
         require(args.installed, 'Specify the installed framework path')
-        check_profile(ROOT, args.installed)
+        check_profile(ROOT, args.installed, args.host_roots)
         return
     if args.action == 'runtime':
         require(args.python, 'Specify the proposed machine runtime')

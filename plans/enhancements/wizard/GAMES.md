@@ -3,7 +3,7 @@
 Status: design extension to [the existing layered wizard](../P8_LAYERED_WIZARD.md).
 Plan: [P9](../P9_GAME_DEVELOPMENT.md). Uses [the tree model](TREE_MODEL.md) and
 [layer contract](LAYER_CONTRACT.md). The initial [terminal wizard](../../../docs/WIZARD.md)
-collects decisions for five game profiles; engine/game implementation is separate.
+collects decisions for two Godot game profiles; engine/game implementation is separate.
 
 ## Choose the game, engine and targets independently
 
@@ -15,10 +15,6 @@ Game or simulation
   Players: local single player / local multiplayer / online
   Engine
     Godot → C#/.NET preferred for this owner / GDScript / explicitly qualified mixed language
-    Unity → C# and the actual project execution/tooling choices
-    Unreal → C++ / Blueprints / mixed
-    Custom .NET host → selected rendering/input/platform adapters
-    Other engine → profile detail and compatibility evidence required
   Targets: desktop / mobile / browser / console / XR / headless server
     Resolve engine + language + version + renderer/export + target compatibility
   Existing L01-L08 roots + applicable G01-G09 game-domain trees
@@ -145,19 +141,15 @@ Owner: L07/L08. Profiles do not provision accounts, purchase licenses or publish
 | --- | --- | --- |
 | Godot with C#/.NET | [Godot](games/GODOT.md) | Design blueprint; owner's preferred starting profile |
 | Godot with GDScript | [GDScript](games/GODOT_GDSCRIPT.md) | Separate language/typing/export/browser decision tree |
-| Unity with C# | [Unity](games/UNITY.md) | Design blueprint; actual runtime/target compatibility unresolved |
-| Unreal C++/Blueprints | [Unreal](games/UNREAL.md) | Design blueprint; C# is not implied |
-| Custom .NET game/simulation host | [Custom .NET](games/CUSTOM_DOTNET.md) | Design blueprint; rendering/input/library selection explicit |
-| MonoGame/FNA, Stride, Bevy, Phaser, Defold, GameMaker or another engine | Future explicit profiles | Inventory only; do not claim complete trees or target support |
 
-These are examples, not a closed engine list or a claim of runtime support.
+For Blender source assets use the [asset checklist](../../../skills/sdlc-blender/ASSET_CHECKS.md) alongside the [Godot guide](../../../skills/sdlc-godot/SKILL.md).
 A separate backend, launcher, editor/content tool or website is a linked deliverable
 with its own appropriate profile.
 
 ## Portable C# logic and engine adapters
 
 When portability is a real requirement, keep reusable rules/simulation/save DTOs
-independent of Godot nodes, Unity objects, Unreal types, renderer/input and platform
+independent of Godot nodes, renderer/input and platform
 SDKs. Host adapters translate input into commands, own lifecycle/timing integration
 and present state/events through each engine's scene/rendering/UI systems.
 
@@ -165,11 +157,7 @@ Use this boundary only where justified. For a small engine-native prototype, a
 second framework or abstraction layer may be unnecessary. Existing shared cores
 and contracts take priority over inventing replacements.
 
-Godot and Unity both using C# does not establish matching .NET/API/AOT behavior.
-For Unreal, reusing .NET binaries would require a separately qualified interop
-strategy; shared schemas/behavioral contracts or reimplementation may be more
-appropriate. Source reuse, data compatibility and runtime embedding are separate
-claims requiring separate checks.
+Qualify shared libraries against the actual Godot .NET runtime and each export target.
 
 ## Game reporting, audit and notifications
 

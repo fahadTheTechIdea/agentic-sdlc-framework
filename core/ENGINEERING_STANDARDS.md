@@ -134,12 +134,12 @@ contradict an existing specification, design, plan or usage guide.
 2. Update that document in place when the concern is unchanged. Create a separate
    document only for a distinct scope or required record, and explain its purpose
    in the existing tracker rather than creating another tracking system.
-3. When documentation is obsolete, **replace or remove it**. Merge still-valid
+3. **Always delete obsolete documents and guidelines.** Merge still-valid
    unique requirements, decisions and unresolved tasks into the current owner
    before removing a redundant file. For partial feature replacements, update
    only affected sections and preserve still-supported behavior.
 4. Do not keep an obsolete active guide by adding an archive copy, a dated
-   duplicate, a superseded banner or a redirect stub as the default solution.
+   duplicate, a superseded banner or a redirect stub.
    Update incoming links, indexes, tracker references, examples and handoffs to
    the replacement, and remove obsolete instructions in the same scoped change.
    Normal Git history preserves earlier content; never rewrite that history.

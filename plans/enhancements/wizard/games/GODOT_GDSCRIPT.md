@@ -41,6 +41,11 @@ target checks rather than an assumed portable .NET core.
 
 ## Game-domain specialization and browser branch
 
+Apply [event-driven gameplay](../../../../skills/sdlc-godot/SKILL.md#event-driven-gameplay).
+In G02 justify continuous work. In G05 identify native nodes, collision signals,
+receivers and cleanup. Check a brief crossing and a repeated contact. Never
+poll for discrete events.
+
 G01/G05 select only the intended loop and mechanics. G02 separates frame versus
 physics/tick ownership, pause and seed/order requirements. G03/G04 define reusable
 scene/node/signal, lifecycle, input/camera and UI-capture boundaries. G06 owns the

@@ -12,8 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from adopt import install, plan
 from install_orch import register
+from managed_hooks import release_files
 from sync_adapters import sync
-from validate_framework import validate, validate_evidence, validate_raci
+from validate_framework import validate, validate_evidence, validate_links, validate_raci
 
 
 class PersonalInstallTests(unittest.TestCase):
@@ -54,6 +55,15 @@ class FrameworkTests(unittest.TestCase):
     def test_baseline_is_consistent(self):
         self.assertEqual(validate(self.root), [])
 
+    def test_installed_map_inventory(self):
+        from code_map import check_map
+        kit = self.base / "installed"
+        for name in release_files(self.root):
+            target = kit / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(self.root / name, target)
+        self.assertEqual(check_map(kit), [])
+
     def test_map_rejects_missing_duplicate_and_empty_descriptions(self):
         from code_map import check_map
         path = self.root / "docs/CODE_MAP.md"
@@ -87,8 +97,79 @@ class FrameworkTests(unittest.TestCase):
             stream.write("\n[outside](../outside.md)\n")
         self.assertTrue(any("escaping link" in x for x in validate(self.root)))
 
+    def test_portable_document_references(self):
+        page = self.root / "docs/test.md"
+        for link in ("C:/Work/README.md", r"C:\Work\README.md", "file:///Users/dev/README.md",
+                     "//server/share/README.md", r"\\server\share\README.md", "/home/dev/README.md",
+                     "../readme.md", "../Core/GLOBAL_INSTRUCTIONS.md", "%43%3A/README.md",
+                     "missing/../README.md", "../README.md/", "../README.md/../README.md",
+                     "../Core/%2e%2e/README.md", "..//README.md", "../NUL/../README.md",
+                     "%2Fhome/dev/README.md", "../%5CREADME.md", "../%FF.md"):
+            page.write_text(f"[local](<{link}>)", encoding="utf-8")
+            self.assertTrue(validate_links(self.root, page), link)
+        page.write_text("[root](../README.md#usage) [sibling](./../core/../README.md) [web](https://example.org/docs) [section](#usage)")
+        self.assertEqual(validate_links(self.root, page), [])
+
+    def test_titled_and_reference_links(self):
+        page = self.root / "docs/guide.md"
+        (self.root / "docs/Guide (2).md").write_text("Local guide")
+        page.write_text('[read](<Guide (2).md> "title")\n[see][details]\n'
+                        '[details]: ../README.md#usage "usage"\n'
+                        '~~~text\n[example]: missing.md\n~~~\n')
+        self.assertEqual(validate_links(self.root, page), [])
+        for value in ('[read](C:/work/manual.md "title")', '[id]: file:///Users/dev/manual.md',
+                      '[id]: <//server/share/my file.md> "manual"', "[read](../../outside.md 'title')",
+                      '[id]: missing(2).md', '![image]( /home/dev/image.png )'):
+            page.write_text(value)
+            self.assertTrue(validate_links(self.root, page), value)
+
+    def test_installed_resource_references(self):
+        entry = self.root / "skills/sdlc-godot/SKILL.md"
+        entry.write_text("[Guide](../../docs/WIZARD.md)\n\x60scripts/project_wizard.py\x60\n"
+                         "\x60docs/MODEL_MAP.md\x60\n", encoding="utf-8")
+        installed = {"skills/sdlc-godot/SKILL.md"}
+        errors = validate_links(self.root, entry, installed)
+        self.assertEqual(len(errors), 2)
+        self.assertIn("scripts/project_wizard.py", errors[0])
+        self.assertIn("docs/WIZARD.md", errors[1])
+        installed.update(("scripts/project_wizard.py", "docs/WIZARD.md"))
+        self.assertEqual(validate_links(self.root, entry, installed), [])
+        for path in ('C:/dev/core/example.md', '/Users/dev/scripts/example.py', 'file:///home/dev/doc.md'):
+            entry.write_text(f"\x60{path}\x60", encoding="utf-8")
+            self.assertTrue(validate_links(self.root, entry, installed), path)
+
+    def test_shipped_inline_references(self):
+        for document in ('README.md', 'docs/WIZARD.md', 'templates/MODEL_MAP.md', 'skills/CATALOG.md',
+                         'workflows/demo.md', '.agents/skills/demo/SKILL.md', '.claude/skills/demo/SKILL.md'):
+            page = self.root / document
+            page.parent.mkdir(parents=True, exist_ok=True)
+            installed = {document, 'docs/WIZARD.md'}
+            page.write_text('\x60docs/WIZARD.md\x60', encoding='utf-8')
+            self.assertEqual(validate_links(self.root, page, installed), [])
+            for path in ('docs/wizard.md', 'scripts/missing.py', 'C:/Old Kit/core/rules.md',
+                         '/home/user/docs/WIZARD.md', '/Users/dev/docs/WIZARD.md', '//host/share/docs/WIZARD.md',
+                         '~/docs/WIZARD.md', '$HOME/docs/WIZARD.md', r'%USERPROFILE%\docs\WIZARD.md'):
+                page.write_text(f'\x60{path}\x60', encoding='utf-8')
+                self.assertEqual(len(validate_links(self.root, page, installed)), 1, (document, path))
+
+    def test_installed_command_references(self):
+        page = self.root / "docs/REVIEW_CYCLE.md"
+        installed = {"docs/REVIEW_CYCLE.md", "scripts/review_cycle.py"}
+        for prefix in ("", "KIT/", ".agentic-framework/"):
+            page.write_text(f'~~~sh\npython3 -B "{prefix}scripts/review_cycle.py" status\n~~~\n')
+            self.assertEqual(validate_links(self.root, page, installed), [])
+        for script in ("scripts/missing.py", "KIT/scripts/Review_cycle.py", "../scripts/review_cycle.py",
+                       r"C:\Old Kit\scripts\review_cycle.py", "/home/dev/scripts/review_cycle.py",
+                       "/Users/Old Kit/scripts/review_cycle.py", "//server/share/scripts/review_cycle.py"):
+            page.write_text(f'\x60py -3 "{script}" status\x60\n~~~sh\npython -I -S -B "{script}" status\n~~~\n')
+            self.assertEqual(len(validate_links(self.root, page, installed)), 2, script)
+
     def test_encoded_link_and_code_example(self):
         (self.root / "with space.md").write_text("content", encoding="utf-8")
+        manifest = self.root / "framework.json"
+        data = json.loads(manifest.read_text(encoding="utf-8"))
+        data["required_files"].append("with space.md")
+        manifest.write_text(json.dumps(data), encoding="utf-8")
         with (self.root / "README.md").open("a", encoding="utf-8") as stream:
             stream.write("\n[space](with%20space.md)\n`[inline](absent.md)`\n```text\n[example](absent.md)\n```\n")
         self.assertEqual(validate(self.root), [])
@@ -131,9 +212,34 @@ class FrameworkTests(unittest.TestCase):
         path.write_text(json.dumps(data), encoding="utf-8")
         self.assertTrue(any("outside root" in x for x in validate(self.root)))
 
+    def test_release_path_portability(self):
+        path = self.root / "framework.json"
+        manifest = json.loads(path.read_text())
+        for names in (["scripts//sdlc_guard.py"], ["core/./extra.md"], ["scripts/NUL.txt"],
+                      ["~/tool.py"], ["docs/guide. "], ["RECEIPT.JSON"], ["receipt.json/data"],
+                      ["Scripts/extra.py"], ["scripts/SDLC_GUARD.py"], ["core"],
+                      ["docs/caf\u00e9.md", "docs/cafe\u0301.md"]):
+            path.write_text(json.dumps(dict(manifest, required_files=manifest["required_files"] + names)))
+            self.assertTrue(any("release path" in error for error in validate(self.root)), names)
+
     def test_invalid_manifest_shape_has_readable_error(self):
         (self.root / "framework.json").write_text("[]", encoding="utf-8")
         self.assertTrue(any("JSON object" in x for x in validate(self.root)))
+
+    def test_cli_installation_relative_records(self):
+        caller = self.base / "caller"
+        (caller / "templates").mkdir(parents=True)
+        for name in ("EVIDENCE.json", "RACI.json"):
+            (caller / "templates" / name).write_text("{}")
+        command = [sys.executable, str(self.root / "scripts/validate_framework.py")]
+        for selection in ([], ["--root", str(ROOT)]):
+            result = subprocess.run(command + selection + ["--evidence", "templates/EVIDENCE.json",
+                                    "--raci", "templates/RACI.json"], cwd=caller, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        external = self.base / "external.json"
+        shutil.copyfile(self.root / "templates/RACI.json", external)
+        result = subprocess.run(command + ["--raci", str(external)], cwd=caller, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_cli_missing_optional_record_exits_nonzero(self):
         result = subprocess.run([sys.executable, str(self.root / "scripts/validate_framework.py"),
@@ -219,6 +325,13 @@ class RecordTests(unittest.TestCase):
         self.data["checks"][0]["output"] = "../outside.txt"
         with self.assertRaisesRegex(ValueError, "outside root"):
             self.evidence()
+
+    def test_record_paths_require_portable_components(self):
+        for output in ("output.txt/", "./output.txt", "dir//output.txt", "NUL.txt",
+                       "/output.txt", r"C:\output.txt", r"\\share\output.txt"):
+            self.data["checks"][0]["output"] = output
+            with self.assertRaises(ValueError, msg=output):
+                self.evidence()
 
     def test_unzoned_timestamp_is_rejected(self):
         self.data["checks"][0]["timestamp"] = "2026-10-19T10:00:00"
@@ -307,6 +420,28 @@ class AdoptionTests(unittest.TestCase):
                 self.assertLess(procedure.index("~/.sdlc/INSTRUCTIONS.md"),
                                 procedure.index("Short wizard request"))
                 self.assertFalse((target / ".sdlc/INSTRUCTIONS.md").exists())
+
+    def test_adoption_excludes_local_installation_files(self):
+        install(self.target, plan(ROOT, self.target, "generic"))
+        source = self.target / ".agentic-framework"
+        for relative in (".claude/settings.local.json", ".agents/local.md", "scripts/local.config"):
+            (source / relative).write_text(json.dumps({"location": source.as_posix()}, ensure_ascii=False), encoding="utf-8")
+        project = self.target / "New project"
+        project.mkdir()
+        files = plan(source, project, "both")
+        self.assertEqual({name.removeprefix(".agentic-framework/") for name in files
+                          if name.startswith(".agentic-framework/")}, set(release_files(source)) | {"INTEGRATE.md"})
+        self.assertFalse(any(source.as_posix().encode("utf-8") in data for data in files.values()))
+        install(project, files)
+        for host in (".agents", ".claude"):
+            wrapper = project / host / "skills/sdlc-orchestrator/SKILL.md"
+            self.assertIn(".agentic-framework/skills/sdlc-orchestrator/SKILL.md", wrapper.read_text(encoding="utf-8"))
+        self.assertEqual(validate(project / ".agentic-framework"), [])
+        result = subprocess.run([sys.executable, str(source / "scripts/adopt.py"), ".", "--adapter", "both", "--write"],
+                                cwd=project, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("existing framework installation refused", result.stdout)
+        self.assertEqual(result.stderr, "")
 
     def test_both_hosts_share_snapshot_and_preserve_rules(self):
         existing = self.target / "CLAUDE.md"

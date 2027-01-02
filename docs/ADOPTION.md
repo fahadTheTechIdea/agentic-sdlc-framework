@@ -12,6 +12,16 @@ Use the [one-command installation](../README.md#one-command-installation-from-gi
 to install every skill for Codex and Claude Code. Use your normal account.
 Rerun the same command on each PC to upgrade. Keep the installed framework
 under `~/.sdlc/framework/`. A project pin takes precedence over that copy.
+Skill wrappers store a relative release path such as `framework/<release-id>`.
+Resolve it from the installation directory (`~/.sdlc` by default), even when
+the hosts use custom configuration directories. Inside that release, resolve
+skills, scripts and templates from the directory containing `framework.json`.
+Run the installer on each PC and after moving a profile. Skill references
+resolve under the profile's .sdlc directory. Hooks need absolute launch paths
+because the host runs them from arbitrary projects. Setup rebuilds those paths
+from the selected installation and local Python when all five copied hooks
+match one generated command per host. Review incomplete or edited sets before
+retrying. Install machine policy separately on each PC.
 Personal instructions are never included in the download.
 
 For a single host, save the linked installer and run
@@ -61,8 +71,15 @@ CLI on PATH. It creates a temporary profile and two projects, queries the
 CLI's skill inventory, then checks removal. It starts no model turns. This
 tests discovery only. It cannot confirm which instructions a model follows.
 
-New user registrations use `~/.codex/skills` or an absolute CODEX_HOME
-under the user profile. Project registrations still use `.agents/skills`.
+Standalone registrations use `~/.codex/skills` and `~/.claude/skills`.
+Set `CODEX_HOME` and `CLAUDE_CONFIG_DIR` to separate absolute directories
+under your home directory to override them. Keep the same settings during
+updates, diagnostics and removal. Single-host commands ignore the other
+host's settings. The full installer also checks for conflicting profile roots
+before publishing a release. On macOS use distinct names even on case-sensitive
+volumes. Paths differing only in case or Unicode normalization on macOS are
+treated as conflicts. Project registrations still use `.agents/skills` for Codex
+and `.claude/skills` for Claude.
 If rc.1 was installed, run `python scripts/install_orch.py uninstall --host codex`
 from **rc.1**, review the preview, and repeat it with `--write` before installing
 rc.2. Leave any unrelated or modified legacy skills alone.
@@ -82,23 +99,26 @@ existing application, use its repository root and inspect its instructions,
 working tree and active plans before integration. Keep the framework source
 folder and application folder separate.
 
-Run these commands from the framework source folder. Replace the example path
-with the actual application folder:
+Run from the selected framework directory containing `framework.json`. These examples use a sibling directory
+named `MyApp`. Adjust the relative path to your application.
 
 ```text
-python scripts/adopt.py "C:\Projects\MyApp" --adapter codex
-python scripts/adopt.py "C:\Projects\MyApp" --adapter codex --write
+python scripts/adopt.py "../MyApp" --adapter codex
+python scripts/adopt.py "../MyApp" --adapter codex --write
 ```
 
 Use `--adapter both` for one snapshot shared between Codex and Claude Code.
 Choose this on the first install. A second installation over an existing pin
 is refused. Single-host options include `--adapter claude` and `--adapter generic`. The first
 command previews the exact file list; only `--write` writes. The installer
-vendors the framework under `.agentic-framework/`, adds selected host skill
+copies the release inventory under `.agentic-framework/`, adds selected host skill
 wrappers, and creates `AGENTS.md` or `CLAUDE.md` only when missing. If the project
 already has that instruction file, it is preserved and an integration snippet
 is written inside `.agentic-framework/INTEGRATE.md`. Merge that snippet manually
-into the existing instructions and inspect directory overrides. The installer
+into the existing instructions and inspect directory overrides. The snapshot
+includes only release files and the generated integration guide. Local host
+settings and unlisted files stay in the source installation. Resolve the pin
+from the project root even when working in a nested directory. The installer
 never overwrites a file, never creates a Git repository, and refuses an existing
 framework installation or colliding skill path. Review before committing.
 

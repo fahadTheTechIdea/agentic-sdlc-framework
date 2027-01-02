@@ -21,6 +21,7 @@
       "minLength": 1
     },
     "project_root": {
+      "description": "The active project is represented by a dot. Older sessions may contain an absolute path.",
       "type": "string",
       "minLength": 1
     },

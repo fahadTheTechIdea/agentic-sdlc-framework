@@ -1,20 +1,19 @@
 # Agentic SDLC Framework
 
-**1.7.0** · **Codex and Claude Code** · Windows, Linux and macOS
+**1.8.0** · **Codex and Claude Code** · Windows, Linux and macOS
 
 Install once per computer. Open a project and say **“Fix this”** or **“Add
 CSV export.”** The assistant uses the project context to select from
-[11 skills](skills/CATALOG.md), follows [16 shared rules](#rules-for-every-project)
+[12 skills](skills/CATALOG.md), follows [16 shared rules](#rules-for-every-project)
 and keeps the plan, code map and local checks together. You can use the same
 workflow for apps, websites, APIs, libraries and games.
 
-**New in 1.7.0** — [Godot 4.7 games and apps](#godot-47-games-and-apps)
-get automatic guidance for reusable scenes, Resources, animation and
-multilingual interfaces in GDScript and C#.
+**New in 1.8.0** — [Blender game assets](#blender-game-assets) now work
+alongside [Godot 4.7 games and apps](#godot-47-games-and-apps) in both hosts.
 
 ## One-command installation from GitHub
 
-Run one command from your normal user account to install all 11 skills
+Run one command from your normal user account to install all 12 skills
 and 16 shared rules for **Codex and Claude Code**. Install the assistants
 separately. Choose [managed installation](#managed-installation-for-automatic-codex-trust)
 if you administer the computer, or [standard installation](#standard-installation-for-one-user)
@@ -175,9 +174,10 @@ cannot establish that two implementations behave identically. See
 
 | Workflow | Codex | Claude Code |
 | --- | --- | --- |
-| Start the [project wizard](docs/WIZARD.md) with 20 profiles | `$sdlc-orch w` | `/sdlc-orch w` |
+| Start the [project wizard](docs/WIZARD.md) with 17 profiles | `$sdlc-orch w` | `/sdlc-orch w` |
 | Review the current change | `$sdlc-orch review` | `/sdlc-orch review` |
 | Resume the next unfinished task | `$sdlc-orch continue` | `/sdlc-orch continue` |
+| Review a Blender rig | `$sdlc-blender Review this rig` | `/sdlc-blender Review this rig` |
 | Review a Godot scene | `$sdlc-godot Review this scene` | `/sdlc-godot Review this scene` |
 
 The wizard records decisions across sessions. The [review cycle](docs/REVIEW_CYCLE.md)
@@ -229,6 +229,53 @@ resource authorization, API and form controls, protected data, auditing and
 notifications. The installer leaves application code and databases untouched.
 See [setup, examples and limits](docs/ASPNET_SECURITY.md).
 
+## Blender game assets
+
+Both hosts automatically use the [12 graphics techniques](docs/GRAPHICS_TECHNIQUES.md)
+for Blender and Godot visual work. Ask “Create a forest at sunset” or
+“Fix the feet sliding.” Even for “fix this”, the agent inspects the scene
+and automatically applies the relevant supported techniques within the task.
+You never need to name effects. Reviews and plans leave assets unchanged. No extra skill
+installation is needed.
+
+The [Blender skill](skills/sdlc-blender/SKILL.md) comes with the framework.
+Mention Blender in a new project or open an existing project with .blend
+sources. No separate skill, Blender installation or bridge is needed for
+framework routing. Editing an actual model requires appropriate authoring tools.
+
+| Try this request | What the assistant checks |
+| --- | --- |
+| Plan a modular dungeon kit in Blender | Reusable pieces, snap grid, pivots, collision, material sharing and target budgets. |
+| Fix the walk cycle in hero.blend for Godot | Weights, root motion, exported actions, foot contacts and AnimationTree bindings. |
+| Optimize these Blender props for mobile | Silhouette, material surfaces, texture cost and detail at gameplay distance. |
+| Make a sprite sheet from this Blender animation | Frame timing, transparent padding, directions and a consistent foot anchor. |
+
+### Modeling from references and refining poses
+
+Try **“Use these character sheets and pose photos to build a 3D character
+for Godot. Compare the walk and crouch poses after each correction.”**
+
+The [visual refinement procedure](skills/sdlc-blender/VISUAL_REFINEMENT.md)
+guides the agent through camera alignment, modeling, rigging and texturing.
+With authorized local tools it captures fixed views, compares each candidate
+with the references and the last accepted revision, and retests earlier fixes.
+Blender and Godot share a [project model map](templates/MODEL_MAP.md).
+On the first authorized model task, the agent inventories existing assets in
+`docs/MODEL_MAP.md` or reuses your catalog. Ask “Where is the guard model used?”
+or “Update its rig and check every scene that uses it.” One ID connects the
+editable model, exports, scenes and pose reviews. Agents record gaps when
+they cannot inspect an asset.
+
+The [round record](skills/sdlc-blender/ROUND_RECORD.md) tracks defects,
+snapshots and decisions. The agent stops on acceptance, missing evidence,
+the agreed limit or two stalled correction attempts. The hooks select the
+procedure. They never start Blender or upload reference images.
+
+The [asset checklist](skills/sdlc-blender/ASSET_CHECKS.md) covers Blender to Godot delivery.
+Use “Blender only” for source work or “Godot only” for import and scene changes. Keep editable sources separate from generated
+exports. Direct .blend import in Godot calls Blender. Explicit GLB export
+allows other team members to import the result without installing Blender.
+
 ## Godot 4.7 games and apps
 
 The [sdlc-godot skill](skills/sdlc-godot/SKILL.md) is included in the
@@ -236,6 +283,14 @@ The [sdlc-godot skill](skills/sdlc-godot/SKILL.md) is included in the
 and Claude Code. To upgrade, rerun your installation command and start a
 fresh session. Projects pinned to an older framework keep their pinned version
 until you update it. No separate Godot plugin or skill download is required.
+
+**Games use [event-driven gameplay](skills/sdlc-godot/SKILL.md#event-driven-gameplay).**
+For example, a damage zone tracks actors with Area2D or Area3D entry and exit
+signals. A timer schedules actual damage ticks. It never scans for actors.
+The agent checks existing Godot components before adding code, removes
+superseded polling and verifies that fast crossings and repeated contacts
+produce the intended events. Movement and forces run in the physics step. Impulses apply once.
+For one C# event, use a self-removing handler or await ToSignal.
 
 **Existing project** — Open the folder containing `project.godot` and describe
 the problem. Even **“Fix this”** selects Godot guidance. The first edit to a
@@ -282,7 +337,7 @@ permissions or enforce repository settings.
 | 9 | Limit logs and audits | Enforce size and retention limits for both stores. Recycle eligible records and protect required evidence. |
 | 10 | Keep tests minimal | Supply inputs, call the real Domain or target function and assert the result. Reuse fixtures and avoid extra test code. |
 | 11 | Match tests to impact | Run focused tests for small changes. Reserve the full suite for major updates. |
-| 12 | Fix the root cause | Correct the defect at its source. Never use a fallback to hide it. Verify the original failure case. |
+| 12 | Fix the root cause | Correct the defect at its source. Never use a fallback to hide it. Check callers and contracts. Delete obsolete code, documents and guidelines. Repair references. Verify the original failure case. |
 | 13 | Keep tests local | Run tests locally only. Each GitHub operation requires an explicit request. GitHub Actions require separate permission. |
 | 14 | Research new features online | Before planning or building, check current guidance, compare similar products and cite sources for the design decision. |
 | 15 | Plan and track before coding | Always update one master tracker and check the map and source. Link a written plan for every new project, feature addition or update, and multi-step repair. |
@@ -325,11 +380,13 @@ invocation unless your host already routes software requests to it.
 **Update both assistants** by rerunning the same [installation command](#one-command-installation-from-github)
 on each PC, then restarting the assistant. Use managed mode to update
 machine hooks. The per-user framework lives under
-`~/.sdlc/framework/`. You can use it across projects without reinstalling.
+`~/.sdlc/framework/`. Skill references are relative to the installation
+directory. Run setup on each PC to generate local hook commands. You can then
+use the same installation across projects.
 
 | What you see | What to check |
 | --- | --- |
-| The assistant cannot find the skill | Start a fresh session under the account that ran the installer. Check for `skills/sdlc-orch/SKILL.md` under `~/.codex/` or `~/.claude/`. Codex may use a custom `CODEX_HOME`. |
+| The assistant cannot find the skill | Start a fresh session under the account that ran the installer. Check for `skills/sdlc-orch/SKILL.md` under `~/.codex/` or `~/.claude/`. Check `CODEX_HOME` for Codex and `CLAUDE_CONFIG_DIR` for Claude. Use separate absolute paths. On Windows include the drive and root separator or a full UNC share. |
 | The installer reports an edited or unmanaged skill | Preserve your edits and compare the reported file with the managed version before retrying. See the [adoption guide](docs/ADOPTION.md). |
 | The skills load but checks do not run | Restart, inspect `/hooks` and review the installed command paths after an upgrade. Check workspace trust and host policies. |
 | Mapping is blocked | Check the relevant runtime on the assistant’s PATH, syntax errors and tracker links. Preserve custom maps. See [map diagnostics](docs/PROJECT_MAPS.md). |
@@ -349,11 +406,11 @@ with one enclosing directory and run the appropriate command in that folder.
 Replace the example filename with your archive's name.
 
 ```powershell
-./install.ps1 -Archive ./agentic-sdlc-1.7.0.zip
+./install.ps1 -Archive ./agentic-sdlc-1.8.0.zip
 ```
 
 ```sh
-sh install.sh --archive ./agentic-sdlc-1.7.0.tar.gz
+sh install.sh --archive ./agentic-sdlc-1.8.0.tar.gz
 ```
 
 ### Install for one assistant
@@ -399,8 +456,8 @@ the application folder. See [project adoption](docs/ADOPTION.md) for details.
 
 | Goal | Resources |
 | --- | --- |
-| Understand the eleven skills and how tasks move between them | [Skill catalog](skills/CATALOG.md) · [Orchestrator](skills/sdlc-orchestrator/SKILL.md) · [Delivery workflow](workflows/DELIVERY.md) |
-| Choose platforms, languages and architecture | [Guided setup](docs/PROJECT_SETUP.md) · [Wizard and 20 profiles](docs/WIZARD.md) · [Mobile](plans/enhancements/wizard/MOBILE.md) · [Games](plans/enhancements/wizard/GAMES.md) |
+| Understand the twelve skills and how tasks move between them | [Skill catalog](skills/CATALOG.md) · [Orchestrator](skills/sdlc-orchestrator/SKILL.md) · [Delivery workflow](workflows/DELIVERY.md) |
+| Choose platforms, languages and architecture | [Guided setup](docs/PROJECT_SETUP.md) · [Wizard and 17 profiles](docs/WIZARD.md) · [Mobile](plans/enhancements/wizard/MOBILE.md) · [Games](plans/enhancements/wizard/GAMES.md) |
 | Check design and implementation choices | [Engineering standards](core/ENGINEERING_STANDARDS.md) · [Technology checks](core/TECHNOLOGY_FRESHNESS.md) · [Code map](docs/CODE_MAP.md) |
 | Design logging, audit and notifications | [Operational requirements](core/LOGGING_AUDIT_NOTIFICATIONS.md) · [Service template](templates/OPERATIONAL_SERVICES.md) |
 | Review a change and record evidence | [Review cycle](docs/REVIEW_CYCLE.md) · [Evidence policy](core/EVIDENCE_POLICY.md) · [Templates](templates/README.md) |

@@ -12,7 +12,19 @@ $isolatedProfile = $PSBoundParameters.ContainsKey('ProfileRoot')
 & {
     $ErrorActionPreference = 'Stop'
     $utf8 = New-Object System.Text.UTF8Encoding($false)
-    $base = [IO.Path]::GetFullPath($ProfileRoot)
+    function Resolve-SdlcProfilePath([string]$Path, [string]$Label) {
+        # Windows PowerShell 5.1 lacks Path.IsPathFullyQualified.
+        if ([IO.Path]::DirectorySeparatorChar -eq '\') {
+            $native = $Path.Replace('/', '\') -replace '^\\\\\?\\UNC\\', '\\' -replace '^\\\\\?\\(?=[A-Za-z]:\\)', ''
+            if ($native -notmatch '^(?:[A-Za-z]:\\|\\\\[^\\?.][^\\]*\\[^\\]+(?:\\|$))') {
+                throw "$Label must be absolute."
+            }
+        } elseif (![IO.Path]::IsPathRooted($Path)) {
+            throw "$Label must be absolute."
+        }
+        return [IO.Path]::GetFullPath($Path)
+    }
+    $base = Resolve-SdlcProfilePath $ProfileRoot 'ProfileRoot'
     $scope = if ($isolatedProfile) { 'user' } else { 'auto' }
     if ($Managed) {
         if ($scope -eq 'user' -or $Target -eq 'claude' -or $env:OS -ne 'Windows_NT') {
@@ -141,14 +153,12 @@ $isolatedProfile = $PSBoundParameters.ContainsKey('ProfileRoot')
     $createdSkills = @()
     $profileLock = $null
     $code = Join-Path $base '.codex'
-    if (!$isolatedProfile -and $env:CODEX_HOME) {
-        if (![IO.Path]::IsPathRooted($env:CODEX_HOME)) { throw 'CODEX_HOME must be absolute.' }
-        $code = [IO.Path]::GetFullPath($env:CODEX_HOME)
+    if (!$isolatedProfile -and $Target -ne 'claude' -and $env:CODEX_HOME) {
+        $code = Resolve-SdlcProfilePath $env:CODEX_HOME 'CODEX_HOME'
     }
     $claude = Join-Path $base '.claude'
-    if (!$isolatedProfile -and $env:CLAUDE_CONFIG_DIR) {
-        if (![IO.Path]::IsPathRooted($env:CLAUDE_CONFIG_DIR)) { throw 'CLAUDE_CONFIG_DIR must be absolute.' }
-        $claude = [IO.Path]::GetFullPath($env:CLAUDE_CONFIG_DIR)
+    if (!$isolatedProfile -and $Target -ne 'codex' -and $env:CLAUDE_CONFIG_DIR) {
+        $claude = Resolve-SdlcProfilePath $env:CLAUDE_CONFIG_DIR 'CLAUDE_CONFIG_DIR'
     }
     $hostsToUse = [ordered]@{codex=$code; claude=$claude}
     function Assert-SdlcDirectory([string]$Path) {
@@ -252,9 +262,9 @@ $isolatedProfile = $PSBoundParameters.ContainsKey('ProfileRoot')
         } catch [IO.IOException] {
             throw "Cannot lock profile. Check for another installation or a stale lock at $lockPath. $($_.Exception.Message)"
         }
-        $root = Join-Path $store ('framework/' + $hash.Substring(0,16))
+        $location = 'framework/' + $hash.Substring(0,16)
+        $root = Join-Path $store $location
         Assert-SdlcDirectory $root
-        $location = $root.Replace('\','/')
         foreach ($platform in $hostsToUse.Keys) {
             if ($Target -ne 'both' -and $platform -ne $Target) { continue }
             $skillRoot = Join-Path $hostsToUse[$platform] 'skills'
@@ -332,7 +342,7 @@ $header
 ---
 
 Work in the user's active project. Follow its instructions and current scope.
-Use the project's pinned .agentic-framework if present. Otherwise use this complete installed framework:
+Use the project's pinned .agentic-framework if present. Otherwise resolve the following release relative to the installation directory (~/.sdlc, or .sdlc under the selected profile root):
 $location
 Read skills/$procedure/SKILL.md from that framework root. Resolve all framework procedures, templates and scripts relative to that root. Keep project artifacts in the active project. Do not apply the framework repository's maintenance rules to it.
 "@
@@ -340,11 +350,13 @@ Read skills/$procedure/SKILL.md from that framework root. Resolve all framework 
                 $checks[$name] = Get-SdlcBytesHash $write.Bytes
                 $pending += $write
             }
-            $data = [ordered]@{version=$version; framework=$root; archive=$hash; files=$checks}
+            $data = [ordered]@{version=$version; framework=$location; archive=$hash; files=$checks}
             $receipt.Bytes = $utf8.GetBytes(($data | ConvertTo-Json -Depth 4))
             $pending += $receipt
         }
-        & $python -I -S -B (Join-Path $src 'scripts/managed_hooks.py') check-profile --installed $root
+        $profileArgs = @()
+        if ($Target -eq 'both') { $profileArgs = @('--host-roots', $code, $claude) }
+        & $python -I -S -B (Join-Path $src 'scripts/managed_hooks.py') check-profile --installed $root @profileArgs
         if ($LASTEXITCODE -ne 0) { throw "Framework validation failed. Existing profile preserved: $root" }
         if (!(Test-Path -LiteralPath $root)) {
             [void][IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($root))

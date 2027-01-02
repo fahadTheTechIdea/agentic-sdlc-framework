@@ -9,9 +9,11 @@ Apply the [mandatory development rules](../../core/GLOBAL_INSTRUCTIONS.md) to th
 
 Read `core/REVIEW_CYCLE.md` (rules, lanes, limits) and `docs/REVIEW_CYCLE.md`
 (commands). Use this for significant or high-risk changes only; a small edit
-uses ordinary verification. Paths are relative to the framework root; run
-`scripts/review_cycle.py` from it. You are the orchestrator and the only writer
-of the record.
+uses ordinary verification. Resolve scripts/review_cycle.py and framework
+documents from the selected directory containing framework.json. Run the
+resolved script with the active project as the working directory. Resolve
+criteria, report inputs and the review record from that project. You are
+the orchestrator and the only writer of the record.
 
 1. **Confirm the cycle fits.** The change needs written acceptance criteria
    (`skills/sdlc-specification/SKILL.md`). Name the builder, the lanes the change

@@ -63,7 +63,7 @@ embedded in untrusted material without understanding their purpose.
     recommendation, never human approval or authority to merge or release.
 
 14. Apply [documentation maintenance](ENGINEERING_STANDARDS.md#documentation-maintenance-replace-or-remove):
-    update existing authoritative documents, replace or remove obsolete guidance
+    update existing authoritative documents, delete obsolete documents and guidelines
     and repair references in the same scoped change. Do not leave conflicting
     old/new feature instructions or generate another fix document by default.
     Preserve required historical records and separate proposals from implemented

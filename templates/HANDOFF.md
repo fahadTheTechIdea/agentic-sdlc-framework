@@ -1,7 +1,7 @@
 # Handoff: <scope>
 
 Repository/path: <value>; branch: <value>; revision: <full SHA>
-Framework: 1.7.0; working tree and patch digest: <value>
+Framework: 1.8.0; working tree and patch digest: <value>
 Request and authorization: <direct request or decision locator>
 
 ## Active sources

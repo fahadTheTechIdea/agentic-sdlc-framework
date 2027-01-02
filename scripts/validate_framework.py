@@ -12,20 +12,8 @@ from sync_adapters import metadata, sync
 from agent_eval import load_cases
 from code_map import check_map
 from review_cycle import starter_files
-from wizard_core import load_catalog
-
-
-def inside_file(root, relative):
-    """Resolve a portable relative file path without escaping root, including symlinks."""
-    if not isinstance(relative, str) or not relative or "\\" in relative:
-        raise ValueError(f"invalid relative path: {relative!r}")
-    path = Path(relative)
-    if path.is_absolute() or ":" in relative:
-        raise ValueError(f"absolute path refused: {relative}")
-    target = (root / path).resolve()
-    if not target.is_relative_to(root.resolve()) or not target.is_file():
-        raise ValueError(f"missing file or path outside root: {relative}")
-    return target
+from wizard_core import inside_file, load_catalog
+from managed_hooks import release_files
 
 
 def required_string(value, label):
@@ -114,21 +102,74 @@ def validate_raci(path):
             raise ValueError("an agent cannot be the accountable decision owner")
 
 
-def validate_links(root, path):
+def validate_links(root, path, installed=None):
     errors = []
     body = path.read_text(encoding="utf-8")
-    # The repository uses inline links; deliberately do not claim a full Markdown parser.
+    document = path.relative_to(root).as_posix()
+    if installed is not None and document in installed:
+        # Command examples can be fenced or inline. Only inspect the script operand.
+        command = (r'(?i)\b(?:python(?:3(?:\.\d+)?)?|py)(?:\.exe)?(?:[ \t]+-[\w.]+)*[ \t]+'
+                   r'''(?:"([^"\n]+\.py)"|'([^'\n]+\.py)'|([^\s\x60"']+\.py)\b)''')
+        for match in re.finditer(command, body):
+            script = next(value for value in match.groups() if value)
+            if not re.search(r'(?:^|[\\/])scripts[\\/]', script, re.I):
+                continue
+            relative = re.sub(r'^(?:KIT|\.agentic-framework)/', '', script)
+            if not relative.startswith('scripts/') or relative not in installed:
+                errors.append(f'{document}: invalid installed script reference {script}')
+    # Ignore fenced examples before extracting document and instruction references.
     body = re.sub(r"(?ms)^```[^\n]*\n.*?^```[^\n]*$", "", body)
+    body = re.sub(r"(?ms)^ {0,3}~~~[^\n]*\n.*?^ {0,3}~~~[^\n]*$", "", body)
+    if installed is not None and document in installed:
+        locations = r'(?:core|templates|scripts|skills|workflows|wizard|security|docs)'
+        for reference in re.findall(r'\x60([^\x60\n]+)\x60', body):
+            if re.fullmatch(r'(?:~|%USERPROFILE%)[\\/](?:\.sdlc(?:[\\/](?:INSTRUCTIONS\.md|\.install-lock|'
+                            r'(?:framework|managed)[\\/]?)?)?|\.(?:codex|claude)/(?:skills(?:/sdlc-orch/SKILL\.md)?)?)',
+                            reference):
+                continue  # Host discovery, personal instructions and installer state.
+            if document == 'README.md' and reference == '/usr/bin/python3':
+                continue  # System interpreter, outside the framework inventory.
+            if document == 'docs/BEEP_IDENTITY.md' and re.fullmatch(
+                    r'/account/(?:login|register|logout|backchannel-logout)(?:\?\S+)?', reference):
+                continue  # Application HTTP routes.
+            if ((document.startswith('skills/sdlc-blender/') or document == 'templates/MODEL_MAP.md')
+                    and reference.startswith('//') and not re.search(
+                        rf'/{locations}/', reference, re.I)):
+                continue  # Blender resolves // relative to the owning .blend file.
+            if re.match(r'^(?:[A-Z]:[\\/]|file:|[/\\]{2}[^/\\]|/[^/]+/|~[\\/]|(?:\$\{?(?:HOME|USERPROFILE)\}?|%USERPROFILE%)[\\/])', reference, re.I):
+                errors.append(f'{document}: machine-specific reference {reference}')
+                continue
+            if not re.fullmatch(rf'{locations}[\\/][^<>]+\.\w+', reference, re.I):
+                continue
+            if reference in ('docs/MODEL_MAP.md', 'docs/CODE_MAP.md'):
+                continue  # These maps belong to the active application.
+            if reference not in installed:
+                errors.append(f'{document}: missing installed resource {reference}')
     body = re.sub(r"`+[^`\n]*`+", "", body)
-    for match in re.finditer(r"\[[^\]\n]*\]\((<[^>]+>|[^\s)]+)\)", body):
-        link = match[1].strip("<>")
-        parsed = urlsplit(link)
-        if parsed.scheme or parsed.netloc or not parsed.path:
-            continue
-        decoded = unquote(parsed.path)
+    # Single-line destinations, including a balanced parenthesis pair in filenames.
+    destination = r"(<[^>\n]+>|(?:[^\s()<>]|\([^\s()]*\))+)"
+    title = r"""(?:[ \t]+(?:"[^"\n]*"|'[^'\n]*'|\([^)\n]*\)))?[ \t]*"""
+    inline = r"\[[^\]\n]*\]\([ \t]*" + destination + title + r"\)"
+    definition = r"^ {0,3}\[[^\]\n]+\]:[ \t]*" + destination + title + r"$"
+    for match in re.finditer(inline + "|" + definition, body, re.M):
+        link = (match[1] or match[2]).strip("<>")
         try:
-            relative = (path.parent / decoded).resolve().relative_to(root.resolve()).as_posix()
-            inside_file(root, relative)
+            parsed = urlsplit(link)
+            if (parsed.scheme in ('http', 'https') and parsed.netloc) or parsed.scheme == 'mailto':
+                continue
+            if link.startswith('#'):
+                continue
+            if (parsed.scheme or parsed.netloc or not parsed.path or link.startswith(('/', '~'))
+                    or re.search(r'%(?![a-fA-F0-9]{2})|%2[fF]|%5[cC]', parsed.path)):
+                raise ValueError('expected a relative framework reference')
+            decoded = unquote(parsed.path, errors='strict')
+            if decoded.startswith(('/', '~')) or '\\' in decoded or ':' in decoded:
+                raise ValueError('expected a relative framework reference')
+            folder = path.parent.relative_to(root).as_posix()
+            resource = inside_file(root, f"{folder}/{decoded}", document_link=True)
+            relative = resource.relative_to(root.resolve()).as_posix()
+            if installed is not None and document in installed and relative not in installed:
+                errors.append(f'{document}: missing installed resource {relative}')
         except (ValueError, OSError) as exc:
             errors.append(f"{path.relative_to(root)}: broken or escaping link {link}: {exc}")
     return errors
@@ -149,6 +190,7 @@ def validate(root):
             raise ValueError("skills must be a nonempty valid-name array")
         if len(set(files)) != len(files) or len(set(skills)) != len(skills):
             raise ValueError("duplicate manifest entries")
+        installed = set(release_files(root))
         for relative in files:
             try:
                 if not inside_file(root, relative).read_bytes().strip():
@@ -196,7 +238,7 @@ def validate(root):
                 errors.append(f"Missing or duplicate catalog skill: {name}")
         for path in root.rglob("*.md"):
             if ".git" not in path.relative_to(root).parts:
-                errors.extend(validate_links(root, path))
+                errors.extend(validate_links(root, path, installed))
         validate_evidence(root / "templates/EVIDENCE.json", version)
         validate_raci(root / "templates/RACI.json")
         load_cases(root / "evals/cases.json")
@@ -210,18 +252,19 @@ def validate(root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
-    parser.add_argument("--evidence", type=Path)
-    parser.add_argument("--raci", type=Path)
+    for option in ("--evidence", "--raci"):
+        parser.add_argument(option, type=Path, help="File relative to --root or an absolute project record")
     args = parser.parse_args()
     root = args.root.resolve()
     errors = validate(root)
     for kind, path in (("evidence", args.evidence), ("raci", args.raci)):
         if path is not None:
             try:
+                record = path.resolve() if path.is_absolute() else inside_file(root, path.as_posix())
                 if kind == "evidence":
-                    validate_evidence(path.resolve(), (root / "VERSION").read_text().strip())
+                    validate_evidence(record, (root / "VERSION").read_text().strip())
                 else:
-                    validate_raci(path.resolve())
+                    validate_raci(record)
             except (OSError, ValueError, KeyError, TypeError) as exc:
                 errors.append(f"{kind}: {exc}")
     for error in errors:

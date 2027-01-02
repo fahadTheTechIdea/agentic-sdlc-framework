@@ -20,7 +20,7 @@ canonical files rather than copying every policy into a transcript.
 
 Point active sources at current documents after replacements/removals, following
 `core/ENGINEERING_STANDARDS.md`. Keep required historical evidence distinct from
-current instructions; do not carry obsolete fix documents forward as active work.
+current instructions. Delete obsolete documents and guidelines and repair handoff links.
 
 On resume, inspect current repository state and compare it with the handoff.
 Refresh stale evidence for changed code. Read only the relevant skills and

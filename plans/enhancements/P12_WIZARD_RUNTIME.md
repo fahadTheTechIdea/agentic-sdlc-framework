@@ -63,3 +63,11 @@ unknown/custom choices and scope preservation. The initial Godot 4 C# web confli
 was rechecked against [official C# platform guidance](https://docs.godotengine.org/en/stable/tutorials/scripting/c_sharp/index.html)
 on 2026-10-19. Older engine generations/custom profiles require separate
 qualification; do not treat the starter rule as a universal cross-version resolver.
+
+## Portable session references
+
+1. Keep the local project path only for the inventory scan. Record the active project as a dot and identify framework-relative blueprints in summaries.
+2. Normalize the previous machine-specific root in memory when reading a legacy session. Preserve the original file digest, answers, provenance and history. Only an authorized save updates the stored session.
+3. Verify new sessions, a moved session, read-only exports, stale saves and both host views.
+
+Reviewed the session contract and plan against new_session, inventory, summary, save_session, load_session and their wizard callers. The root field is descriptive. It never selects a write destination. Keep the existing schema compatible.

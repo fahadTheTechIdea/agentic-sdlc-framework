@@ -26,4 +26,8 @@ diagnostics and hooks. Syntax failures identify source paths separately from
 tool failures so targeted corrections still require valid planning evidence.
 Retain the last valid map and verify again after correction.
 
+Reviewed R5 against task 4, linked_document, planning_check, map_destination and existing tracker fixtures. Share link extraction and validate decoded paths before filesystem checks.
+
+Reviewed task 5 against the mapped CLI entry point and the guard error contract. No changes to library exceptions or successful commands.
+
 Decision: ready

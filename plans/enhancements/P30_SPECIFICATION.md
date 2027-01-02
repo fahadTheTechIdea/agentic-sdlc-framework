@@ -12,3 +12,4 @@ inventory. Do not run application code, fetch packages at run time, overwrite
 custom layouts or modify a project in read-only scope.
 R4. Provide local sync and check commands. Keep both hosts on one path.
 Surface limitations and leave unverified coverage open.
+R5. Map discovery and planning must interpret portable Markdown paths identically. Decode once, preserve project boundaries and never create a second encoded directory.

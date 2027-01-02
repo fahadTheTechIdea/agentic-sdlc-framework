@@ -30,7 +30,7 @@ existing document instead of creating a parallel specification system.
 
 Apply documentation maintenance in `core/ENGINEERING_STANDARDS.md`: update the
 authoritative feature specification/design, preserve valid requirements and
-replace/remove obsolete alternatives with repaired links. Label proposals so
+delete obsolete documents and guidelines with repaired links. Label proposals so
 they do not masquerade as the current implemented feature.
 
 For layered setup use `docs/PROJECT_SETUP.md` and only selected profile/layer

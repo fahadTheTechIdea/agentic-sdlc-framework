@@ -5,7 +5,7 @@ description: Plan, design, build, debug, test, review or resume software project
 
 # Software development orchestrator
 
-Standalone edition 1.7.0. All workflows are in this file. Use the
+Standalone edition 1.8.0. All workflows are in this file. Use the
 relevant sections directly. Never require another skill, plugin, framework
 checkout, network download or extra agent to run this procedure. Use the
 target project's tools for its own build and tests when available.
@@ -176,6 +176,16 @@ changed, the relevant design decisions, local checks and remaining gaps.
     original error, log and audit the failure, and propagate it explicitly.
     If blocked, report the cause and what remains unresolved. Verify the
     original failing input against the corrected path without a fallback.
+    Always delete obsolete code as part of the change that replaces it.
+    Check callers, public contracts, configuration and dynamic registrations
+    before removal. Remove dead branches, unused dependencies, stale bindings
+    and superseded tests. Preserve coverage of required behavior. Update the
+    map and documentation, then verify no stale references remain.
+    Always delete obsolete documents and guidelines in the same change.
+    Move still-valid content and open tasks to the authoritative guide first.
+    Delete outdated sections from otherwise current files. Repair incoming
+    links, indexes, manifests and packaged copies. Preserve required records
+    and guidance for versions still supported.
 13. **Run tests locally only.** Never push to GitHub, run anything on GitHub
     or perform any GitHub operation unless the user explicitly requests that
     specific action. GitHub Actions require separate explicit authorization
@@ -290,12 +300,65 @@ an unresolved decision materially affects correctness, safety or scope.
 - **Incident or migration.** Assess impact, protect data, establish recovery,
   dry-run where possible and verify results. Separate containment from fixes.
 
+## Blender and Godot model reference
+
+Before model work, search the shared project catalog for reuse. If missing,
+inventory existing models into docs/MODEL_MAP.md on the first authorized
+change. Use one stable ID per model with purpose, source object, rig,
+materials, exports, scenes, revisions and review links. Update affected
+entries on every change. Report gaps without writes in read-only scope.
+
+## Select graphics techniques
+
+On every Blender or Godot visual task inspect the actual scene and evaluate all
+12 techniques, even for “fix this”. Automatically apply every relevant supported
+effect within authorized work without asking. Reuse what works, honor exclusions
+and leave unrelated content alone. Plans and reviews do not authorize edits.
+Use instancing for repeated geometry, PBR materials for lit surfaces, ray tracing
+for verified render paths, subdivision surface for silhouette detail and a feather
+groom for plumage. Use inverse kinematics for contact and quaternion rotation
+for orientation blends. Evaluate Rayleigh scattering for sky color, emission
+for luminous surfaces, volumetric light for beams, motion blur for movement
+and ACES tone mapping for highlights. Preserve editable sources. Verify runtime
+support separately from offline rendering. Compare matched views and frame
+costs before accepting changes. Honor tool limits and read-only reviews.
+
+## Blender game assets
+
+Respect Blender-only or Godot-only scope through follow-ups. A mixed project
+does not grant permission to change both sides of an asset handoff.
+
+For mockup-to-3D work, separate reference images from rig poses. Match
+cameras before changing shape. Block out, sculpt, check topology and UVs,
+bind and test the rig, then compare clay, base color and shaded snapshots.
+For each authorized round compare fixed views against the reference and
+last accepted revision. Record defects and regression checks in the existing
+tracker. Stop on acceptance, blocked evidence, the agreed limit or two
+stalled attempts. Never claim a visual pass without inspecting the images.
+
+Select sdlc-blender in full installations for Blender, bpy, Geometry Nodes
+or .blend work. For a Godot destination also apply Godot guidance. An
+interchange file alone does not identify its authoring tool. Verify source
+rights, target engine, scale, axes, pivot, performance budgets and importer.
+Preserve the editable source. Check instancing, UVs, bakes, collision,
+weights, named actions, clips and root motion where applicable. Compare
+the exported asset with its source and verify reimport and engine overrides.
+Keep gameplay logic and translated text in the engine. Do not run untrusted
+asset scripts. Framework setup requires no Blender runtime or bridge.
+
 ## Godot games and applications
 
 Detect Godot from the request, project.godot, GDScript, .tscn or .tres files,
 including short fixes. In a full kit apply sdlc-godot automatically.
 Respect the engine pin. For 4.7, check renderer and export support early,
 especially C# Web incompatibility. Compose typed child components and signals.
+For games, use event-driven gameplay and Godot built-ins first. Use Area2D
+or Area3D entry and exit signals for triggers and movement results for impacts.
+Never poll for discrete events on a timer or each frame. Reserve timers for
+deadlines and ticks for continuous work. Run movement and forces in the
+physics step. Apply impulses once. In C# use a self-removing event handler
+or await ToSignal for one occurrence. Remove replaced scans and bindings.
+Verify brief crossings, duplicate contacts, despawn and scene re-entry.
 Keep Domain, Logic and Data reusable. Share immutable Resource definitions
 and isolate mutable state per actor or document. Verify two instances.
 Use AnimationPlayer for clips or drive AnimationTree parameters per instance

@@ -36,9 +36,16 @@ missing decisions that materially affect the work.
   open decisions and handoff. Keep read-only requests read-only. Review
   significant changes through the review cycle. Record unverified behavior.
 
+For Blender game assets, .blend sources or bpy tooling, apply sdlc-blender
+automatically. Preserve editable sources. Pair it with sdlc-godot when
+Godot is the destination. Respect explicit Blender-only and Godot-only scope.
+
 For Godot games, applications and plugins apply the bundled sdlc-godot
 procedure automatically, including existing projects and short fixes.
 Use the pinned engine version and distinguish a game from a tool or app.
+For Godot games, require event-driven gameplay. Reuse native nodes, collision
+signals and existing components. Never poll for discrete events. Justify
+continuous work and any custom extension against the available built-ins.
 
 For every path consider security, Beep identity, publishing, verification,
 review and handoff automatically. Apply the controls that affect the project
@@ -150,6 +157,16 @@ changed, the relevant design decisions, local checks and remaining gaps.
     original error, log and audit the failure, and propagate it explicitly.
     If blocked, report the cause and what remains unresolved. Verify the
     original failing input against the corrected path without a fallback.
+    Always delete obsolete code as part of the change that replaces it.
+    Check callers, public contracts, configuration and dynamic registrations
+    before removal. Remove dead branches, unused dependencies, stale bindings
+    and superseded tests. Preserve coverage of required behavior. Update the
+    map and documentation, then verify no stale references remain.
+    Always delete obsolete documents and guidelines in the same change.
+    Move still-valid content and open tasks to the authoritative guide first.
+    Delete outdated sections from otherwise current files. Repair incoming
+    links, indexes, manifests and packaged copies. Preserve required records
+    and guidance for versions still supported.
 13. **Run tests locally only.** Never push to GitHub, run anything on GitHub
     or perform any GitHub operation unless the user explicitly requests that
     specific action. GitHub Actions require separate explicit authorization

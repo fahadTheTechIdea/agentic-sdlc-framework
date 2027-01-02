@@ -39,6 +39,11 @@ than assume every Godot language/target combination works.
 
 ## Godot-specific game branches
 
+Apply [event-driven gameplay](../../../../skills/sdlc-godot/SKILL.md#event-driven-gameplay).
+In G02 justify continuous work. In G05 identify native nodes, collision signals,
+receivers and cleanup. Check a brief crossing and a repeated contact. Never
+poll for discrete events.
+
 | Game groups | Decision tree and checks |
 | --- | --- |
 | G01/G05 | Choose only required mechanics → reusable scenes/modules and data-driven rules → first meaningful player loop and bounded feature slices |

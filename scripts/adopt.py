@@ -2,12 +2,10 @@
 import argparse
 from pathlib import Path
 
+from managed_hooks import release_files
 from sync_adapters import wrappers
 from validate_framework import validate
-
-
-BUNDLE_PATHS = ("core", "skills", "templates", "workflows", "adapters", "docs", "scripts", "evidence", "evals", "wizard", "security")
-BUNDLE_FILES = ("VERSION", "framework.json", "README.md", "LICENSE.txt", "install.ps1", "install.sh")
+from wizard_core import inside_file, redirected
 
 
 def integration_text():
@@ -15,6 +13,8 @@ def integration_text():
         "## Agentic SDLC framework\n\n"
         "For every software request including plans, new projects, features, updates and fixes, "
         "automatically apply the framework without requiring a skill name or setup. "
+        "Locate `.agentic-framework/` from the project root. Resolve framework resources "
+        "inside that pin and keep project records in the active project. "
         "Read `.agentic-framework/core/GLOBAL_INSTRUCTIONS.md`, "
         "`.agentic-framework/core/ENGINEERING_CONSTITUTION.md` and "
         "`.agentic-framework/core/EVIDENCE_POLICY.md`, then "
@@ -32,18 +32,9 @@ def plan(root, target, adapter):
         raise ValueError("target must be outside the framework source")
     if (target / ".agentic-framework").exists() or (target / ".agentic-framework").is_symlink():
         raise ValueError("existing framework installation refused; review upgrades manually")
-    content = {}
-    # Include plans/tests and both wrapper trees so the vendored snapshot validates itself.
-    for directory in (*BUNDLE_PATHS, "plans", "tests", ".agents", ".claude", ".github"):
-        for source in (root / directory).rglob("*"):
-            if {"bin", "obj"} & set(source.relative_to(root).parts):
-                continue
-            if source.is_file() and "__pycache__" not in source.parts and source.suffix != ".pyc":
-                if source.is_symlink():
-                    raise ValueError(f"source symlink refused: {source}")
-                content[f".agentic-framework/{source.relative_to(root).as_posix()}"] = source.read_bytes()
-    for name in (*BUNDLE_FILES, "AGENTS.md", "CLAUDE.md"):
-        content[f".agentic-framework/{name}"] = (root / name).read_bytes()
+    # Project pins use the same inventory as managed installations. Never copy local host state.
+    content = {f".agentic-framework/{name}": inside_file(root, name).read_bytes()
+               for name in release_files(root)}
     adapters = {"codex": ("AGENTS.md", ".agents/"), "claude": ("CLAUDE.md", ".claude/")}
     selected = {"both": tuple(adapters), "generic": ()}.get(adapter, (adapter,))
     snippet = integration_text().encode("utf-8")
@@ -70,7 +61,7 @@ def plan(root, target, adapter):
         for parent in destination.parents:
             if parent == target:
                 break
-            if parent.is_symlink() or (parent.exists() and not parent.is_dir()):
+            if redirected(parent) or (parent.exists() and not parent.is_dir()):
                 raise ValueError(f"unsafe destination parent: {parent}")
     return content
 
@@ -106,7 +97,7 @@ def main():
         return 0
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print(f"ERROR: {exc}")
-        return 1
+        raise SystemExit(1) from exc
 
 
 if __name__ == "__main__":
